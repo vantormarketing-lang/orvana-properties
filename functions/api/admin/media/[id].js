@@ -17,27 +17,38 @@ export async function onRequest({ request, env, params }) {
     let body;
     try { body = await request.json(); } catch { return fail("invalid_json"); }
     if (body.action !== "set_cover") return fail("invalid_media_action");
-    const media = await sql`SELECT id, property_id FROM property_media WHERE id=${mediaId} LIMIT 1`;
+    const media = await sql`SELECT id, property_id, media_type FROM property_media WHERE id=${mediaId} LIMIT 1`;
     if (!media.length) return fail("media_not_found", 404);
-    await sql`UPDATE property_media SET is_cover=false WHERE property_id=${media[0].property_id}`;
-    const updated = await sql`UPDATE property_media SET is_cover=true WHERE id=${mediaId} RETURNING id,property_id,is_cover`;
+    if (media[0].media_type !== "image") return fail("cover_must_be_image", 409);
+    const updated = await sql`UPDATE property_media SET is_cover=(id=${mediaId}) WHERE property_id=${media[0].property_id} RETURNING id,property_id,is_cover`;
+    const selected = updated.find((item) => item.id === mediaId);
+    if (!selected) return fail("media_not_found", 404);
     await audit(sql, auth.user, "property_media_cover_changed", "property", media[0].property_id, { media_id: mediaId });
-    return json({ media: updated[0] });
+    return json({ media: selected });
   }
 
   if (request.method === "DELETE") {
-    const rows = await sql`DELETE FROM property_media WHERE id=${mediaId} RETURNING id,property_id,storage_key`;
-    if (!rows.length) return fail("media_not_found", 404);
+    const media = await sql`SELECT id,property_id,storage_key,media_type,is_cover FROM property_media WHERE id=${mediaId} LIMIT 1`;
+    if (!media.length) return fail("media_not_found", 404);
     try {
       const storage = storageClient(env);
-      await storage.deleteObject(rows[0].storage_key);
+      await storage.deleteObject(media[0].storage_key);
     } catch (error) {
       console.error("property_media_object_delete_failed", error?.message);
-      await audit(sql, auth.user, "property_media_record_deleted_object_cleanup_pending", "property", rows[0].property_id, { media_id: mediaId });
-      return json({ deleted: true, storage_cleanup_pending: true });
+      return fail("media_storage_delete_failed", 503);
     }
-    await sql`UPDATE property_media SET is_cover=true WHERE property_id=${rows[0].property_id} AND id=(SELECT id FROM property_media WHERE property_id=${rows[0].property_id} ORDER BY sort_order,created_at LIMIT 1) AND NOT EXISTS (SELECT 1 FROM property_media WHERE property_id=${rows[0].property_id} AND is_cover=true)`;
-    await audit(sql, auth.user, "property_media_deleted", "property", rows[0].property_id, { media_id: mediaId });
+    const rows = await sql`DELETE FROM property_media WHERE id=${mediaId} RETURNING id,property_id`;
+    if (!rows.length) return fail("media_record_delete_failed", 500);
+    if (media[0].is_cover) {
+      await sql`WITH next_cover AS (
+        SELECT id FROM property_media
+        WHERE property_id=${media[0].property_id} AND media_type='image'
+        ORDER BY sort_order,created_at LIMIT 1
+      )
+      UPDATE property_media SET is_cover=(id IN (SELECT id FROM next_cover))
+      WHERE property_id=${media[0].property_id}`;
+    }
+    await audit(sql, auth.user, "property_media_deleted", "property", media[0].property_id, { media_id: mediaId });
     return json({ deleted: true });
   }
 
