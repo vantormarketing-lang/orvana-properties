@@ -27,8 +27,10 @@ Apply the SQL files in order in the Neon SQL Editor, once per database:
 2. `db/migrations/002_admin_operations.sql`
 3. `db/migrations/003_query_indexes.sql`
 4. `db/migrations/004_lead_privacy_consent.sql`
+5. `db/migrations/005_viewing_slot_constraints.sql`
+6. `db/migrations/006_single_owner_admin.sql`
 
-Migrations 001 and 002 create the application tables and secure admin-session infrastructure. Migration 003 adds performance indexes and is safe to re-run. Migration 004 adds nullable consent metadata columns and is safe to re-run. Do not paste connection strings or secrets into SQL files or GitHub.
+Migrations 001 and 002 create the application tables and secure admin-session infrastructure. Migration 003 adds performance indexes and is safe to re-run. Migration 004 adds nullable consent metadata columns and is safe to re-run. Migration 005 prevents overlapping active viewing slots for the same property or assigned sales agent. Migration 006 enforces a single owner-admin account. Both migrations are safe to re-run. The current production database already has migrations 001–006 applied. Do not paste connection strings or secrets into SQL files or GitHub.
 
 ## Cloudflare Pages environment
 
