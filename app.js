@@ -142,12 +142,12 @@ function animateIntro(){
   const content=el.textContent.trim();el.textContent="";
   if(language==="en"){
    Array.from(content).forEach((character,i)=>{
-    if(/\\s/.test(character)){el.append(document.createTextNode(character));return;}
+    if(/\s/.test(character)){el.append(document.createTextNode(character));return;}
     const span=document.createElement("span");span.className="fall-unit";span.textContent=character;
     span.style.setProperty("--fall-delay",(i*32)+"ms");el.append(span);
    });
   }else{
-   const words=content.split(/\\s+/);
+   const words=content.split(/\s+/);
    words.forEach((word,i)=>{
     const span=document.createElement("span");span.className="fall-unit";span.textContent=word;
     span.style.setProperty("--fall-delay",(i*85)+"ms");el.append(span);
