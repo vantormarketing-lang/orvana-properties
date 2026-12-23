@@ -96,6 +96,7 @@ function applyLanguage(next){
   const deal=form.querySelector('select[name="dealType"]');if(deal){const value=deal.value;deal.innerHTML='<option value="">'+d.choose+'</option><option value="sale">'+d.sale+'</option><option value="rent">'+d.rent+'</option>';deal.value=value;}
  }
  const footerLink=document.querySelector("footer>a:last-child");if(footerLink)footerLink.textContent=d.team;
+ const headerLink=document.querySelector(".admin-header .header-actions .button");if(headerLink)headerLink.textContent=d.team;
  const formMessage=document.querySelector("#formMessage");
  if(formMessage?.dataset.messageKey&&d[formMessage.dataset.messageKey])formMessage.textContent=d[formMessage.dataset.messageKey];
  const year=document.querySelector("#year");if(year)year.textContent=new Date().getFullYear();
