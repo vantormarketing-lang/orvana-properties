@@ -1,4 +1,4 @@
-import {db,json,fail,requireUser,audit} from "../../_lib/admin-auth.js";
+import {db,json,fail,requireUser,audit,sameOrigin} from "../../_lib/admin-auth.js";
 
 const readRoles=["owner_admin","reviewer","sales_agent"];
 const writeRoles=["owner_admin","reviewer"];
@@ -32,6 +32,7 @@ export async function onRequest({request,env}){
   return json({[resource]:await queries[resource]()});
  }
  if(request.method!=="POST"&&!["PATCH","DELETE"].includes(request.method))return fail("method_not_allowed",405);
+ if(!sameOrigin(request))return fail("origin_not_allowed",403);
  if(user.role==="sales_agent")return fail("permission_denied",403);
  let b={};if(request.method!=="DELETE"){try{b=await request.json()}catch{return fail("invalid_json")}}
  if(resource==="submissions"&&request.method==="PATCH"&&id){
