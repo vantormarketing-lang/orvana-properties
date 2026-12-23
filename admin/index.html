@@ -12,28 +12,15 @@
 <body class="admin-body">
 <header class="site-header admin-header">
 <a class="brand orvana-wordmark" href="/" aria-label="ORVANA"><svg class="wordmark-mark" viewBox="0 0 100 84" aria-hidden="true"><path d="M5 78 43 10 55 10 68 33 56 49 47 33 24 78Z" fill="#ffad32"/><path d="M53 10 96 78H58L47 60H68L54 37 64 21Z" fill="#ff7900"/></svg><span class="wordmark-name">ORVANA</span></a>
-<div class="header-actions"><button class="language-toggle" id="languageToggle" type="button">EN</button><button class="button button-small admin-exit" id="logoutButton" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7"/></svg><span>Exit</span></button></div>
+<button class="button button-small admin-home-button" id="adminHomeButton" type="button" hidden aria-label="الرجوع للرئيسية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6M9 12h12"/></svg><span>الرئيسية</span></button><div class="header-actions"><button class="language-toggle" id="languageToggle" type="button">EN</button><button class="button button-small admin-exit" id="logoutButton" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3m9-8h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7"/></svg><span>Exit</span></button></div>
 </header>
 <section class="auth-shell" id="authShell"><div class="auth-card"><p class="eyebrow">ORVANA · SECURE ACCESS</p><h1 id="authTitle">تسجيل دخول الإدارة</h1><p id="authDescription">الدخول مخصص لأعضاء فريق ORVANA المصرح لهم.</p><form id="loginForm"><label>البريد الإلكتروني<input name="email" type="email" autocomplete="username" required></label><label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">تسجيل الدخول</button></form><form id="setupForm" hidden><label>رمز الإعداد السري<input name="setupToken" type="password" required autocomplete="off"></label><label>اسم المالك<input name="name" required maxlength="100"></label><label>البريد الإلكتروني<input name="email" type="email" required></label><label>كلمة المرور (12 حرفًا على الأقل)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><button class="button" type="submit">إنشاء حساب المالك</button></form><p id="authMessage" class="form-message" role="status"></p></div></section>
 <main class="admin-layout" id="adminLayout" hidden>
-<aside class="admin-sidebar">
-<div class="sidebar-caption" data-i18n="workspace">مساحة الإدارة</div>
-<nav class="admin-nav" aria-label="قائمة الإدارة">
-<button class="active" data-view="overview"><span>◈</span><b data-i18n="overview">نظرة عامة</b></button>
-<button data-view="submissions" data-not-sales><span>▤</span><b data-i18n="submissions">طلبات الملاك</b><i>—</i></button>
-<button data-view="properties"><span>⌂</span><b data-i18n="properties">العقارات</b></button>
-<button data-view="leads"><span>◎</span><b data-i18n="leads">العملاء المحتملون</b></button>
-<button data-view="viewings"><span>▦</span><b data-i18n="viewings">المعاينات</b></button>
-<button data-view="deals"><span>◇</span><b data-i18n="deals">الصفقات</b></button>
-<button data-view="audit" data-owner-only><span>≡</span><b data-i18n="audit">سجل النشاط</b></button>
-<button data-view="team" data-owner-only><span>♧</span><b data-i18n="team">فريق العمل</b></button>
-</nav>
-<div class="sidebar-bottom"><span class="secure-icon">◉</span><div><b data-i18n="securityTitle">حماية مساحة الإدارة</b><small data-i18n="securityText">تفعيل تسجيل الدخول مطلوب قبل تشغيل البيانات.</small></div></div>
-</aside>
+
 <section class="admin-content">
 
-<div class="admin-brand-stage" aria-label="ORVANA"><h1 class="admin-brand-title" aria-label="ORVANA"><span style="--letter-index:0">O</span><span style="--letter-index:1">R</span><span style="--letter-index:2">V</span><span style="--letter-index:3">A</span><span style="--letter-index:4">N</span><span style="--letter-index:5">A</span></h1></div>
-<div class="admin-stats">
+<div class="admin-brand-stage" data-home-only aria-label="ORVANA"><h1 class="admin-brand-title" aria-label="ORVANA"><span style="--letter-index:0">O</span><span style="--letter-index:1">R</span><span style="--letter-index:2">V</span><span style="--letter-index:3">A</span><span style="--letter-index:4">N</span><span style="--letter-index:5">A</span></h1></div>
+<div class="admin-stats" data-home-only>
 <article><span data-i18n="statSubmissions">طلبات الملاك</span><strong>—</strong><small data-i18n="waitingConnection">بانتظار ربط الإدارة الآمن</small></article>
 <article><span data-i18n="statProperties">العقارات المنشورة</span><strong>—</strong><small data-i18n="liveListings">بيانات مباشرة بعد التفعيل</small></article>
 <article><span data-i18n="statLeads">استفسارات العملاء</span><strong>—</strong><small data-i18n="followUp">متابعة العملاء</small></article>
@@ -47,7 +34,7 @@
 <button data-view="leads"><span>◎</span><b data-i18n="leads">العملاء المحتملون</b><small data-i18n="leadsDesc">تنظيم الاستفسارات وخطوات التواصل.</small><i>←</i></button>
 <button data-view="viewings"><span>▦</span><b data-i18n="viewings">المعاينات</b><small data-i18n="viewingsDesc">متابعة مواعيد الزيارة وحالتها.</small><i>←</i></button>
 <button data-view="deals"><span>◇</span><b data-i18n="deals">الصفقات</b><small data-i18n="dealsDesc">متابعة مراحل التفاوض وإغلاق الصفقات.</small><i>←</i></button>
-<button data-view="team" data-owner-only><span>♧</span><b data-i18n="team">فريق العمل</b><small data-i18n="teamDesc">إدارة أعضاء الفريق والصلاحيات.</small><i>←</i></button>
+<button data-view="team" data-owner-only><span>♧</span><b data-i18n="team">فريق العمل</b><small data-i18n="teamDesc">إدارة أعضاء الفريق والصلاحيات.</small><i>←</i></button><button data-view="audit" data-owner-only><span>≡</span><b data-i18n="audit">سجل النشاط</b><small>مراجعة سجل العمليات والتغييرات.</small><i>←</i></button>
 </div>
 </div>
 <div class="admin-view" id="view-submissions"><div class="admin-panel-head"><div><p class="eyebrow">OWNER REQUESTS</p><h2 data-i18n="submissions">طلبات الملاك</h2></div></div><div class="data-list" id="submissionsList"></div></div>
