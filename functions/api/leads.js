@@ -18,6 +18,11 @@ export async function onRequestPost({request,env}){
   if(!await rateLimit(sql,"public-lead:"+ip,8,60))return Response.json({error:"rate_limited"},{status:429});
   if(propertyId){const exists=await sql`SELECT id FROM properties WHERE id=${propertyId} AND public_status='published' LIMIT 1`;if(!exists.length)return Response.json({error:"property_unavailable"},{status:404});}
   const rows=await sql`INSERT INTO leads(property_id,customer_name,customer_phone,customer_email,message,preferred_contact,source,consent_at,consent_version) VALUES(${propertyId},${name},${phone},${email||null},${message||null},'phone','website',now(),'2026-12-23-v1') RETURNING id,created_at`;
+  await sql`INSERT INTO notifications(member_id,event_key,category,entity_type,entity_id,title,body)
+   SELECT id,'public_lead:'||${rows[0].id}::text,'activity','lead',${rows[0].id}::text,
+    'استفسار عميل جديد','وصل استفسار جديد من الموقع ويحتاج إلى المتابعة.'
+   FROM team_members WHERE role='owner_admin' AND is_active=true
+   ON CONFLICT(member_id,event_key) DO NOTHING`;
   return Response.json({ok:true,lead:rows[0]},{status:201,headers:{"Cache-Control":"no-store"}});
  }catch(error){console.error("public_lead_create_failed",error?.message);return Response.json({error:"lead_submission_failed"},{status:500});}
 }
