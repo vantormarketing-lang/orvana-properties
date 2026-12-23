@@ -14,7 +14,7 @@ Standalone real-estate platform. This repository and its Neon database are isola
 - Protected management APIs for owner submissions, property creation/editing/publication, leads, team assignment, follow-ups, viewings, deals, team members, and owner-only audit logs.
 - Public property detail dialogs with image/video galleries, searchable listings, and inquiry routing.
 - Owner-only assignment of leads, viewings, follow-ups, and deals to active sales agents.
-- Property media upload and public delivery endpoints using a Cloudflare R2 binding. Only media belonging to published properties is served publicly.
+- Property media upload and public delivery endpoints using Neon Object Storage over its S3-compatible API. The API only serves media belonging to published properties.
 - Database migration 002 for admin credentials, sessions, and persistent rate limits.
 - Database migration 003 for indexed property media, assigned viewings/follow-ups, deal lookups, team ordering, and audit history.
 - Database migration 004 for customer inquiry consent timestamps and policy version.
@@ -57,15 +57,23 @@ The repository includes a GitHub Actions validation workflow for JavaScript synt
 
 Team members are created from the Team section by an owner-admin. Give each member a unique temporary password securely and do not send it in a public channel.
 
-## Property media (Cloudflare R2)
+## Property media (Neon Object Storage)
 
-Create a private R2 bucket, then add a Pages binding named exactly `PROPERTY_MEDIA` to that bucket in the `orvana-pro` project. The upload endpoint validates file types and size and stores media privately. The public media route only serves files attached to published properties. Until the binding exists, uploads return `media_storage_not_configured`; the rest of the platform can operate.
+The production Pages project uses the S3-compatible Neon Object Storage bucket `orvana-property-media`. Configure these Cloudflare Pages production variables/secrets:
+
+- `NEON_STORAGE_ENDPOINT`: the S3 endpoint for the production Neon branch.
+- `NEON_STORAGE_REGION`: the bucket region.
+- `NEON_STORAGE_BUCKET`: the bucket name.
+- `NEON_STORAGE_ACCESS_KEY_ID`: Neon storage credential Access Key ID (secret).
+- `NEON_STORAGE_SECRET_ACCESS_KEY`: Neon storage credential Secret Access Key (secret).
+
+The upload endpoint validates file types and size, writes objects to Neon, and records their keys in Postgres. The media delivery endpoint checks that the associated property is published before reading the object. Keep the bucket private so anonymous requests cannot bypass that publication check through direct S3 object URLs. Do not expose storage credentials in browser code or commit them to Git.
 
 Allowed uploads: JPEG, PNG, WebP, MP4; maximum 12 MB per file.
 
 ## Local preview
 
-Run `npm install`, set `DATABASE_URL` and `OWNER_SETUP_TOKEN` in a local `.dev.vars` file (never commit it), configure an R2 bucket binding named `PROPERTY_MEDIA` in Wrangler, then run `npx wrangler pages dev .`.
+Run `npm install`, set `DATABASE_URL`, `OWNER_SETUP_TOKEN`, and the five `NEON_STORAGE_*` values in a local `.dev.vars` file (never commit it), then run `npx wrangler pages dev .`.
 
 ## Operational and privacy notes
 
