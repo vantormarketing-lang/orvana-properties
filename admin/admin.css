@@ -164,3 +164,18 @@
 @media(max-width:800px){
  .site-header.admin-header .admin-exit{height:35px!important;min-height:35px!important;padding:0 10px!important;font-size:10px!important}
 }
+
+
+/* Repeat the falling-letter reveal continuously, with a pause between drops. */
+.admin-view#view-overview>.admin-brand-stage .admin-brand-title span{
+ animation:orvana-letter-drop-loop 4.8s cubic-bezier(.16,.82,.22,1) infinite,orvana-admin-glow 3.8s ease-in-out 1.3s infinite alternate;
+ animation-delay:calc(var(--letter-index)*150ms),1.3s;
+}
+@keyframes orvana-letter-drop-loop{
+ 0%{opacity:0;transform:translateY(-72px) rotateX(35deg) scale(.82)}
+ 9%{opacity:1;transform:translateY(8px) rotateX(-8deg) scale(1.04)}
+ 14%,100%{opacity:1;transform:translateY(0) rotateX(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .admin-view#view-overview>.admin-brand-stage .admin-brand-title span{opacity:1;transform:none;animation:none}
+}
