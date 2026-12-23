@@ -433,3 +433,20 @@
 @media(max-width:600px){
  .site-header.admin-header .admin-home-button{width:35px;height:35px;min-width:35px;min-height:35px}
 }
+
+
+/* Slightly enlarge the falling ORVANA letters and lift the wordmark. */
+.admin-content>.admin-brand-stage .admin-brand-title{
+ font-size:clamp(17px,2.35vw,28px);
+ gap:clamp(3px,.52vw,6px);
+ padding:3px 5px;
+ position:relative;
+ top:-5px;
+}
+@media(max-width:700px){
+ .admin-content>.admin-brand-stage .admin-brand-title{
+  font-size:clamp(15px,4vw,21px);
+  gap:3px;
+  top:-4px;
+ }
+}
