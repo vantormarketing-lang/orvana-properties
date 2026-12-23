@@ -115,7 +115,13 @@ export async function onRequest({request,env}){
  if(resource==="leads"&&request.method==="POST"){
   const name=asText(b.customer_name,100),phone=asText(b.customer_phone,30),message=asText(b.message,1500),email=asText(b.customer_email,180);
   if(!name||!phone)return fail("invalid_lead");
-  const rows=await sql`INSERT INTO leads(property_id,customer_name,customer_phone,customer_email,message,preferred_contact,assigned_to,source) VALUES(${b.property_id||null},${name},${phone},${email||null},${message||null},'phone',${user.id},'admin') RETURNING *`;
+  const propertyId=asText(b.property_id,80)||null;
+  if(propertyId){
+   const property=await sql`SELECT id,public_status FROM properties WHERE id=${propertyId} LIMIT 1`;
+   if(!property.length)return fail("property_not_found",404);
+   if(user.role==="sales_agent"&&property[0].public_status!=="published")return fail("property_not_available",409);
+  }
+  const rows=await sql`INSERT INTO leads(property_id,customer_name,customer_phone,customer_email,message,preferred_contact,assigned_to,source) VALUES(${propertyId},${name},${phone},${email||null},${message||null},'phone',${user.id},'admin') RETURNING *`;
   await audit(sql,user,"lead_created","lead",rows[0].id);return json({lead:rows[0]},201);
  }
  if(resource==="leads"&&request.method==="PATCH"&&id){
