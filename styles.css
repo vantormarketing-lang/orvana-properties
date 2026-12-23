@@ -21,7 +21,7 @@ a{color:inherit}
 .brand-product{font:700 9px/1 'Lato',sans-serif!important;letter-spacing:.18em;color:#b9ad9d!important}
 .site-header nav{display:flex;gap:28px;color:#d9cfc2;font-size:12px}
 .site-header nav a:hover,footer>a:last-child:hover{color:#ffad32}
-.button,.review-button{display:inline-flex;justify-content:center;align-items:center;border:1px solid rgba(255,231,190,.8)!important;border-radius:11px!important;background:linear-gradient(135deg,#ffad32 0%,#ff7900 55%,#f45a00 100%)!important;color:#fff!important;padding:13px 22px;font:800 13px 'Cairo',sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(255,106,0,.35),inset 0 1px 0 rgba(255,255,255,.45);transition:.2s}
+.button,.review-button{display:inline-flex;justify-content:center;align-items:center;border:1px solid rgba(255,121,0,.18)!important;border-radius:11px!important;background:linear-gradient(135deg,#ffad32 0%,#ff7900 55%,#f45a00 100%)!important;color:#fff!important;padding:13px 22px;font:800 13px 'Cairo',sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(255,106,0,.35);transition:.2s}
 .button:hover,.review-button:hover{filter:brightness(1.08);transform:translateY(-2px)}
 .button-small{padding:9px 16px;font-size:11px}
 .hero{min-height:590px;padding:75px 8vw 28px;background:transparent!important;color:#f4eee5!important;display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:center;position:relative}
