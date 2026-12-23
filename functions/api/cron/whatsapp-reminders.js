@@ -1,15 +1,15 @@
 import {db,json,fail,constantTimeEqual} from "../../_lib/admin-auth.js";
 
 function normalizeEgyptPhone(value){
- const digits=String(value||"").replace(/\\D/g,"");
+ const digits=String(value||"").replace(/\D/g,"");
  const e164=digits.startsWith("0")?"20"+digits.slice(1):digits;
- return /^20\\d{8,13}$/.test(e164)?e164:null;
+ return /^20\d{8,13}$/.test(e164)?e164:null;
 }
-function safeError(value){return String(value||"provider_error").replace(/[\\r\\n]+/g," ").slice(0,300);}
+function safeError(value){return String(value||"provider_error").replace(/[\r\n]+/g," ").slice(0,300);}
 
 export async function onRequestPost({request,env}){
  const secret=String(env.ORVANA_CRON_SECRET||"");
- const supplied=(request.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+ const supplied=(request.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
  if(secret.length<32||!constantTimeEqual(supplied,secret))return fail("unauthorized",401);
  if(!env.DATABASE_URL)return fail("database_not_configured",503);
  const template=String(env.WHATSAPP_VIEWING_TEMPLATE||"").trim();
@@ -17,7 +17,7 @@ export async function onRequestPost({request,env}){
  const phoneNumberId=String(env.WHATSAPP_PHONE_NUMBER_ID||"");
  const apiVersion=String(env.WHATSAPP_API_VERSION||"");
  const language=String(env.WHATSAPP_TEMPLATE_LANGUAGE||"ar");
- if(!template||!token||!phoneNumberId||!/^v\\d+\\.\\d+$/.test(apiVersion)){
+ if(!template||!token||!phoneNumberId||!/^v\d+\\.\d+$/.test(apiVersion)){
   return json({ok:true,delivery_enabled:false,reason:"whatsapp_configuration_incomplete"});
  }
  const sql=db(env);
@@ -45,7 +45,7 @@ export async function onRequestPost({request,env}){
   const params=[row.customer_name,row.property_title,row.scheduled_label];
   const inserted=await sql`INSERT INTO notification_deliveries
    (event_key,lead_id,viewing_id,recipient_phone,template_name,template_language,template_parameters)
-   VALUES(viewing:||${row.viewing_id}||':'||${row.reminder_key},${row.lead_id},${row.viewing_id},
+   VALUES('viewing:'||${row.viewing_id}||':'||${row.reminder_key},${row.lead_id},${row.viewing_id},
     ${recipient},${template},${language},${JSON.stringify(params)}::jsonb)
    ON CONFLICT(event_key) DO NOTHING RETURNING id`;
   queued+=inserted.length;
