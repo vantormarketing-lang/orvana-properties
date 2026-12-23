@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { rateLimit, sameOrigin } from "../_lib/admin-auth.js";
+import { parseNumeric, MAX_MONEY } from "../_lib/validation.js";
 
 const propertyTypes = new Map([
   ["شقة", "apartment"], ["فيلا", "villa"], ["محل تجاري", "commercial"],
@@ -29,12 +30,12 @@ export async function onRequestPost({ request, env }) {
   const details = String(body.details || "").trim().slice(0, 1200);
   const authorization = body.authorization === true || body.authorization === "on";
   const rawPrice = String(body.price || "").replace(/[,،\s]/g, "");
-  const price = rawPrice ? Number(rawPrice) : null;
+  const price = rawPrice ? parseNumeric(rawPrice, MAX_MONEY) : null;
 
   if (!ownerName || !ownerPhone || !location || !propertyType || !dealType || !authorization)
     return Response.json({ error: "missing_or_invalid_fields" }, { status: 400 });
   if (ownerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail)) return Response.json({ error: "invalid_email" }, { status: 400 });
-  if (price !== null && (!Number.isFinite(price) || price < 0))
+  if (price !== null && Number.isNaN(price))
     return Response.json({ error: "invalid_price" }, { status: 400 });
 
   try {
