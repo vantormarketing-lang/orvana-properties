@@ -4,6 +4,10 @@ export async function onRequest({request,env}){
  if(!env.DATABASE_URL)return fail("database_not_configured",503);
  const url=new URL(request.url), action=url.pathname.split("/").filter(Boolean).at(-1);
  const sql=db(env);
+ if(request.method==="GET"&&action==="status"){
+  const count=await sql`SELECT count(*)::int AS n FROM team_members`;
+  return json({setupRequired:Number(count[0].n)===0});
+ }
  if(request.method==="GET"&&action==="me"){
   const token=cookie(request,"orvana_admin");if(!token)return fail("authentication_required",401);
   const rows=await sql`SELECT m.id,m.full_name,m.email,m.role FROM admin_sessions s JOIN team_members m ON m.id=s.member_id WHERE s.token_hash=${await digest(token)} AND s.expires_at>now() AND m.is_active=true LIMIT 1`;
