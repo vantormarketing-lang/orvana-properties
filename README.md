@@ -13,6 +13,7 @@ Standalone real-estate platform. This repository and its Neon database are isola
 - Protected management APIs for owner submissions, property creation/editing/publication, leads, follow-ups, viewings, team members, and audit logs.
 - Property media upload and public delivery endpoints using a Cloudflare R2 binding. Only media belonging to published properties is served publicly.
 - Database migration 002 for admin credentials, sessions, and persistent rate limits.
+- Database migration 003 for indexed property media, assigned viewings/follow-ups, deal lookups, team ordering, and audit history.
 
 ## Cloudflare Pages environment
 
