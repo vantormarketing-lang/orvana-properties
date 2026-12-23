@@ -473,3 +473,11 @@
 .followup-form-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .followup-form-actions [hidden]{display:none!important}
 .followup-card .card-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Customer inquiry search and filters */
+.lead-filters{display:grid;grid-template-columns:minmax(220px,2fr) minmax(145px,1fr) minmax(145px,1fr) auto;gap:10px;align-items:center;margin:16px 0 18px;padding:13px;border:1px solid rgba(232,166,111,.16);border-radius:13px;background:rgba(255,255,255,.025)}
+.lead-filters input,.lead-filters select{width:100%;min-width:0;min-height:42px;padding:9px 12px;border:1px solid rgba(232,166,111,.22);border-radius:9px;background:rgba(18,20,18,.72);color:#f5dfca;font:500 12px Cairo,sans-serif;outline:none}
+.lead-filters input:focus,.lead-filters select:focus{border-color:rgba(255,173,114,.7);box-shadow:0 0 0 2px rgba(255,150,63,.1)}
+.lead-filters input::placeholder{color:#b6a493}.lead-results-count{white-space:nowrap;color:#c7b29e;font:600 11px Cairo,sans-serif}
+@media(max-width:760px){.lead-filters{grid-template-columns:1fr 1fr}.lead-filters input,.lead-results-count{grid-column:1/-1}}
+@media(max-width:390px){.lead-filters{grid-template-columns:1fr}.lead-filters input,.lead-results-count{grid-column:auto}}
