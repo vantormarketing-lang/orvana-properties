@@ -179,3 +179,27 @@
 @media(prefers-reduced-motion:reduce){
  .admin-view#view-overview>.admin-brand-stage .admin-brand-title span{opacity:1;transform:none;animation:none}
 }
+
+
+/* Overview entrance: ORVANA first, then the module tiles appear softly in sequence. */
+.admin-view#view-overview>.admin-brand-stage{margin:0 0 18px;min-height:138px}
+.admin-view#view-overview>.admin-panel-head{margin-top:0}
+.admin-view#view-overview>.module-grid button{
+ opacity:0;transform:translateY(18px) scale(.985);
+ animation:admin-module-enter .65s cubic-bezier(.2,.75,.25,1) forwards;
+}
+.admin-view#view-overview>.module-grid button:nth-child(1){animation-delay:.12s}
+.admin-view#view-overview>.module-grid button:nth-child(2){animation-delay:.2s}
+.admin-view#view-overview>.module-grid button:nth-child(3){animation-delay:.28s}
+.admin-view#view-overview>.module-grid button:nth-child(4){animation-delay:.36s}
+.admin-view#view-overview>.module-grid button:nth-child(5){animation-delay:.44s}
+.admin-view#view-overview>.module-grid button:nth-child(6){animation-delay:.52s}
+@keyframes admin-module-enter{
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+@media(max-width:700px){
+ .admin-view#view-overview>.admin-brand-stage{min-height:104px;margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .admin-view#view-overview>.module-grid button{opacity:1;transform:none;animation:none}
+}
