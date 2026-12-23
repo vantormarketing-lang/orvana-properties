@@ -57,4 +57,20 @@ export async function requireUser(request,env,roles=[]){
 }
 export async function audit(sql,user,action,type,id,details={}){
  await sql`INSERT INTO audit_logs(actor_id,action,entity_type,entity_id,details) VALUES(${user.id},${action},${type},${String(id)},${JSON.stringify(details)}::jsonb)`;
+ const events={
+  viewing_created:["تمت جدولة معاينة جديدة","تمت إضافة موعد معاينة جديد إلى جدول ORVANA."],
+  followup_created:["تمت إضافة متابعة جديدة","تم تسجيل متابعة جديدة لأحد العملاء."],
+  deal_created:["تم إنشاء صفقة جديدة","تمت إضافة صفقة جديدة إلى مسار التفاوض."],
+  deal_updated:["تم تحديث صفقة","تم تحديث مرحلة إحدى الصفقات."],
+  property_status_changed:["تم تحديث حالة عقار","تم تغيير حالة أحد العقارات."],
+  submission_reviewed:["تمت مراجعة طلب مالك","تم تحديث حالة طلب عقار من أحد الملاك."]
+ };
+ const event=events[action];
+ if(event){
+  const eventKey=action+":"+type+":"+String(id)+":"+JSON.stringify(details);
+  await sql`INSERT INTO notifications(member_id,event_key,category,entity_type,entity_id,title,body)
+   SELECT m.id,${eventKey},'activity',${type},${String(id)},${event[0]},${event[1]}
+   FROM team_members m WHERE m.is_active=true AND m.id<>${user.id}
+   ON CONFLICT(member_id,event_key) DO NOTHING`;
+ }
 }
