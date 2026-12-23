@@ -53,6 +53,13 @@ function applyLanguage(next){
  const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=language==="ar"?"ORVANA PRO — اكتشف عقارك القادم أو اعرض عقارك مع فريقنا.":"ORVANA PRO — Discover your next property or list your property with our team.";
  const put=(selector,value)=>{const el=document.querySelector(selector);if(el&&value!==undefined)el.textContent=value;};
  put(".site-header nav a:nth-child(1)",d.navListings);put(".site-header nav a:nth-child(2)",d.navHow);put(".site-header nav a:nth-child(3)",d.navOwner);
+ const heroTitle=document.querySelector(".hero h1");
+ if(heroTitle){
+  heroTitle.innerHTML=language==="ar"
+   ? '<span data-fall-text>المكان الصح</span><br><em data-fall-text>يبدأ بقرار صح.</em>'
+   : '<span data-fall-text>The right place</span><br><em data-fall-text>starts with the right choice.</em>';
+  animateIntro();
+ }
  put(".header-actions .button",d.navOwner);put(".hero .eyebrow",d.eyebrowHero);put(".hero-text",d.heroText);
  put(".hero-actions .button",d.discover);put(".hero-actions .text-link",d.ownerCta);put(".art-caption b",d.caption);
  const art=document.querySelector(".hero-art");if(art)art.setAttribute("aria-label",d.artLabel);
@@ -84,6 +91,8 @@ function applyLanguage(next){
   const deal=form.querySelector('select[name="dealType"]');if(deal){const value=deal.value;deal.innerHTML='<option value="">'+d.choose+'</option><option value="sale">'+d.sale+'</option><option value="rent">'+d.rent+'</option>';deal.value=value;}
  }
  const footerLink=document.querySelector("footer>a:last-child");if(footerLink)footerLink.textContent=d.team;
+ const formMessage=document.querySelector("#formMessage");
+ if(formMessage?.dataset.messageKey&&d[formMessage.dataset.messageKey])formMessage.textContent=d[formMessage.dataset.messageKey];
  const year=document.querySelector("#year");if(year)year.textContent=new Date().getFullYear();
  renderListings();
 }
@@ -111,8 +120,8 @@ document.querySelector("#ownerForm")?.addEventListener("submit",async event=>{
  submit.disabled=true;submit.textContent=dictionaries[language].sending;if(message)message.textContent="";
  try{const response=await fetch("/api/owner-submissions",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)});
  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"submission_failed");
- if(message)message.textContent=dictionaries[language].submitted;form.reset();
- }catch(error){if(message)message.textContent=error.message==="database_not_configured"?dictionaries[language].dbMissing:dictionaries[language].submitError;
+ if(message){message.dataset.messageKey="submitted";message.textContent=dictionaries[language].submitted;}form.reset();
+ }catch(error){if(message){message.dataset.messageKey=error.message==="database_not_configured"?"dbMissing":"submitError";message.textContent=dictionaries[language][message.dataset.messageKey];}
  }finally{submit.disabled=false;submit.textContent=dictionaries[language].submit;}
 });
 let initialLanguage="ar";try{const saved=localStorage.getItem("orvana-pro-language");if(saved==="ar"||saved==="en")initialLanguage=saved}catch{}
