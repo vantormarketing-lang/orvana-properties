@@ -68,7 +68,7 @@ function applyLanguage(next){
  document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";
  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(d[k])el.textContent=d[k]});
  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{const k=el.dataset.i18nPlaceholder;if(d[k])el.placeholder=d[k]});
- const toggle=document.querySelector("#languageToggle");if(toggle)toggle.textContent=language==="ar"?"EN":"عربي";
+ const toggle=document.querySelector("#languageToggle");if(toggle)toggle.textContent=language==="ar"?"EN":"AR";
  const title=document.querySelector(".hero h1");
  if(title){title.innerHTML=language==="ar"?'<span data-fall-text>المكان الصح</span><br><em data-fall-text>يبدأ بقرار صح.</em>':'<span data-fall-text>The right place</span><br><em data-fall-text>starts with the right choice.</em>';animateIntro();}
  document.querySelector("#emptyState").textContent=d.empty;
