@@ -1,6 +1,6 @@
-import {db,json,fail,digest,randomHex,passwordHash,cookie,secureCookie,clearCookie,sameOrigin,rateLimit} from "../../_lib/admin-auth.js";
+import {db,json,fail,digest,randomHex,passwordHash,constantTimeEqual,cookie,secureCookie,clearCookie,sameOrigin,rateLimit} from "../../_lib/admin-auth.js";
 
-const PASSWORD_ITERATIONS=100000;
+const PASSWORD_ITERATIONS=310000;
 
 export async function onRequest({request,env}){
  if(!env.DATABASE_URL)return fail("database_not_configured",503);
@@ -58,7 +58,11 @@ export async function onRequest({request,env}){
   const rows=await sql`SELECT m.id,m.is_active,c.password_hash,c.password_salt,c.password_iterations FROM team_members m JOIN admin_credentials c ON c.member_id=m.id WHERE m.email=${email} LIMIT 1`;
   const row=rows[0];if(!row||!row.is_active)return fail("invalid_credentials",401);
   const candidate=await passwordHash(password,row.password_salt,Number(row.password_iterations));
-  if(candidate!==row.password_hash)return fail("invalid_credentials",401);
+  if(!constantTimeEqual(candidate,row.password_hash))return fail("invalid_credentials",401);
+  if(Number(row.password_iterations)<PASSWORD_ITERATIONS){
+   const upgradedSalt=randomHex(16),upgradedHash=await passwordHash(password,upgradedSalt,PASSWORD_ITERATIONS);
+   await sql`UPDATE admin_credentials SET password_hash=${upgradedHash},password_salt=${upgradedSalt},password_iterations=${PASSWORD_ITERATIONS},password_changed_at=now() WHERE member_id=${row.id}`;
+  }
   const token=randomHex(32),tokenHash=await digest(token);
   await sql`INSERT INTO admin_sessions(member_id,token_hash,expires_at) VALUES(${row.id},${tokenHash},now()+interval '12 hours')`;
   return json({ok:true},200,{"Set-Cookie":secureCookie("orvana_admin",token,43200)});
