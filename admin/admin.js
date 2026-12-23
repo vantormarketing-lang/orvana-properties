@@ -31,7 +31,8 @@ function showView(name){
  document.querySelectorAll(".admin-view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
  document.querySelectorAll("[data-home-only]").forEach(el=>el.hidden=!isHome);
  $("#adminHomeButton").hidden=isHome;
- $(".admin-header .header-actions").hidden=!isHome;
+ $("#languageToggle").hidden=!isHome;
+ $("#logoutButton").hidden=!isHome;
  $("#adminLayout").classList.toggle("admin-section-open",!isHome);
  if(!isHome)loadResource(name);
 }
