@@ -450,3 +450,19 @@
   top:-4px;
  }
 }
+
+
+/* Clear, actionable customer inquiry contact details. */
+.lead-inquiry-card{align-items:flex-start;gap:18px}
+.lead-inquiry-main{flex:1;min-width:0;display:grid;gap:10px}
+.lead-customer-name{font-size:17px!important;color:#fff0df!important}
+.lead-contact-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 11px;border:1px solid rgba(232,166,111,.14);border-radius:11px;background:rgba(255,255,255,.025)}
+.lead-contact-label{color:#bda995;font-size:11px;min-width:105px}
+.lead-contact-row strong,.lead-contact-row>a{font-size:13px;color:#f5dfca;overflow-wrap:anywhere}
+.lead-contact-action{display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;border:1px solid rgba(255,173,114,.3);border-radius:8px;background:rgba(255,121,0,.1);color:#ffc18b;text-decoration:none;font:600 11px Cairo;cursor:pointer}
+.lead-contact-action:hover,.lead-email-link:hover{border-color:rgba(255,173,114,.65);color:#fff}
+.lead-inquiry-details{display:flex;gap:8px 16px;flex-wrap:wrap}
+.lead-inquiry-details small{font-size:11px;color:#c7b29e}
+.lead-message{margin:0!important;padding:11px 13px;border-inline-start:2px solid #ff963f;border-radius:7px;background:rgba(255,255,255,.025);color:#eee0d1!important;font-size:13px!important;line-height:1.8}
+.section-description{margin:4px 0 0;color:#b6a493;font-size:12px;line-height:1.8}
+@media(max-width:650px){.lead-inquiry-card{display:grid}.lead-contact-row{align-items:flex-start}.lead-contact-label{min-width:100%}.lead-contact-action{min-height:34px}}
