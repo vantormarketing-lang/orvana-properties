@@ -459,6 +459,7 @@
 .lead-contact-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 11px;border:1px solid rgba(232,166,111,.14);border-radius:11px;background:rgba(255,255,255,.025)}
 .lead-contact-label{color:#bda995;font-size:11px;min-width:105px}
 .lead-contact-row strong,.lead-contact-row>a{font-size:13px;color:#f5dfca;overflow-wrap:anywhere}
+.lead-phone-invalid{font-size:13px;color:#c9a99a;overflow-wrap:anywhere;opacity:.8}
 .lead-contact-action{display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;border:1px solid rgba(255,173,114,.3);border-radius:8px;background:rgba(255,121,0,.1);color:#ffc18b;text-decoration:none;font:600 11px Cairo;cursor:pointer}
 .lead-contact-action:hover,.lead-email-link:hover{border-color:rgba(255,173,114,.65);color:#fff}
 .lead-inquiry-details{display:flex;gap:8px 16px;flex-wrap:wrap}
