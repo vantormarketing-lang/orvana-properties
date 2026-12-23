@@ -265,3 +265,25 @@
   transition:none!important;will-change:auto;
  }
 }
+
+/* Persistent ORVANA identity and four summary cards across every admin section. */
+.admin-content>.admin-brand-stage{
+ min-height:76px;
+ margin:0 0 10px;
+}
+.admin-content>.admin-brand-stage .admin-brand-title{
+ font-size:clamp(24px,3.5vw,41px);
+ gap:clamp(4px,.75vw,9px);
+ padding:5px 8px;
+}
+.admin-content>.admin-brand-stage .admin-brand-title span{
+ animation:orvana-letter-drop-loop 4.8s cubic-bezier(.16,.82,.22,1) infinite,orvana-admin-glow 3.8s ease-in-out 1.3s infinite alternate;
+ animation-delay:calc(var(--letter-index)*150ms),1.3s;
+}
+@media(max-width:700px){
+ .admin-content>.admin-brand-stage{min-height:58px;margin-bottom:8px}
+ .admin-content>.admin-brand-stage .admin-brand-title{font-size:clamp(21px,6vw,31px);gap:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ .admin-content>.admin-brand-stage .admin-brand-title span{opacity:1;transform:none;animation:none}
+}
