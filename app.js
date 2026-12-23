@@ -21,7 +21,7 @@ const dictionaries={
   consent:"أؤكد أن لدي الحق في تقديم بيانات هذا العقار، وأوافق على تواصل فريق ORVANA معي لمراجعتها. لا يعني الإرسال نشر العقار تلقائيًا.",
   submit:"إرسال العقار للمراجعة",sending:"جارٍ الإرسال...",submitted:"تم استلام طلبك بنجاح. سيقوم فريق ORVANA بمراجعة البيانات والتواصل معك.",
   dbMissing:"قاعدة البيانات لم تُربط بالموقع بعد.",submitError:"تعذر إرسال الطلب حاليًا. حاول مرة أخرى لاحقًا.",
-  howEyebrow:"A CLEARER PROCESS",howTitle:"خطوات واضحة. متابعة مستمرة.",step1:"استلام البيانات",step1p:"نستقبل تفاصيل العقار ووسائل التواصل.",step2:"مراجعة وتحقق",step2p:"نراجع المعلومات ونتواصل مع المالك قبل اعتماد الإعلان.",step3:"تسويق ومتابعة",step3p:"ننشر العقار وندير استفسارات العملاء والمعاينات.",team:"مساحة الفريق",
+  howEyebrow:"A CLEARER PROCESS",howTitle:"خطوات واضحة. متابعة مستمرة.",brandDescriptor:"عقارات مختارة بمعايير واضحة",step1:"استلام البيانات",step1p:"نستقبل تفاصيل العقار ووسائل التواصل.",step2:"مراجعة وتحقق",step2p:"نراجع المعلومات ونتواصل مع المالك قبل اعتماد الإعلان.",step3:"تسويق ومتابعة",step3p:"ننشر العقار وندير استفسارات العملاء والمعاينات.",team:"مساحة الفريق",
   priceContact:"السعر عند التواصل",currency:"جنيه",monthly:" / شهريًا",rooms:"غرف",sqm:"م²",available:"متاح",searchLang:"ابحث بالمنطقة أو اسم العقار",searchAria:"البحث عن عقار",typeAria:"تصفية حسب نوع العقار",dealAria:"تصفية حسب نوع العملية",switchLanguage:"تغيير اللغة إلى الإنجليزية",
   formRequired:"يرجى استكمال البيانات المطلوبة."
  },
@@ -41,7 +41,7 @@ const dictionaries={
   consent:"I confirm that I am authorized to submit this property and agree that ORVANA may contact me to review the details. Submission does not automatically publish the property.",
   submit:"Submit for review",sending:"Submitting...",submitted:"Your submission was received. ORVANA will review the details and contact you.",
   dbMissing:"The database is not connected to the website yet.",submitError:"We couldn’t submit your request right now. Please try again later.",
-  howEyebrow:"A CLEARER PROCESS",howTitle:"Clear steps. Consistent follow-up.",step1:"Receive details",step1p:"We receive the property details and contact information.",step2:"Review & verify",step2p:"We review the information and contact the owner before approving the listing.",step3:"Market & follow up",step3p:"We publish approved properties and manage inquiries and viewings.",team:"Team workspace",
+  howEyebrow:"A CLEARER PROCESS",howTitle:"Clear steps. Consistent follow-up.",brandDescriptor:"REAL ESTATE · REFINED",step1:"Receive details",step1p:"We receive the property details and contact information.",step2:"Review & verify",step2p:"We review the information and contact the owner before approving the listing.",step3:"Market & follow up",step3p:"We publish approved properties and manage inquiries and viewings.",team:"Team workspace",
   priceContact:"Price on request",currency:"EGP",monthly:" / month",rooms:"beds",sqm:"sqm",available:"Available",searchLang:"Search by area or property name",searchAria:"Search properties",typeAria:"Filter by property type",dealAria:"Filter by transaction type",switchLanguage:"Switch language to Arabic",
   formRequired:"Please complete the required fields."
  }
@@ -53,7 +53,7 @@ function applyLanguage(next){
  const d=dictionaries[language];
  try{localStorage.setItem("orvana-pro-language",language)}catch{}
  document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";
- document.title=language==="ar"?"ORVANA PRO | عقارك يبدأ من هنا":"ORVANA PRO | Find your next property";
+ document.title=language==="ar"?"ORVANA | عقارك يبدأ من هنا":"ORVANA | Find your next property";
  const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=language==="ar"?"ORVANA PRO — اكتشف عقارك القادم أو اعرض عقارك مع فريقنا.":"ORVANA PRO — Discover your next property or list your property with our team.";
  const put=(selector,value)=>{const el=document.querySelector(selector);if(el&&value!==undefined)el.textContent=value;};
  put(".site-header nav a:nth-child(1)",d.navListings);put(".site-header nav a:nth-child(2)",d.navHow);put(".site-header nav a:nth-child(3)",d.navOwner);
@@ -79,6 +79,7 @@ function applyLanguage(next){
  const stepTitles=[d.step1,d.step2,d.step3],stepTexts=[d.step1p,d.step2p,d.step3p];
  document.querySelectorAll(".steps article").forEach((el,i)=>{const h=el.querySelector("h3"),p=el.querySelector("p");if(h)h.textContent=stepTitles[i]||"";if(p)p.textContent=stepTexts[i]||"";});
  const toggle=document.querySelector("#languageToggle");if(toggle){toggle.textContent=language==="ar"?"EN":"AR";toggle.setAttribute("aria-label",d.switchLanguage);toggle.setAttribute("title",d.switchLanguage);}
+ put("#headerLabel",d.brandDescriptor);
  if(search){search.placeholder=d.searchPlaceholder;search.setAttribute("aria-label",d.searchAria);}
  if(typeFilter){typeFilter.setAttribute("aria-label",d.typeAria);typeFilter.innerHTML='<option value="">'+d.allTypes+'</option>'+propertyTypes.map(t=>'<option value="'+t+'">'+d[t]+'</option>').join("");}
  if(dealFilter){dealFilter.setAttribute("aria-label",d.dealAria);dealFilter.innerHTML='<option value="">'+d.allDeals+'</option><option value="sale">'+d.sale+'</option><option value="rent">'+d.rent+'</option>';}
@@ -106,8 +107,6 @@ function applyLanguage(next){
   const inputs={customer_name:d.leadName,customer_phone:d.leadPhone,customer_email:d.leadEmail,message:d.leadMessage};
   Object.entries(inputs).forEach(([name,value])=>{const el=inquiryForm.elements[name];if(el)el.placeholder=value;});
  }
- const footerLink=document.querySelector("footer>a:last-child");if(footerLink)footerLink.textContent=d.team;
- const headerLink=document.querySelector(".admin-header .header-actions .button");if(headerLink)headerLink.textContent=d.team;
  const formMessage=document.querySelector("#formMessage");
  if(formMessage?.dataset.messageKey&&d[formMessage.dataset.messageKey])formMessage.textContent=d[formMessage.dataset.messageKey];
  const year=document.querySelector("#year");if(year)year.textContent=new Date().getFullYear();
