@@ -109,3 +109,12 @@
 .site-header.admin-header .admin-exit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .site-header.admin-header .admin-exit[hidden]{display:none!important}
 @media(max-width:600px){.site-header.admin-header .header-actions{gap:8px}.site-header.admin-header .admin-exit{min-height:32px;padding:7px 10px!important;font-size:10px!important}.site-header.admin-header .admin-exit svg{width:14px;height:14px}}
+
+/* Animated ORVANA wordmark replacing the old admin title and secure-session panels. */
+.admin-brand-stage{display:flex;align-items:center;justify-content:center;min-height:116px;margin:0 0 26px;overflow:hidden;perspective:700px}
+.admin-brand-title{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.1vw,13px);margin:0;padding:10px 12px;font:800 clamp(42px,6vw,68px)/1 "Lato",Arial,sans-serif;letter-spacing:.12em;direction:ltr;color:#ff8a24;text-shadow:0 0 10px rgba(255,126,24,.26),0 0 30px rgba(255,105,0,.16)}
+.admin-brand-title span{display:inline-block;opacity:0;transform:translateY(22px) rotateX(-55deg) scale(.88);background:linear-gradient(180deg,#ffd08a 0%,#ff9b35 42%,#f15a00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,112,15,.24));animation:orvana-admin-letter-in .72s cubic-bezier(.2,.8,.2,1) forwards,orvana-admin-glow 3.8s ease-in-out 1.1s infinite alternate;animation-delay:calc(var(--letter-index)*110ms),1.1s}
+@keyframes orvana-admin-letter-in{to{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
+@keyframes orvana-admin-glow{from{filter:drop-shadow(0 0 5px rgba(255,112,15,.18))}to{filter:drop-shadow(0 0 15px rgba(255,139,38,.52))}}
+@media(max-width:700px){.admin-brand-stage{min-height:82px;margin-bottom:18px}.admin-brand-title{font-size:clamp(36px,11vw,52px);gap:5px}}
+@media(prefers-reduced-motion:reduce){.admin-brand-title span{opacity:1;transform:none;animation:none}}
