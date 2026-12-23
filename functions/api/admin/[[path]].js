@@ -66,7 +66,7 @@ export async function onRequest({request,env}){
   const title=asText(b.title,160),location=asText(b.location_text,180),type=asText(b.property_type,30),deal=asText(b.deal_type,10),price=positive(b.price),area=positiveArea(b.area_sqm),bedrooms=positive(b.bedrooms),bathrooms=positive(b.bathrooms);
   if(!title||!location||!["apartment","villa","commercial","land","office","other"].includes(type)||!["sale","rent"].includes(deal)||[price,area,bedrooms,bathrooms].some(Number.isNaN))return fail("invalid_property");
   const slug=asText(b.slug,180).toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"")||("property-"+crypto.randomUUID().slice(0,8));
-  const rows=await sql`INSERT INTO properties(title,slug,description,location_text,property_type,deal_type,price,currency,area_sqm,bedrooms,bathrooms,public_status,is_featured,created_by,published_at) VALUES(${title},${slug},${asText(b.description,3000)||null},${location},${type},${deal},${price},'EGP',${area},${bedrooms},${bathrooms},'draft',false,${user.id},null) RETURNING *`;
+  const rows=await sql`INSERT INTO properties(title,slug,description,location_text,property_type,deal_type,price,currency,area_sqm,bedrooms,bathrooms,public_status,is_featured,created_by,published_at) VALUES(${title},${slug},${asText(b.description,3000)||null},${location},${type},${deal},${price},'EGP',${area},${bedrooms},${bathrooms},'draft',${b.is_featured===true},${user.id},null) RETURNING *`;
   await audit(sql,user,"property_created","property",rows[0].id);return json({property:rows[0]},201);
  }
  if(resource==="properties"&&request.method==="PATCH"&&id&&b.public_status){
