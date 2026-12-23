@@ -6,12 +6,28 @@
   <svg class="wordmark-mark" viewBox="0 0 100 84" role="img" aria-label="ORVANA emblem">
    <defs><linearGradient id="orvanaMarkGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffad32"/><stop offset=".55" stop-color="#ff7900"/><stop offset="1" stop-color="#b94b0c"/></linearGradient></defs>
    <path d="M5 78 43 10 55 10 68 33 56 49 47 33 24 78Z" fill="url(#orvanaMarkGradient)"/><path d="M53 10 96 78H58L47 60H68L54 37 64 21Z" fill="url(#orvanaMarkGradient)"/><path d="M29 68H49L56 78H22Z" fill="#d95e0d"/>
-  </svg><span class="wordmark-name">ORVANA</span><span class="brand-divider">|</span><small class="brand-product">PRO</small></a><span class="admin-label">مساحة إدارة الفريق</span><a class="button button-small" href="/">عرض الموقع</a></header>
+  </svg><span class="wordmark-name">ORVANA</span><span class="brand-divider">|</span><small class="brand-product">PRO</small></a><span class="admin-label" data-i18n="teamLabel">مساحة إدارة الفريق</span><div class="header-actions"><button class="language-toggle" id="languageToggle" type="button">EN</button><a class="button button-small" href="/" data-i18n="viewSite">عرض الموقع</a></div></header>
 <main class="admin-main">
-<div class="admin-title"><div><p class="eyebrow">OPERATIONS OVERVIEW</p><h1>لوحة متابعة العقارات</h1><p>نظرة عامة على دورة استقبال العقار ومتابعة العملاء.</p></div><span class="demo-pill">واجهة تجريبية</span></div>
-<div class="stats"><article><span>طلبات ملاك جديدة</span><b>08</b><small>بانتظار المراجعة</small></article><article><span>عقارات منشورة</span><b>24</b><small>متاحة للبيع أو الإيجار</small></article><article><span>استفسارات العملاء</span><b>13</b><small>تحتاج إلى متابعة</small></article><article><span>معاينات مجدولة</span><b>05</b><small>خلال الفترة القادمة</small></article></div>
-<section class="admin-panel"><div class="panel-head"><div><p class="eyebrow">REVIEW QUEUE</p><h2>طلبات تحتاج مراجعة</h2></div><span>بيانات توضيحية</span></div><div class="table-wrap"><table><thead><tr><th>العقار</th><th>المنطقة</th><th>النوع</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody><tr><td>شقة 3 غرف</td><td>حي الجامعة</td><td>بيع</td><td><i class="status pending">بانتظار المراجعة</i></td><td><button class="review-button" type="button">فتح الطلب</button></td></tr><tr><td>فيلا مستقلة</td><td>منطقة الفيلات</td><td>بيع</td><td><i class="status checking">جارٍ التحقق</i></td><td><button class="review-button" type="button">فتح الطلب</button></td></tr><tr><td>محل تجاري</td><td>وسط البلد</td><td>إيجار</td><td><i class="status pending">بانتظار المراجعة</i></td><td><button class="review-button" type="button">فتح الطلب</button></td></tr></tbody></table></div></section>
-<section class="pipeline"><div><p class="eyebrow">DEAL PIPELINE</p><h2>مسار متابعة العملاء</h2></div><div class="pipeline-grid"><article><b>جديد</b><strong>06</strong><span>استفسارات واردة</span></article><article><b>تم التواصل</b><strong>04</strong><span>تحديد الاحتياج</span></article><article><b>معاينة</b><strong>03</strong><span>مواعيد مرتبة</span></article><article><b>تفاوض</b><strong>02</strong><span>متابعة العرض</span></article><article><b>مغلق</b><strong>01</strong><span>تمت الصفقة</span></article></div></section>
-<p class="admin-note">تنبيه: هذه لوحة واجهة فقط وليست نظام إدارة مؤمّنًا بعد. لا توجد حسابات دخول أو بيانات حقيقية أو إجراءات تشغيل متصلة في هذه المرحلة.</p>
-</main><footer><a class="brand" href="/"><span>ORVANA</span><small>PROPERTIES</small></a><span>Internal workspace · Prototype</span></footer>
+<div class="admin-title"><div><p class="eyebrow">OPERATIONS OVERVIEW</p><h1 data-i18n="dashboardTitle">لوحة متابعة العقارات</h1><p data-i18n="dashboardIntro">نظرة عامة على دورة استقبال العقار ومتابعة العملاء.</p></div><span class="demo-pill" data-i18n="demo">واجهة تجريبية</span></div>
+<div class="stats">
+<article><span data-i18n="statOwners">طلبات ملاك جديدة</span><b>08</b><small data-i18n="statOwnersHint">بانتظار المراجعة</small></article>
+<article><span data-i18n="statProperties">عقارات منشورة</span><b>24</b><small data-i18n="statPropertiesHint">متاحة للبيع أو الإيجار</small></article>
+<article><span data-i18n="statLeads">استفسارات العملاء</span><b>13</b><small data-i18n="statLeadsHint">تحتاج إلى متابعة</small></article>
+<article><span data-i18n="statViewings">معاينات مجدولة</span><b>05</b><small data-i18n="statViewingsHint">خلال الفترة القادمة</small></article>
+</div>
+<section class="admin-panel"><div class="panel-head"><div><p class="eyebrow">REVIEW QUEUE</p><h2 data-i18n="reviewTitle">طلبات تحتاج مراجعة</h2></div><span data-i18n="sampleData">بيانات توضيحية</span></div><div class="table-wrap"><table><thead><tr><th data-i18n="thProperty">العقار</th><th data-i18n="thArea">المنطقة</th><th data-i18n="thType">النوع</th><th data-i18n="thStatus">الحالة</th><th data-i18n="thAction">الإجراء</th></tr></thead><tbody>
+<tr><td data-i18n="sampleApartment">شقة 3 غرف</td><td data-i18n="sampleUniversity">حي الجامعة</td><td data-i18n="sale">بيع</td><td><i class="status pending" data-i18n="pending">بانتظار المراجعة</i></td><td><button class="review-button" type="button" data-i18n="openRequest">فتح الطلب</button></td></tr>
+<tr><td data-i18n="sampleVilla">فيلا مستقلة</td><td data-i18n="sampleVillas">منطقة الفيلات</td><td data-i18n="sale">بيع</td><td><i class="status checking" data-i18n="checking">جارٍ التحقق</i></td><td><button class="review-button" type="button" data-i18n="openRequest">فتح الطلب</button></td></tr>
+<tr><td data-i18n="sampleShop">محل تجاري</td><td data-i18n="sampleDowntown">وسط البلد</td><td data-i18n="rent">إيجار</td><td><i class="status pending" data-i18n="pending">بانتظار المراجعة</i></td><td><button class="review-button" type="button" data-i18n="openRequest">فتح الطلب</button></td></tr>
+</tbody></table></div></section>
+<section class="pipeline"><div><p class="eyebrow">DEAL PIPELINE</p><h2 data-i18n="pipelineTitle">مسار متابعة العملاء</h2></div><div class="pipeline-grid">
+<article><b data-i18n="new">جديد</b><strong>06</strong><span data-i18n="incoming">استفسارات واردة</span></article>
+<article><b data-i18n="contacted">تم التواصل</b><strong>04</strong><span data-i18n="qualify">تحديد الاحتياج</span></article>
+<article><b data-i18n="viewing">معاينة</b><strong>03</strong><span data-i18n="scheduled">مواعيد مرتبة</span></article>
+<article><b data-i18n="negotiation">تفاوض</b><strong>02</strong><span data-i18n="offerFollowup">متابعة العرض</span></article>
+<article><b data-i18n="closed">مغلق</b><strong>01</strong><span data-i18n="dealClosed">تمت الصفقة</span></article>
+</div></section>
+<p class="admin-note" data-i18n="adminNote">تنبيه: هذه لوحة واجهة فقط وليست نظام إدارة مؤمّنًا بعد. لا توجد حسابات دخول أو بيانات حقيقية أو إجراءات تشغيل متصلة في هذه المرحلة.</p>
+</main><footer><a class="brand orvana-wordmark" href="/"><span class="wordmark-name">ORVANA</span><span class="brand-divider">|</span><small class="brand-product">PRO</small></a><span data-i18n="footerNote">Internal workspace · Prototype</span></footer>
+<script src="/admin/admin.js"></script>
 </body></html>
