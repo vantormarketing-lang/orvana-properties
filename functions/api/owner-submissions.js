@@ -1,0 +1,52 @@
+import { neon } from "@neondatabase/serverless";
+
+const propertyTypes = new Map([
+  ["شقة", "apartment"], ["فيلا", "villa"], ["محل تجاري", "commercial"],
+  ["أرض", "land"], ["مكتب", "office"], ["apartment", "apartment"],
+  ["villa", "villa"], ["commercial", "commercial"], ["land", "land"], ["office", "office"]
+]);
+const dealTypes = new Map([["بيع", "sale"], ["إيجار", "rent"], ["sale", "sale"], ["rent", "rent"]]);
+
+export async function onRequestPost({ request, env }) {
+  if (!env.DATABASE_URL) return Response.json({ error: "database_not_configured" }, { status: 503 });
+  const length = Number(request.headers.get("content-length") || 0);
+  if (length > 12000) return Response.json({ error: "request_too_large" }, { status: 413 });
+
+  let body;
+  try { body = await request.json(); }
+  catch { return Response.json({ error: "invalid_json" }, { status: 400 }); }
+
+  // Honeypot: bots that fill this hidden field are silently rejected.
+  if (String(body.website || "").trim()) return Response.json({ ok: true });
+  const ownerName = String(body.ownerName || "").trim().slice(0, 100);
+  const ownerPhone = String(body.phone || "").trim().slice(0, 30);
+  const location = String(body.location || "").trim().slice(0, 120);
+  const propertyType = propertyTypes.get(String(body.propertyType || ""));
+  const dealType = dealTypes.get(String(body.dealType || ""));
+  const details = String(body.details || "").trim().slice(0, 1200);
+  const authorization = body.authorization === true || body.authorization === "on";
+  const rawPrice = String(body.price || "").replace(/[,،\s]/g, "");
+  const price = rawPrice ? Number(rawPrice) : null;
+
+  if (!ownerName || !ownerPhone || !location || !propertyType || !dealType || !authorization)
+    return Response.json({ error: "missing_or_invalid_fields" }, { status: 400 });
+  if (price !== null && (!Number.isFinite(price) || price < 0))
+    return Response.json({ error: "invalid_price" }, { status: 400 });
+
+  try {
+    const sql = neon(env.DATABASE_URL);
+    const result = await sql`
+      INSERT INTO property_submissions
+        (owner_name, owner_phone, location_text, property_type, deal_type,
+         asking_price, details, authorization_confirmed)
+      VALUES
+        (${ownerName}, ${ownerPhone}, ${location}, ${propertyType}, ${dealType},
+         ${price}, ${details || null}, true)
+      RETURNING id, review_status, submitted_at
+    `;
+    return Response.json({ ok: true, submission: result[0] }, { status: 201 });
+  } catch (error) {
+    console.error("owner_submission_failed", error?.message);
+    return Response.json({ error: "submission_failed" }, { status: 500 });
+  }
+}
