@@ -95,7 +95,31 @@ function applyLanguage(next){
  if(formMessage?.dataset.messageKey&&d[formMessage.dataset.messageKey])formMessage.textContent=d[formMessage.dataset.messageKey];
  const year=document.querySelector("#year");if(year)year.textContent=new Date().getFullYear();
  renderListings();
+ animateHeadingWords();
 }
+
+function animateHeadingWords(){
+ const headings=document.querySelectorAll("h1,h2,h3");
+ headings.forEach(heading=>{
+  if(heading.dataset.wordsAnimated==="true")return;
+  const walker=document.createTreeWalker(heading,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walker.nextNode())if(walker.currentNode.textContent.trim())nodes.push(walker.currentNode);
+  let index=0;
+  nodes.forEach(node=>{
+   const fragment=document.createDocumentFragment();
+   node.textContent.split(/(\\s+)/).forEach(part=>{
+    if(!part)return;
+    if(/^\\s+$/.test(part)){fragment.append(document.createTextNode(part));return;}
+    const word=document.createElement("span");word.className="heading-word";
+    if(/(عقار|العقارات|عقارك|عقارات|property|properties|real estate)/i.test(part))word.classList.add("heading-word-accent");
+    word.textContent=part;word.style.setProperty("--word-delay",(index%7)*90+"ms");index++;fragment.append(word);
+   });
+   node.parentNode.replaceChild(fragment,node);
+  });
+  heading.dataset.wordsAnimated="true";
+ });
+}
+
 function animateIntro(){
  document.querySelectorAll("[data-fall-text]").forEach(el=>{const parts=el.textContent.trim().split(/\s+/);el.textContent="";parts.forEach((part,i)=>{const span=document.createElement("span");span.className="fall-unit";span.textContent=part;span.style.setProperty("--fall-delay",(i*75)+"ms");el.append(span);if(i<parts.length-1)el.append(document.createTextNode(" "));});});
 }
