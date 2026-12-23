@@ -16,6 +16,8 @@ const dictionaries={
   empty:"لا توجد عقارات مطابقة حاليًا. تواصل معنا وسنساعدك في العثور على المناسب.",
   benefitReview:"مراجعة دقيقة",benefitReviewText:"مراجعة تفاصيل العقار قبل اعتماده.",benefitPresentation:"عرض منظم",benefitPresentationText:"تجهيز بيانات واضحة تساعد العميل يفهم العرض.",benefitFollowup:"متابعة مستمرة",benefitFollowupText:"تنظيم الاستفسارات والتواصل بشأن المعاينات.",
   benefitReview:"Careful review",benefitReviewText:"Property details are checked before approval.",benefitPresentation:"Clear presentation",benefitPresentationText:"Organized information that helps clients understand the listing.",benefitFollowup:"Consistent follow-up",benefitFollowupText:"Coordinate inquiries and viewing communication.",
+  leadTitle:"Ask about a property",leadName:"Your name",leadPhone:"Phone number",leadEmail:"Email (optional)",leadMessage:"What would you like to know?",leadSubmit:"Send inquiry",leadSending:"Sending...",leadSent:"Your inquiry has been received. Our team will contact you.",leadError:"Could not send your inquiry. Please try again.",
+  leadTitle:"استفسر عن عقار",leadName:"اسمك",leadPhone:"رقم الهاتف",leadEmail:"البريد الإلكتروني (اختياري)",leadMessage:"تحب تعرف إيه عن العقار؟",leadSubmit:"إرسال الاستفسار",leadSending:"جارٍ الإرسال...",leadSent:"تم استلام استفسارك، وسيتواصل معك فريقنا.",leadError:"تعذر إرسال الاستفسار. حاول مرة أخرى.",
   listWith:"LIST WITH ORVANA",ownerHeading:"عندك عقار؟",ownerEm:"خلّي فريقنا يتولى عرضه.",ownerIntro:"ابعت بيانات العقار، وفريق ORVANA يراجع التفاصيل ويتواصل معاك قبل نشر أي إعلان.",
   ownerName:"اسم المالك",ownerNamePlaceholder:"الاسم بالكامل",phone:"رقم التواصل",phonePlaceholder:"رقم الهاتف",location:"المنطقة",locationPlaceholder:"مثال: الإسماعيلية - حي ...",propertyType:"نوع العقار",dealType:"الغرض",choose:"اختر",price:"السعر المطلوب (اختياري)",pricePlaceholder:"السعر بالجنيه المصري",details:"تفاصيل العقار",detailsPlaceholder:"المساحة، عدد الغرف، التشطيب وأي تفاصيل مهمة",
   consent:"أؤكد أن لدي الحق في تقديم بيانات هذا العقار، وأوافق على تواصل فريق ORVANA معي لمراجعتها. لا يعني الإرسال نشر العقار تلقائيًا.",
@@ -140,10 +142,18 @@ function renderListings(){
  const rows=properties.filter(p=>(!q||(p.title+" "+p.location_text).toLowerCase().includes(q))&&(!typeFilter?.value||p.property_type===typeFilter.value)&&(!dealFilter?.value||p.deal_type===dealFilter.value));
  grid.innerHTML=rows.map(p=>'<article class="property-card"><div class="property-art"><span>'+d[ p.deal_type ]+'</span></div><div class="property-info"><h3>'+escapeHtml(p.title)+'</h3><p>'+escapeHtml(p.location_text)+'</p><div class="property-meta"><span>'+[p.area_sqm?Number(p.area_sqm)+" "+d.sqm:null,p.bedrooms?Number(p.bedrooms)+" "+d.rooms:null,d[p.property_type]||""].filter(Boolean).join(" · ")+'</span><span class="property-price">'+formatPrice(p.price,p.currency,p.deal_type)+'</span></div></div></article>').join("");
  const empty=document.querySelector("#emptyState");if(empty)empty.hidden=rows.length>0;
+ const propertySelect=document.querySelector("#leadProperty");if(propertySelect){const selected=propertySelect.value;propertySelect.innerHTML='<option value="">'+(language==="ar"?"اختر العقار":"Choose a property")+'</option>'+properties.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.title)+'</option>').join("");propertySelect.value=selected;}
 }
 async function loadProperties(){try{const response=await fetch("/api/properties",{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("properties_unavailable");const data=await response.json();properties=Array.isArray(data.properties)?data.properties:[];}catch(error){properties=[];console.warn("Property listings could not be loaded.",error);}renderListings();}
 [search,typeFilter,dealFilter].forEach(el=>el?.addEventListener("input",renderListings));
 document.querySelector("#languageToggle")?.addEventListener("click",()=>applyLanguage(language==="ar"?"en":"ar"));
+document.querySelector("#leadForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();const form=event.currentTarget,button=form.querySelector("button"),message=form.querySelector("[role=status]");
+ const payload=Object.fromEntries(new FormData(form).entries());button.disabled=true;button.textContent=dictionaries[language].leadSending;
+ try{const response=await fetch("/api/leads",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"lead_error");message.textContent=dictionaries[language].leadSent;form.reset();}
+ catch{message.textContent=dictionaries[language].leadError;}
+ finally{button.disabled=false;button.textContent=dictionaries[language].leadSubmit;}
+});
 document.querySelector("#ownerForm")?.addEventListener("submit",async event=>{
  event.preventDefault();const form=event.currentTarget,message=document.querySelector("#formMessage"),submit=form.querySelector('button[type="submit"]');
  const data=Object.fromEntries(new FormData(form).entries());data.authorization=form.elements.authorization.checked;
