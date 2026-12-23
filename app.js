@@ -14,6 +14,8 @@ const dictionaries={
   collection:"OUR COLLECTION",listTitle:"عقارات مختارة",listIntro:"تصفح العقارات المتاحة، أو تواصل مع فريقنا لمساعدتك في الاختيار.",
   searchPlaceholder:"ابحث بالمنطقة أو اسم العقار",allTypes:"كل الأنواع",apartment:"شقة",villa:"فيلا",commercial:"محل تجاري",land:"أرض",office:"مكتب",allDeals:"بيع وإيجار",sale:"بيع",rent:"إيجار",
   empty:"لا توجد عقارات مطابقة حاليًا. تواصل معنا وسنساعدك في العثور على المناسب.",
+  benefitReview:"مراجعة دقيقة",benefitReviewText:"مراجعة تفاصيل العقار قبل اعتماده.",benefitPresentation:"عرض منظم",benefitPresentationText:"تجهيز بيانات واضحة تساعد العميل يفهم العرض.",benefitFollowup:"متابعة مستمرة",benefitFollowupText:"تنظيم الاستفسارات والتواصل بشأن المعاينات.",
+  benefitReview:"Careful review",benefitReviewText:"Property details are checked before approval.",benefitPresentation:"Clear presentation",benefitPresentationText:"Organized information that helps clients understand the listing.",benefitFollowup:"Consistent follow-up",benefitFollowupText:"Coordinate inquiries and viewing communication.",
   listWith:"LIST WITH ORVANA",ownerHeading:"عندك عقار؟",ownerEm:"خلّي فريقنا يتولى عرضه.",ownerIntro:"ابعت بيانات العقار، وفريق ORVANA يراجع التفاصيل ويتواصل معاك قبل نشر أي إعلان.",
   ownerName:"اسم المالك",ownerNamePlaceholder:"الاسم بالكامل",phone:"رقم التواصل",phonePlaceholder:"رقم الهاتف",location:"المنطقة",locationPlaceholder:"مثال: الإسماعيلية - حي ...",propertyType:"نوع العقار",dealType:"الغرض",choose:"اختر",price:"السعر المطلوب (اختياري)",pricePlaceholder:"السعر بالجنيه المصري",details:"تفاصيل العقار",detailsPlaceholder:"المساحة، عدد الغرف، التشطيب وأي تفاصيل مهمة",
   consent:"أؤكد أن لدي الحق في تقديم بيانات هذا العقار، وأوافق على تواصل فريق ORVANA معي لمراجعتها. لا يعني الإرسال نشر العقار تلقائيًا.",
@@ -68,6 +70,9 @@ function applyLanguage(next){
  put("#owner .eyebrow",d.listWith);put("#owner h2",d.ownerHeading);
  const ownerHeading=document.querySelector("#owner h2");if(ownerHeading)ownerHeading.innerHTML=language==="ar"?'عندك عقار؟<br><em>خلّي فريقنا يتولى عرضه.</em>':'Own a property?<br><em>Let our team present it.</em>';
  put("#owner>div>p:not(.eyebrow)",d.ownerIntro);
+ const benefitNodes=document.querySelectorAll(".owner-benefits article");
+ const benefitKeys=[["benefitReview","benefitReviewText"],["benefitPresentation","benefitPresentationText"],["benefitFollowup","benefitFollowupText"]];
+ benefitNodes.forEach((node,i)=>{const b=node.querySelector("b"),small=node.querySelector("small"),keys=benefitKeys[i];if(keys){if(b)b.textContent=d[keys[0]];if(small)small.textContent=d[keys[1]];}});
  put("#how .eyebrow",d.howEyebrow);put("#how h2",d.howTitle);
  const stepTitles=[d.step1,d.step2,d.step3],stepTexts=[d.step1p,d.step2p,d.step3p];
  document.querySelectorAll(".steps article").forEach((el,i)=>{const h=el.querySelector("h3"),p=el.querySelector("p");if(h)h.textContent=stepTitles[i]||"";if(p)p.textContent=stepTexts[i]||"";});
