@@ -118,3 +118,9 @@
 @keyframes orvana-admin-glow{from{filter:drop-shadow(0 0 5px rgba(255,112,15,.18))}to{filter:drop-shadow(0 0 15px rgba(255,139,38,.52))}}
 @media(max-width:700px){.admin-brand-stage{min-height:82px;margin-bottom:18px}.admin-brand-title{font-size:clamp(36px,11vw,52px);gap:5px}}
 @media(prefers-reduced-motion:reduce){.admin-brand-title span{opacity:1;transform:none;animation:none}}
+
+
+/* Match Exit control dimensions to the language toggle. */
+.site-header.admin-header .admin-exit{width:42px;min-width:42px;height:36px;min-height:36px;padding:0!important;gap:0;font-size:9px!important;letter-spacing:0!important;border-radius:9px!important;}
+.site-header.admin-header .admin-exit svg{display:none}
+@media(max-width:600px){.site-header.admin-header .admin-exit{width:36px;min-width:36px;height:32px;min-height:32px;padding:0!important;font-size:8px!important;border-radius:7px!important}}
