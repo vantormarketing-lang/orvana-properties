@@ -14,9 +14,11 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" vi
 
 export async function onRequestGet({ env }) {
   let storage;
+  let stage = "configure";
   try {
     storage = storageClient(env);
     const bytes = new TextEncoder().encode(SVG);
+    stage = "put";
     await storage.client.send(new PutObjectCommand({
       Bucket: storage.bucket,
       Key: KEY,
@@ -26,11 +28,13 @@ export async function onRequestGet({ env }) {
       CacheControl: "no-store",
       Metadata: { purpose: "temporary-orvana-storage-preview" }
     }));
+    stage = "get";
     const object = await storage.client.send(new GetObjectCommand({
       Bucket: storage.bucket,
       Key: KEY
     }));
     if (!object.Body) throw new Error("storage_read_empty");
+    stage = "read";
     const verified = await object.Body.transformToByteArray();
     if (verified.byteLength !== bytes.byteLength) throw new Error("storage_size_mismatch");
     return new Response(verified, {
@@ -41,8 +45,14 @@ export async function onRequestGet({ env }) {
       }
     });
   } catch (error) {
-    console.error("orvana_storage_preview_failed", error?.message);
-    return Response.json({ ok: false, error: "storage_test_failed" }, {
+    const detail = {
+      stage,
+      code: String(error?.Code || error?.code || error?.name || "unknown").slice(0, 80),
+      status: Number(error?.$metadata?.httpStatusCode || 0) || null,
+      requestId: String(error?.$metadata?.requestId || "").slice(0, 100) || null
+    };
+    console.error("orvana_storage_preview_failed", detail);
+    return Response.json({ ok: false, error: "storage_test_failed", detail }, {
       status: 502,
       headers: { "Cache-Control": "no-store" }
     });
