@@ -390,3 +390,23 @@
   gap:2px;
  }
 }
+
+
+/* Section pages: keep only the ORVANA header and a clear return-to-home control. */
+.admin-home-button{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:38px;padding:0 14px;border:1px solid rgba(255,173,114,.28);
+ border-radius:9px;background:rgba(255,255,255,.035);color:#f4e5d7;
+ font:600 11px "Cairo",sans-serif;cursor:pointer;
+}
+.admin-home-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.admin-home-button:hover{border-color:rgba(255,173,114,.65);background:rgba(255,138,36,.1)}
+.admin-section-open .admin-content{width:100%;max-width:1500px;margin-inline:auto}
+.admin-section-open .admin-view.active{min-height:calc(100vh - 150px);animation:admin-section-enter .35s ease both}
+.admin-section-open .admin-view.active>.admin-panel-head{margin-top:0}
+@keyframes admin-section-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){
+ .admin-home-button{min-height:35px;padding:0 10px;font-size:10px}
+ .admin-home-button svg{width:14px;height:14px}
+}
+@media(prefers-reduced-motion:reduce){.admin-section-open .admin-view.active{animation:none}}
