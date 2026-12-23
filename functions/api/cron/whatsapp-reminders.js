@@ -18,7 +18,7 @@ export async function onRequestPost({request,env}){
  const apiVersion=String(env.WHATSAPP_API_VERSION||"");
  const language=String(env.WHATSAPP_TEMPLATE_LANGUAGE||"ar");
  if(!template||!token||!phoneNumberId||!/^v\\d+\\.\\d+$/.test(apiVersion)){
-  return json({ok:false,delivery_enabled:false,reason:"whatsapp_configuration_incomplete"},503);
+  return json({ok:true,delivery_enabled:false,reason:"whatsapp_configuration_incomplete"});
  }
  const sql=db(env);
  // Create two idempotent reminders: 24 hours and 2 hours before each confirmed viewing.
