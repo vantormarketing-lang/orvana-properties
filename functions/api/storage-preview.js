@@ -1,4 +1,3 @@
-import { PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { storageClient } from "../_lib/storage.js";
 
 const KEY = "__orvana_storage_test__/orvana-preview.svg";
@@ -13,29 +12,15 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" vi
 </svg>`;
 
 export async function onRequestGet({ env }) {
-  let storage;
   let stage = "configure";
   try {
-    storage = storageClient(env);
+    const storage = storageClient(env);
     const bytes = new TextEncoder().encode(SVG);
     stage = "put";
-    await storage.client.send(new PutObjectCommand({
-      Bucket: storage.bucket,
-      Key: KEY,
-      Body: bytes,
-      ContentType: "image/svg+xml",
-      ContentLength: bytes.byteLength,
-      CacheControl: "no-store",
-      Metadata: { purpose: "temporary-orvana-storage-preview" }
-    }));
+    await storage.putObject(KEY, bytes, "image/svg+xml", "no-store");
     stage = "get";
-    const object = await storage.client.send(new GetObjectCommand({
-      Bucket: storage.bucket,
-      Key: KEY
-    }));
-    if (!object.Body) throw new Error("storage_read_empty");
-    stage = "read";
-    const verified = await object.Body.transformToByteArray();
+    const object = await storage.getObject(KEY);
+    const verified = await object.arrayBuffer();
     if (verified.byteLength !== bytes.byteLength) throw new Error("storage_size_mismatch");
     return new Response(verified, {
       headers: {
@@ -45,16 +30,8 @@ export async function onRequestGet({ env }) {
       }
     });
   } catch (error) {
-    const detail = {
-      stage,
-      code: String(error?.Code || error?.code || error?.name || "unknown").slice(0, 80),
-      status: Number(error?.$metadata?.httpStatusCode || 0) || null,
-      requestId: String(error?.$metadata?.requestId || "").slice(0, 100) || null
-    };
+    const detail = { stage, error: String(error?.message || error?.name || "unknown").slice(0, 300), status: Number(error?.status || 0) || null };
     console.error("orvana_storage_preview_failed", detail);
-    return Response.json({ ok: false, error: "storage_test_failed", detail }, {
-      status: 502,
-      headers: { "Cache-Control": "no-store" }
-    });
+    return Response.json({ ok: false, error: "storage_test_failed", detail }, { status: 502, headers: { "Cache-Control": "no-store" } });
   }
 }
