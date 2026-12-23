@@ -51,6 +51,11 @@ export async function onRequestPost({ request, env }) {
          ${price}, ${details || null}, true)
       RETURNING id, review_status, submitted_at
     `;
+    await sql`INSERT INTO notifications(member_id,event_key,category,entity_type,entity_id,title,body)
+      SELECT id,'public_submission:'||${result[0].id}::text,'activity','property_submission',${result[0].id}::text,
+       'طلب عقار جديد من مالك','وصل طلب جديد من مالك عقار ويحتاج إلى المراجعة.'
+      FROM team_members WHERE role='owner_admin' AND is_active=true
+      ON CONFLICT(member_id,event_key) DO NOTHING`;
     return Response.json({ ok: true, submission: result[0] }, { status: 201 });
   } catch (error) {
     console.error("owner_submission_failed", error?.message);
