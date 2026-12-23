@@ -148,13 +148,30 @@ function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":
 function renderListings(){
  if(!grid)return;const d=dictionaries[language],q=(search?.value||"").trim().toLowerCase();
  const rows=properties.filter(p=>(!q||(p.title+" "+p.location_text).toLowerCase().includes(q))&&(!typeFilter?.value||p.property_type===typeFilter.value)&&(!dealFilter?.value||p.deal_type===dealFilter.value));
- grid.innerHTML=rows.map(p=>'<article class="property-card"><div class="property-art">'+(p.cover_key?'<img loading="lazy" src="'+escapeHtml(p.cover_key)+'" alt="'+escapeHtml(p.title)+'">':'')+'<span>'+d[ p.deal_type ]+'</span></div><div class="property-info"><h3>'+escapeHtml(p.title)+'</h3><p>'+escapeHtml(p.location_text)+'</p><div class="property-meta"><span>'+[p.area_sqm?Number(p.area_sqm)+" "+d.sqm:null,p.bedrooms?Number(p.bedrooms)+" "+d.rooms:null,d[p.property_type]||""].filter(Boolean).join(" · ")+'</span><span class="property-price">'+formatPrice(p.price,p.currency,p.deal_type)+'</span></div><a class="property-inquiry-link" href="#inquiry" data-inquiry-property="'+escapeHtml(p.id)+'">'+(language==="ar"?"استفسر عن العقار":"Ask about this property")+'</a></div></article>').join("");
+ grid.innerHTML=rows.map(p=>'<article class="property-card"><button class="property-card-open" type="button" data-property-details="'+escapeHtml(p.id)+'" aria-label="'+(language==="ar"?"عرض تفاصيل ":"View details ")+escapeHtml(p.title)+'"><div class="property-art">'+(p.cover_key?'<img loading="lazy" src="'+escapeHtml(p.cover_key)+'" alt="'+escapeHtml(p.title)+'">':'')+'<span>'+d[p.deal_type]+'</span></div><div class="property-info"><h3>'+escapeHtml(p.title)+'</h3><p>'+escapeHtml(p.location_text)+'</p><div class="property-meta"><span>'+[p.area_sqm?Number(p.area_sqm)+" "+d.sqm:null,p.bedrooms!==null&&p.bedrooms!==undefined?Number(p.bedrooms)+" "+d.rooms:null,p.bathrooms!==null&&p.bathrooms!==undefined?Number(p.bathrooms)+" "+(language==="ar"?"حمام":"baths"):null,d[p.property_type]||""].filter(Boolean).join(" · ")+'</span><span class="property-price">'+formatPrice(p.price,p.currency,p.deal_type)+'</span></div><span class="property-inquiry-link">'+(language==="ar"?"عرض التفاصيل":"View details")+'</span></div></button></article>').join("");
  const empty=document.querySelector("#emptyState");if(empty)empty.hidden=rows.length>0;
  const propertySelect=document.querySelector("#leadProperty");if(propertySelect){const selected=propertySelect.value;propertySelect.innerHTML='<option value="">'+(language==="ar"?"اختر العقار":"Choose a property")+'</option>'+properties.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.title)+'</option>').join("");propertySelect.value=selected;}
 }
 async function loadProperties(){try{const response=await fetch("/api/properties",{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("properties_unavailable");const data=await response.json();properties=Array.isArray(data.properties)?data.properties:[];}catch(error){properties=[];console.warn("Property listings could not be loaded.",error);}renderListings();}
 [search,typeFilter,dealFilter].forEach(el=>el?.addEventListener("input",renderListings));
 document.addEventListener("click",e=>{const link=e.target.closest("[data-inquiry-property]");if(link){const select=document.querySelector("#leadProperty");if(select)select.value=link.dataset.inquiryProperty;}});
+function openPropertyDialog(id){
+ const p=properties.find(item=>item.id===id);if(!p)return;
+ const dialog=document.querySelector("#propertyDialog"),gallery=document.querySelector("#dialogGallery"),d=dictionaries[language];
+ document.querySelector("#dialogTitle").textContent=p.title||"";
+ document.querySelector("#dialogLocation").textContent=p.location_text||"";
+ document.querySelector("#dialogDeal").textContent=d[p.deal_type]||"";
+ document.querySelector("#dialogDescription").textContent=p.description||(language==="ar"?"تواصل مع فريق ORVANA لمعرفة المزيد من التفاصيل.":"Contact ORVANA for more details.");
+ document.querySelector("#dialogMeta").textContent=[p.area_sqm?Number(p.area_sqm)+" "+d.sqm:null,p.bedrooms!==null&&p.bedrooms!==undefined?Number(p.bedrooms)+" "+d.rooms:null,p.bathrooms!==null&&p.bathrooms!==undefined?Number(p.bathrooms)+" "+(language==="ar"?"حمام":"baths"):null,d[p.property_type]||"",formatPrice(p.price,p.currency,p.deal_type)].filter(Boolean).join(" · ");
+ const media=Array.isArray(p.media)?p.media.filter(item=>item&&item.url):[];
+ gallery.innerHTML=media.length?media.map(item=>item.media_type==="video"?'<video controls playsinline preload="metadata" src="'+escapeHtml(item.url)+'"></video>':'<img loading="lazy" src="'+escapeHtml(item.url)+'" alt="'+escapeHtml(item.alt_text||p.title)+'">').join(""):(p.cover_key?'<img src="'+escapeHtml(p.cover_key)+'" alt="'+escapeHtml(p.title)+'">':'<div class="property-dialog-placeholder"></div>');
+ const inquiry=document.querySelector("#dialogInquiry");inquiry.href="#inquiry";inquiry.onclick=()=>{const select=document.querySelector("#leadProperty");if(select)select.value=p.id;closePropertyDialog();};
+ dialog.classList.add("open");dialog.setAttribute("aria-hidden","false");document.body.classList.add("dialog-open");
+}
+function closePropertyDialog(){const dialog=document.querySelector("#propertyDialog");if(!dialog)return;dialog.classList.remove("open");dialog.setAttribute("aria-hidden","true");document.body.classList.remove("dialog-open");dialog.querySelectorAll("video").forEach(video=>video.pause());}
+document.addEventListener("click",e=>{const open=e.target.closest("[data-property-details]");if(open)openPropertyDialog(open.dataset.propertyDetails);if(e.target.closest("[data-close-property]"))closePropertyDialog();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePropertyDialog();});
+
 document.querySelector("#languageToggle")?.addEventListener("click",()=>applyLanguage(language==="ar"?"en":"ar"));
 document.querySelector("#leadForm")?.addEventListener("submit",async event=>{
  event.preventDefault();const form=event.currentTarget,button=form.querySelector("button"),message=form.querySelector("[role=status]");
