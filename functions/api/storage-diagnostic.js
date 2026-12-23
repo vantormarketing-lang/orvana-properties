@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }) {
     await storage.client.send(new PutObjectCommand({ Bucket: storage.bucket, Key: KEY, Body: new TextEncoder().encode(svg), ContentType: "image/svg+xml", CacheControl: "no-store" }));
   } catch (error) {
     console.error("storage_diagnostic_put_failed", error?.name, error?.message);
-    return Response.json({ ok: false, stage: "put", error: error?.name || "upload_failed" }, { status: 502 });
+    return Response.json({ ok: false, stage: "put", error: error?.name || "upload_failed", detail: String(error?.message || "no_message").slice(0, 240), stack: String(error?.stack || "").split("\\n").slice(0, 4).join(" | ").slice(0, 700) }, { status: 502 });
   }
   try {
     const object = await storage.client.send(new GetObjectCommand({ Bucket: storage.bucket, Key: KEY }));
