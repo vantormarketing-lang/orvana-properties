@@ -17,6 +17,7 @@ Standalone real-estate platform. This repository and its Neon database are isola
 - Property media upload and public delivery endpoints using a Cloudflare R2 binding. Only media belonging to published properties is served publicly.
 - Database migration 002 for admin credentials, sessions, and persistent rate limits.
 - Database migration 003 for indexed property media, assigned viewings/follow-ups, deal lookups, team ordering, and audit history.
+- Database migration 004 for customer inquiry consent timestamps and policy version.
 
 ## Database migrations
 
@@ -25,8 +26,9 @@ Apply the SQL files in order in the Neon SQL Editor, once per database:
 1. `db/migrations/001_initial_schema.sql`
 2. `db/migrations/002_admin_operations.sql`
 3. `db/migrations/003_query_indexes.sql`
+4. `db/migrations/004_lead_privacy_consent.sql`
 
-Migrations 001 and 002 create the application tables and secure admin-session infrastructure. Migration 003 adds performance indexes and is safe to re-run. Do not paste connection strings or secrets into SQL files or GitHub.
+Migrations 001 and 002 create the application tables and secure admin-session infrastructure. Migration 003 adds performance indexes and is safe to re-run. Migration 004 adds nullable consent metadata columns and is safe to re-run. Do not paste connection strings or secrets into SQL files or GitHub.
 
 ## Cloudflare Pages environment
 
