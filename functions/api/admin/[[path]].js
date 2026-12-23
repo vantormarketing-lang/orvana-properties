@@ -212,17 +212,23 @@ export async function onRequest({request,env}){
   const previous=current[0].stage,nextStage=b.stage||previous;
   if(["closed_won","closed_lost"].includes(previous)&&nextStage!==previous)return fail("deal_already_closed",409);
   const closed= ["closed_won","closed_lost"].includes(nextStage);
-  const rows=await sql`WITH updated_property AS (
-    UPDATE properties p SET public_status=CASE WHEN ${current[0].deal_type}='sale' THEN 'sold' ELSE 'rented' END,updated_at=now()
-    WHERE p.id=${current[0].property_id} AND p.public_status='published' AND ${nextStage==="closed_won"}
+  const rows=await sql`WITH locked_deal AS (
+    SELECT id,property_id,lead_id,deal_type,stage FROM deals
+    WHERE id=${id} AND stage=${previous}
+    ${user.role==="sales_agent"?sql`AND responsible_id=${user.id}`:sql``}
+    FOR UPDATE
+   ),
+   updated_property AS (
+    UPDATE properties p SET public_status=CASE WHEN d.deal_type='sale' THEN 'sold' ELSE 'rented' END,updated_at=now()
+    FROM locked_deal d WHERE ${nextStage==="closed_won"&&previous!=="closed_won"} AND p.id=d.property_id AND p.public_status='published'
     RETURNING p.id
    ),
    updated_deal AS (
     UPDATE deals SET stage=${nextStage},agreed_price=COALESCE(${price},agreed_price),
       closed_at=CASE WHEN ${closed} THEN COALESCE(closed_at,now()) ELSE null END,
       updated_at=now()
-    WHERE id=${id}
-      AND (${nextStage!=="closed_won"} OR ${previous==="closed_won"} OR EXISTS(SELECT 1 FROM updated_property))
+    WHERE id IN (SELECT id FROM locked_deal)
+      AND (${nextStage!=="closed_won"||previous==="closed_won"} OR EXISTS(SELECT 1 FROM updated_property))
     RETURNING *
    ),
    updated_lead AS (
@@ -230,7 +236,7 @@ export async function onRequest({request,env}){
     FROM updated_deal d WHERE d.stage IN ('closed_won','closed_lost') AND l.id=d.lead_id RETURNING l.id
    )
    SELECT * FROM updated_deal`;
-  if(!rows.length)return fail("not_found",404);
+  if(!rows.length)return fail(nextStage==="closed_won"?"deal_update_conflict":"not_found",nextStage==="closed_won"?409:404);
   await audit(sql,user,"deal_updated","deal",id,{previous_stage:previous,stage:nextStage});
   if(nextStage==="closed_won")await audit(sql,user,"property_closed","property",current[0].property_id,{deal_id:id,deal_type:current[0].deal_type});
   return json({deal:rows[0]});
