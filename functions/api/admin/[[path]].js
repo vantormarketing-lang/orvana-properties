@@ -1,4 +1,5 @@
 import {db,json,fail,requireUser,audit,sameOrigin,randomHex,passwordHash} from "../../_lib/admin-auth.js";
+import {canRead,canWrite,canSetLeadStatus} from "../../_lib/access-control.js";
 
 const readRoles=["owner_admin","reviewer","sales_agent"];
 const writeRoles=["owner_admin","reviewer"];
@@ -11,8 +12,7 @@ export async function onRequest({request,env}){
  const auth=await requireUser(request,env,readRoles);if(auth.error)return auth.error;
  const {sql,user}=auth,url=new URL(request.url),parts=url.pathname.split("/").filter(Boolean),resource=parts[2]||"dashboard",id=parts[3]||"";
  if(request.method==="GET"){
-  const readAccess={owner_admin:["dashboard","submissions","properties","leads","viewings","followups","deals","team","audit","reminders"],reviewer:["dashboard","submissions","properties"],sales_agent:["dashboard","properties","leads","viewings","followups","deals","reminders"]};
-  if(!(readAccess[user.role]||[]).includes(resource))return fail("permission_denied",403);
+  if(!canRead(user.role,resource))return fail("permission_denied",403);
   if(resource==="dashboard"){
    if(user.role==="sales_agent"){
     const [p,l,v]=await Promise.all([
@@ -57,8 +57,7 @@ export async function onRequest({request,env}){
  }
  if(request.method!=="POST"&&!["PATCH","DELETE"].includes(request.method))return fail("method_not_allowed",405);
  if(!sameOrigin(request))return fail("origin_not_allowed",403);
- const writeAccess={owner_admin:["submissions","properties","team","leads","viewings","followups","deals"],reviewer:["submissions","properties"],sales_agent:["leads","viewings","followups","deals"]};
- if(!(writeAccess[user.role]||[]).includes(resource))return fail("permission_denied",403);
+ if(!canWrite(user.role,resource))return fail("permission_denied",403);
  let b={};if(request.method!=="DELETE"){try{b=await request.json()}catch{return fail("invalid_json")}}
  if(resource==="submissions"&&request.method==="PATCH"&&id&&b.action==="convert"){
   const source=await sql`SELECT * FROM property_submissions WHERE id=${id} AND review_status='verified' LIMIT 1`;
@@ -126,7 +125,7 @@ export async function onRequest({request,env}){
  }
  if(resource==="leads"&&request.method==="PATCH"&&id){
   const statuses=["new","contacted","qualified","viewing_scheduled","negotiation","won","lost","spam"];
-  if(b.lead_status&&!statuses.includes(b.lead_status))return fail("invalid_status");
+  if(b.lead_status&&(!statuses.includes(b.lead_status)||!canSetLeadStatus(user.role,b.lead_status)))return fail("invalid_status");
   const assignmentProvided=Object.prototype.hasOwnProperty.call(b,"assigned_to"),assignedTo=asText(b.assigned_to,80)||null;
   if(user.role!=="sales_agent"&&assignmentProvided&&assignedTo){const member=await sql`SELECT id FROM team_members WHERE id=${assignedTo} AND role='sales_agent' AND is_active=true LIMIT 1`;if(!member.length)return fail("invalid_assignee",400);}
   const rows=user.role==="sales_agent" ? await sql`UPDATE leads SET lead_status=COALESCE(${b.lead_status||null},lead_status),updated_at=now() WHERE id=${id} AND assigned_to=${user.id} RETURNING *` : await sql`UPDATE leads SET lead_status=COALESCE(${b.lead_status||null},lead_status),assigned_to=CASE WHEN ${assignmentProvided} THEN ${assignedTo} ELSE assigned_to END,updated_at=now() WHERE id=${id} RETURNING *`;
