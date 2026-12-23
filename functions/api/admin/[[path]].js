@@ -12,6 +12,14 @@ export async function onRequest({request,env}){
  const {sql,user}=auth,url=new URL(request.url),parts=url.pathname.split("/").filter(Boolean),resource=parts[2]||"dashboard",id=parts[3]||"";
  if(request.method==="GET"){
   if(resource==="dashboard"){
+   if(user.role==="sales_agent"){
+    const [p,l,v]=await Promise.all([
+     sql`SELECT public_status,count(*)::int AS count FROM properties WHERE public_status='published' GROUP BY public_status`,
+     sql`SELECT lead_status,count(*)::int AS count FROM leads WHERE assigned_to=${user.id} GROUP BY lead_status`,
+     sql`SELECT status,count(*)::int AS count FROM viewings WHERE assigned_to=${user.id} AND scheduled_at>=now()-interval '30 days' GROUP BY status`
+    ]);
+    return json({submissions:[],properties:p,leads:l,viewings:v,user});
+   }
    const [s,p,l,v]=await Promise.all([
     sql`SELECT review_status,count(*)::int AS count FROM property_submissions GROUP BY review_status`,
     sql`SELECT public_status,count(*)::int AS count FROM properties GROUP BY public_status`,
@@ -28,6 +36,7 @@ export async function onRequest({request,env}){
    team:()=>sql`SELECT id,full_name,email,role,is_active,created_at FROM team_members ORDER BY created_at`,
    followups:()=>user.role==="sales_agent" ? sql`SELECT f.*,l.customer_name,l.customer_phone FROM follow_ups f JOIN leads l ON l.id=f.lead_id WHERE f.assigned_to=${user.id} ORDER BY f.due_at LIMIT 300` : sql`SELECT f.*,l.customer_name,l.customer_phone FROM follow_ups f JOIN leads l ON l.id=f.lead_id ORDER BY f.due_at LIMIT 300`,
    deals:()=>user.role==="sales_agent" ? sql`SELECT d.*,p.title AS property_title,l.customer_name,l.customer_phone,m.full_name AS responsible_name FROM deals d JOIN properties p ON p.id=d.property_id JOIN leads l ON l.id=d.lead_id LEFT JOIN team_members m ON m.id=d.responsible_id WHERE d.responsible_id=${user.id} ORDER BY d.updated_at DESC LIMIT 300` : sql`SELECT d.*,p.title AS property_title,l.customer_name,l.customer_phone,m.full_name AS responsible_name FROM deals d JOIN properties p ON p.id=d.property_id JOIN leads l ON l.id=d.lead_id LEFT JOIN team_members m ON m.id=d.responsible_id ORDER BY d.updated_at DESC LIMIT 300`
+   audit:()=>sql`SELECT a.id,a.action,a.entity_type,a.entity_id,a.details,a.created_at,m.full_name AS actor_name FROM audit_logs a LEFT JOIN team_members m ON m.id=a.actor_id ORDER BY a.created_at DESC LIMIT 300`
   };
   if(!queries[resource])return fail("unknown_resource",404);
   if(user.role==="sales_agent"&&["submissions","team","audit"].includes(resource))return fail("permission_denied",403);
