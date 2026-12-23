@@ -84,3 +84,7 @@
 .admin-modal-panel .admin-check{padding:6px 0}
 .admin-modal-close{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:#17120e;color:#fff;font-size:23px;cursor:pointer}
 @media(max-width:600px){.admin-modal-panel{padding:24px 17px}}
+
+
+.admin-media-label{display:grid;gap:8px;color:var(--admin-muted,#c9b9a8);font-size:13px}
+.admin-media-label input{width:100%;padding:10px;border:1px dashed rgba(232,166,111,.35);border-radius:12px;background:rgba(255,255,255,.025);color:#eee}
