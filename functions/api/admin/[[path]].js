@@ -38,6 +38,16 @@ export async function onRequest({request,env}){
    deals:()=>user.role==="sales_agent" ? sql`SELECT d.*,p.title AS property_title,l.customer_name,l.customer_phone,m.full_name AS responsible_name FROM deals d JOIN properties p ON p.id=d.property_id JOIN leads l ON l.id=d.lead_id LEFT JOIN team_members m ON m.id=d.responsible_id WHERE d.responsible_id=${user.id} ORDER BY d.updated_at DESC LIMIT 300` : sql`SELECT d.*,p.title AS property_title,l.customer_name,l.customer_phone,m.full_name AS responsible_name FROM deals d JOIN properties p ON p.id=d.property_id JOIN leads l ON l.id=d.lead_id LEFT JOIN team_members m ON m.id=d.responsible_id ORDER BY d.updated_at DESC LIMIT 300`,
    audit:()=>sql`SELECT a.id,a.action,a.entity_type,a.entity_id,a.details,a.created_at,m.full_name AS actor_name FROM audit_logs a LEFT JOIN team_members m ON m.id=a.actor_id ORDER BY a.created_at DESC LIMIT 300`
   };
+  if(resource==="reminders"){
+   const [viewings,followups]=await Promise.all(user.role==="sales_agent"?[
+    sql`SELECT v.id,v.scheduled_at AS due_at,l.customer_name,l.customer_phone,p.title AS property_title,m.full_name AS assigned_name FROM viewings v JOIN leads l ON l.id=v.lead_id JOIN properties p ON p.id=v.property_id LEFT JOIN team_members m ON m.id=v.assigned_to WHERE v.assigned_to=${user.id} AND v.status IN ('scheduled','confirmed') AND v.scheduled_at>=now() AND v.scheduled_at<=now()+interval '24 hours' ORDER BY v.scheduled_at LIMIT 100`,
+    sql`SELECT f.id,f.due_at,l.customer_name,l.customer_phone,NULL::text AS property_title,m.full_name AS assigned_name FROM follow_ups f JOIN leads l ON l.id=f.lead_id LEFT JOIN team_members m ON m.id=f.assigned_to WHERE f.assigned_to=${user.id} AND f.status='open' AND f.due_at<=now()+interval '24 hours' ORDER BY f.due_at LIMIT 100`
+   ]:[
+    sql`SELECT v.id,v.scheduled_at AS due_at,l.customer_name,l.customer_phone,p.title AS property_title,m.full_name AS assigned_name FROM viewings v JOIN leads l ON l.id=v.lead_id JOIN properties p ON p.id=v.property_id LEFT JOIN team_members m ON m.id=v.assigned_to WHERE v.status IN ('scheduled','confirmed') AND v.scheduled_at>=now() AND v.scheduled_at<=now()+interval '24 hours' ORDER BY v.scheduled_at LIMIT 100`,
+    sql`SELECT f.id,f.due_at,l.customer_name,l.customer_phone,NULL::text AS property_title,m.full_name AS assigned_name FROM follow_ups f JOIN leads l ON l.id=f.lead_id LEFT JOIN team_members m ON m.id=f.assigned_to WHERE f.status='open' AND f.due_at<=now()+interval '24 hours' ORDER BY f.due_at LIMIT 100`
+   ]);
+   return json({viewings,followups});
+  }
   if(!queries[resource])return fail("unknown_resource",404);
   if(user.role==="sales_agent"&&["submissions","team","audit"].includes(resource))return fail("permission_denied",403);
   if(["team","audit"].includes(resource)&&user.role!=="owner_admin")return fail("permission_denied",403);
@@ -114,17 +124,35 @@ export async function onRequest({request,env}){
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"lead_updated","lead",id);return json({lead:rows[0]});
  }
  if(resource==="viewings"&&request.method==="POST"){
-  if(!b.lead_id||!b.property_id||!b.scheduled_at||Number.isNaN(Date.parse(b.scheduled_at)))return fail("invalid_viewing");
-  if(user.role==="sales_agent"){const owned=await sql`SELECT id FROM leads WHERE id=${b.lead_id} AND assigned_to=${user.id} LIMIT 1`;if(!owned.length)return fail("permission_denied",403);}
+  const scheduledAt=new Date(b.scheduled_at);
+  if(!b.lead_id||!b.property_id||!b.scheduled_at||Number.isNaN(scheduledAt.getTime()))return fail("invalid_viewing");
+  if(scheduledAt.getTime()<=Date.now())return fail("viewing_must_be_future",400);
+  const lead=await sql`SELECT id,property_id,assigned_to FROM leads WHERE id=${b.lead_id} LIMIT 1`;
+  if(!lead.length)return fail("lead_not_found",404);
+  if(user.role==="sales_agent"&&lead[0].assigned_to!==user.id)return fail("permission_denied",403);
+  if(lead[0].property_id&&lead[0].property_id!==b.property_id)return fail("lead_property_mismatch",409);
+  const property=await sql`SELECT id,public_status FROM properties WHERE id=${b.property_id} LIMIT 1`;
+  if(!property.length)return fail("property_not_found",404);
+  if(property[0].public_status!=="published")return fail("property_not_available",409);
   const requestedAssignee=asText(b.assigned_to,80);let assignedTo=user.id;
   if(user.role!=="sales_agent"&&requestedAssignee){const member=await sql`SELECT id FROM team_members WHERE id=${requestedAssignee} AND role='sales_agent' AND is_active=true LIMIT 1`;if(!member.length)return fail("invalid_assignee",400);assignedTo=requestedAssignee;}
-  const rows=await sql`INSERT INTO viewings(lead_id,property_id,assigned_to,scheduled_at,internal_notes) VALUES(${b.lead_id},${b.property_id},${assignedTo},${new Date(b.scheduled_at)},${asText(b.internal_notes,1000)||null}) RETURNING *`;
+  const conflict=await sql`SELECT id FROM viewings WHERE status IN ('scheduled','confirmed') AND scheduled_at=${scheduledAt} AND (property_id=${b.property_id} OR assigned_to=${assignedTo}) LIMIT 1`;
+  if(conflict.length)return fail("viewing_slot_conflict",409);
+  let rows;
+  try{
+   rows=await sql`INSERT INTO viewings(lead_id,property_id,assigned_to,scheduled_at,internal_notes) VALUES(${b.lead_id},${b.property_id},${assignedTo},${scheduledAt},${asText(b.internal_notes,1000)||null}) RETURNING *`;
+  }catch(error){if(error?.code==="23505")return fail("viewing_slot_conflict",409);throw error;}
   await audit(sql,user,"viewing_created","viewing",rows[0].id);return json({viewing:rows[0]},201);
  }
  if(resource==="viewings"&&request.method==="PATCH"&&id){
   const statuses=["scheduled","confirmed","completed","cancelled","no_show"];
   if(!statuses.includes(b.status))return fail("invalid_status");
-  const rows=user.role==="sales_agent" ? await sql`UPDATE viewings SET status=${b.status} WHERE id=${id} AND assigned_to=${user.id} RETURNING *` : await sql`UPDATE viewings SET status=${b.status} WHERE id=${id} RETURNING *`;
+  const current=user.role==="sales_agent"?await sql`SELECT id,scheduled_at FROM viewings WHERE id=${id} AND assigned_to=${user.id} LIMIT 1`:await sql`SELECT id,scheduled_at FROM viewings WHERE id=${id} LIMIT 1`;
+  if(!current.length)return fail("not_found",404);
+  if(["scheduled","confirmed"].includes(b.status)&&new Date(current[0].scheduled_at).getTime()<=Date.now())return fail("viewing_must_be_future",400);
+  let rows;
+  try{rows= user.role==="sales_agent" ? await sql`UPDATE viewings SET status=${b.status} WHERE id=${id} AND assigned_to=${user.id} RETURNING *` : await sql`UPDATE viewings SET status=${b.status} WHERE id=${id} RETURNING *`;}
+  catch(error){if(error?.code==="23505")return fail("viewing_slot_conflict",409);throw error;}
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"viewing_updated","viewing",id,{status:b.status});return json({viewing:rows[0]});
  }
  if(resource==="followups"&&request.method==="POST"){
