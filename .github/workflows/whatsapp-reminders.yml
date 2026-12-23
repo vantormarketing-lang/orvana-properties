@@ -1,0 +1,27 @@
+name: ORVANA scheduled WhatsApp reminders
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: orvana-whatsapp-reminders
+  cancel-in-progress: false
+jobs:
+  send-reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deliver opted-in viewing reminders
+        env:
+          ORVANA_CRON_SECRET: ${{ secrets.ORVANA_CRON_SECRET }}
+        run: |
+          if [ -z "$ORVANA_CRON_SECRET" ]; then
+            echo "ORVANA_CRON_SECRET is not configured; reminder delivery is paused."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --retry 2 \
+            -X POST \
+            -H "Authorization: Bearer $ORVANA_CRON_SECRET" \
+            -H "Content-Type: application/json" \
+            https://orvana-pro.pages.dev/api/cron/whatsapp-reminders
