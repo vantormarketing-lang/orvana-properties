@@ -10,6 +10,7 @@ export async function onRequestPost({request,env}){
  let form;try{form=await request.formData()}catch{return fail("invalid_form_data")}
  const propertyId=String(form.get("property_id")||"").trim(),file=form.get("file");
  if(!propertyId||!file||typeof file.arrayBuffer!=="function")return fail("missing_file_or_property");
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(propertyId))return fail("invalid_property_id");
  const allowed={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","video/mp4":"mp4"};
  if(!allowed[file.type])return fail("unsupported_media_type",415);
  if(file.size<1||file.size>12*1024*1024)return fail("file_size_limit",413);
@@ -21,6 +22,8 @@ export async function onRequestPost({request,env}){
  const sql=neon(env.DATABASE_URL);
  const exists=await sql`SELECT id FROM properties WHERE id=${propertyId} LIMIT 1`;
  if(!exists.length)return fail("property_not_found",404);
+ const mediaCount=await sql`SELECT count(*)::int AS count FROM property_media WHERE property_id=${propertyId}`;
+ if(Number(mediaCount[0]?.count||0)>=20)return fail("property_media_limit_reached",409);
  const key=propertyId+"/"+crypto.randomUUID()+"."+allowed[file.type];
  let databaseRowCreated=false;
  try{
