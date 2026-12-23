@@ -1,4 +1,11 @@
 import { S3Client } from "@aws-sdk/client-s3";
+import { DOMParser } from "@xmldom/xmldom";
+
+// Cloudflare Workers do not currently expose the browser DOMParser API.
+// AWS SDK's S3 REST-XML deserializer uses it to parse service responses.
+if (typeof globalThis.DOMParser === "undefined") {
+  globalThis.DOMParser = DOMParser;
+}
 
 export function storageClient(env) {
   const endpoint = String(env.NEON_STORAGE_ENDPOINT || "").trim();
