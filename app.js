@@ -45,6 +45,26 @@ const dealLabels={sale:"sale",rent:"rent"};
 const typeValues=["apartment","villa","commercial","land","office"];
 function applyLanguage(next){
  language=next;const d=dictionaries[language];
+ try{localStorage.setItem("orvana-pro-language",language)}catch{}
+ const set=(selector,value)=>{const el=document.querySelector(selector);if(el&&value!==undefined)el.textContent=value};
+ set(".hero .eyebrow",d.eyebrowHero);
+ set(".hero-text",d.heroText);
+ set(".hero-actions .button",d.discover);
+ set(".hero-actions .text-link",d.ownerCta);
+ set(".art-caption b",d.caption);
+ set(".hero-foot span:first-child",d.curated);
+ set(".hero-foot span:last-child",d.services);
+ set("#listings .section-heading .eyebrow",d.collection);
+ set("#listings .section-heading h2",d.listTitle);
+ set("#listings .section-heading>p",d.listIntro);
+ set("#owner .eyebrow",d.listWith);
+ const ownerHeading=document.querySelector("#owner h2");
+ if(ownerHeading)ownerHeading.innerHTML=language==="ar"?'عندك عقار؟<br><em>خلّي فريقنا يتولى عرضه.</em>':'Own a property?<br><em>Let our team present it.</em>';
+ set("#owner>div>p:not(.eyebrow)",d.ownerIntro);
+ set("#how .eyebrow",d.howEyebrow);set("#how h2",d.howTitle);
+ const stepTitles=[d.step1,d.step2,d.step3],stepTexts=[d.step1p,d.step2p,d.step3p];
+ document.querySelectorAll(".steps article").forEach((el,i)=>{set.call(null,".unused","");const h=el.querySelector("h3"),p=el.querySelector("p");if(h)h.textContent=stepTitles[i];if(p)p.textContent=stepTexts[i]});
+
  document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";
  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(d[k])el.textContent=d[k]});
  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{const k=el.dataset.i18nPlaceholder;if(d[k])el.placeholder=d[k]});
@@ -109,4 +129,5 @@ document.querySelector("#ownerForm").addEventListener("submit",async event=>{
  }catch(error){message.textContent=error.message==="database_not_configured"?dictionaries[language].dbMissing:dictionaries[language].submitError;
  }finally{submit.disabled=false;submit.textContent=dictionaries[language].submit;}
 });
-applyLanguage("ar");loadProperties();
+let initialLanguage="ar";try{const saved=localStorage.getItem("orvana-pro-language");if(saved==="ar"||saved==="en")initialLanguage=saved}catch{}
+applyLanguage(initialLanguage);loadProperties();
