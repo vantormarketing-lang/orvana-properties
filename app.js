@@ -12,7 +12,7 @@ const dictionaries={
   discover:"اكتشف العقارات",ownerCta:"أنا مالك عقار ←",caption:"مساحة لحياة جديدة",artLabel:"تصميم معماري تجريدي",
   curated:"CURATED PROPERTIES",services:"SALES · RENTALS · CONSULTATION",
   collection:"OUR COLLECTION",listTitle:"عقارات مختارة",listIntro:"تصفح العقارات المتاحة، أو تواصل مع فريقنا لمساعدتك في الاختيار.",
-  searchPlaceholder:"ابحث بالمنطقة أو اسم العقار",allTypes:"كل الأنواع",apartment:"شقة",villa:"فيلا",commercial:"محل تجاري",land:"أرض",office:"مكتب",allDeals:"بيع وإيجار",sale:"بيع",rent:"إيجار",
+  searchPlaceholder:"ابحث بالمنطقة أو اسم العقار",allTypes:"كل الأنواع",apartment:"شقة",villa:"فيلا",commercial:"محل تجاري",land:"أرض",office:"مكتب",other:"أخرى",allDeals:"بيع وإيجار",sale:"بيع",rent:"إيجار",
   empty:"لا توجد عقارات مطابقة حاليًا. تواصل معنا وسنساعدك في العثور على المناسب.",
   benefitReview:"مراجعة دقيقة",benefitReviewText:"مراجعة تفاصيل العقار قبل اعتماده.",benefitPresentation:"عرض منظم",benefitPresentationText:"تجهيز بيانات واضحة تساعد العميل يفهم العرض.",benefitFollowup:"متابعة مستمرة",benefitFollowupText:"تنظيم الاستفسارات والتواصل بشأن المعاينات.",
   leadTitle:"استفسر عن عقار",leadName:"اسمك",leadPhone:"رقم الهاتف",leadEmail:"البريد الإلكتروني (اختياري)",leadMessage:"تحب تعرف إيه عن العقار؟",leadConsent:"أوافق على استخدام بياناتي للتواصل معي بخصوص استفساري وفق",privacyPolicy:"سياسة الخصوصية",leadSubmit:"إرسال الاستفسار",leadSending:"جارٍ الإرسال...",leadSent:"تم استلام استفسارك، وسيتواصل معك فريقنا.",leadError:"تعذر إرسال الاستفسار. حاول مرة أخرى.",
@@ -32,7 +32,7 @@ const dictionaries={
   discover:"Explore properties",ownerCta:"I own a property →",caption:"Room for a new chapter",artLabel:"Abstract architectural artwork",
   curated:"CURATED PROPERTIES",services:"SALES · RENTALS · CONSULTATION",
   collection:"OUR COLLECTION",listTitle:"Selected properties",listIntro:"Explore available properties or contact our team for guidance.",
-  searchPlaceholder:"Search by area or property name",allTypes:"All types",apartment:"Apartment",villa:"Villa",commercial:"Commercial",land:"Land",office:"Office",allDeals:"Sale & rent",sale:"For sale",rent:"For rent",
+  searchPlaceholder:"Search by area or property name",allTypes:"All types",apartment:"Apartment",villa:"Villa",commercial:"Commercial",land:"Land",office:"Office",other:"Other",allDeals:"Sale & rent",sale:"For sale",rent:"For rent",
   empty:"No matching properties right now. Contact us and we’ll help you find the right one.",
   benefitReview:"Careful review",benefitReviewText:"Property details are checked before approval.",benefitPresentation:"Clear presentation",benefitPresentationText:"Organized information that helps clients understand the listing.",benefitFollowup:"Consistent follow-up",benefitFollowupText:"Coordinate inquiries and viewing communication.",
   leadTitle:"Ask about a property",leadName:"Your name",leadPhone:"Phone number",leadEmail:"Email (optional)",leadMessage:"What would you like to know?",leadConsent:"I agree to the use of my information to contact me about this inquiry under the",privacyPolicy:"Privacy Policy",leadSubmit:"Send inquiry",leadSending:"Sending...",leadSent:"Your inquiry has been received. Our team will contact you.",leadError:"Could not send your inquiry. Please try again.",
@@ -46,7 +46,7 @@ const dictionaries={
   formRequired:"Please complete the required fields."
  }
 };
-const propertyTypes=["apartment","villa","commercial","land","office"];
+const propertyTypes=["apartment","villa","commercial","land","office","other"];
 function setLabel(label,value){if(!label)return;const node=[...label.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim());if(node)node.textContent=value+" ";else label.insertBefore(document.createTextNode(value+" "),label.firstChild);}
 function applyLanguage(next){
  language=next==="en"?"en":"ar";
