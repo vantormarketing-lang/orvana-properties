@@ -215,7 +215,7 @@ export async function onRequest({request,env}){
   const rows=await sql`WITH locked_deal AS (
     SELECT id,property_id,lead_id,deal_type,stage FROM deals
     WHERE id=${id} AND stage=${previous}
-    ${user.role==="sales_agent"?sql`AND responsible_id=${user.id}`:sql``}
+    AND (${user.role!=="sales_agent"} OR responsible_id=${user.id})
     FOR UPDATE
    ),
    updated_property AS (
