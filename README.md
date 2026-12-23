@@ -67,6 +67,8 @@ The production Pages project uses the S3-compatible Neon Object Storage bucket `
 - `NEON_STORAGE_ACCESS_KEY_ID`: Neon storage credential Access Key ID (secret).
 - `NEON_STORAGE_SECRET_ACCESS_KEY`: Neon storage credential Secret Access Key (secret).
 
+For Neon scoped S3 credentials, use the credential's `token_id` value (`nak_live_...`) as `NEON_STORAGE_ACCESS_KEY_ID` and `s3_secret_access_key` as `NEON_STORAGE_SECRET_ACCESS_KEY`. Do not use the separate Neon API token (`nt_live_...`) as an S3 access key.
+
 The upload endpoint validates file types and size, writes objects to Neon, and records their keys in Postgres. The media delivery endpoint checks that the associated property is published before reading the object. Keep the bucket private so anonymous requests cannot bypass that publication check through direct S3 object URLs. Do not expose storage credentials in browser code or commit them to Git.
 
 Allowed uploads: JPEG, PNG, WebP, MP4; maximum 12 MB per file.
