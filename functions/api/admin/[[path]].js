@@ -76,9 +76,12 @@ export async function onRequest({request,env}){
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"property_status_changed","property",id,{status:b.public_status});return json({property:rows[0]});
  }
  if(resource==="properties"&&request.method==="PATCH"&&id){
-  const title=asText(b.title,160),location=asText(b.location_text,180),description=asText(b.description,3000),price=positive(b.price);
-  if(Number.isNaN(price))return fail("invalid_price");
-  const rows=await sql`UPDATE properties SET title=COALESCE(${title||null},title),location_text=COALESCE(${location||null},location_text),description=COALESCE(${description||null},description),price=COALESCE(${price},price),updated_at=now() WHERE id=${id} RETURNING *`;
+  const title=asText(b.title,160),location=asText(b.location_text,180),description=asText(b.description,3000),price=positive(b.price),area=positiveArea(b.area_sqm),bedrooms=positive(b.bedrooms),bathrooms=positive(b.bathrooms);
+  const type=b.property_type===undefined?null:(["apartment","villa","commercial","land","office","other"].includes(b.property_type)?b.property_type:null);
+  const deal=b.deal_type===undefined?null:(["sale","rent"].includes(b.deal_type)?b.deal_type:null);
+  if([price,area,bedrooms,bathrooms].some(Number.isNaN)||type===null&&b.property_type!==undefined||deal===null&&b.deal_type!==undefined)return fail("invalid_property_update");
+  const featured=typeof b.is_featured==="boolean"?b.is_featured:null;
+  const rows=await sql`UPDATE properties SET title=COALESCE(${title||null},title),location_text=COALESCE(${location||null},location_text),description=COALESCE(${description||null},description),price=COALESCE(${price},price),area_sqm=COALESCE(${area},area_sqm),bedrooms=COALESCE(${bedrooms},bedrooms),bathrooms=COALESCE(${bathrooms},bathrooms),property_type=COALESCE(${type},property_type),deal_type=COALESCE(${deal},deal_type),is_featured=COALESCE(${featured},is_featured),updated_at=now() WHERE id=${id} RETURNING *`;
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"property_updated","property",id);return json({property:rows[0]});
  }
  if(resource==="team"&&request.method==="POST"){
