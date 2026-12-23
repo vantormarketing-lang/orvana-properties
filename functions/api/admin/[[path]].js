@@ -220,9 +220,23 @@ export async function onRequest({request,env}){
    await sql`UPDATE leads SET lead_status='lost',updated_at=now() WHERE id=${current[0].lead_id}`;
   }
   const closed= ["closed_won","closed_lost"].includes(nextStage);
-  const rows=user.role==="sales_agent"
-   ? await sql`UPDATE deals SET stage=${nextStage},agreed_price=COALESCE(${price},agreed_price),closed_at=CASE WHEN ${closed} THEN COALESCE(closed_at,now()) ELSE null END,updated_at=now() WHERE id=${id} AND responsible_id=${user.id} RETURNING *`
-   : await sql`UPDATE deals SET stage=${nextStage},agreed_price=COALESCE(${price},agreed_price),closed_at=CASE WHEN ${closed} THEN COALESCE(closed_at,now()) ELSE null END,updated_at=now() WHERE id=${id} RETURNING *`;
+  const rows=await sql`WITH updated_deal AS (
+    UPDATE deals SET stage=${nextStage},agreed_price=COALESCE(${price},agreed_price),
+      closed_at=CASE WHEN ${closed} THEN COALESCE(closed_at,now()) ELSE null END,
+      updated_at=now()
+    WHERE id=${id}
+      AND (${nextStage!=="closed_won"} OR EXISTS(SELECT 1 FROM properties p WHERE p.id=deals.property_id AND p.public_status='published'))
+    RETURNING *
+   ),
+   updated_property AS (
+    UPDATE properties p SET public_status=CASE WHEN d.deal_type='sale' THEN 'sold' ELSE 'rented' END,updated_at=now()
+    FROM updated_deal d WHERE d.stage='closed_won' AND p.id=d.property_id RETURNING p.id
+   ),
+   updated_lead AS (
+    UPDATE leads l SET lead_status=CASE WHEN d.stage='closed_won' THEN 'won' ELSE 'lost' END,updated_at=now()
+    FROM updated_deal d WHERE d.stage IN ('closed_won','closed_lost') AND l.id=d.lead_id RETURNING l.id
+   )
+   SELECT * FROM updated_deal`;
   if(!rows.length)return fail("not_found",404);
   await audit(sql,user,"deal_updated","deal",id,{previous_stage:previous,stage:nextStage});
   if(nextStage==="closed_won")await audit(sql,user,"property_closed","property",current[0].property_id,{deal_id:id,deal_type:current[0].deal_type});
