@@ -1,33 +1,58 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d0a08"><title>ORVANA PRO | مساحة الفريق</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Lato:wght@300;400;700;900&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/admin/admin.css"></head>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0a08">
+<title>ORVANA PRO | الإدارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Lato:wght@300;400;700;900&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/admin/admin.css">
+</head>
 <body class="admin-body">
-<header class="site-header"><a class="brand orvana-wordmark" href="/" aria-label="ORVANA PRO">
-  <svg class="wordmark-mark" viewBox="0 0 100 84" role="img" aria-label="ORVANA emblem">
-   <defs><linearGradient id="orvanaMarkGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffad32"/><stop offset=".55" stop-color="#ff7900"/><stop offset="1" stop-color="#b94b0c"/></linearGradient></defs>
-   <path d="M5 78 43 10 55 10 68 33 56 49 47 33 24 78Z" fill="url(#orvanaMarkGradient)"/><path d="M53 10 96 78H58L47 60H68L54 37 64 21Z" fill="url(#orvanaMarkGradient)"/><path d="M29 68H49L56 78H22Z" fill="#d95e0d"/>
-  </svg><span class="wordmark-name">ORVANA</span><span class="brand-divider">|</span><small class="brand-product">PRO</small></a><span class="admin-label" data-i18n="teamLabel">مساحة إدارة الفريق</span><div class="header-actions"><button class="language-toggle" id="languageToggle" type="button">EN</button><a class="button button-small" href="/" data-i18n="viewSite">عرض الموقع</a></div></header>
-<main class="admin-main">
-<div class="admin-title"><div><p class="eyebrow">OPERATIONS OVERVIEW</p><h1 data-i18n="dashboardTitle">لوحة متابعة العقارات</h1><p data-i18n="dashboardIntro">نظرة عامة على دورة استقبال العقار ومتابعة العملاء.</p></div><span class="demo-pill" data-i18n="demo">واجهة تجريبية</span></div>
-<div class="stats">
-<article><span data-i18n="statOwners">طلبات ملاك جديدة</span><b>08</b><small data-i18n="statOwnersHint">بانتظار المراجعة</small></article>
-<article><span data-i18n="statProperties">عقارات منشورة</span><b>24</b><small data-i18n="statPropertiesHint">متاحة للبيع أو الإيجار</small></article>
-<article><span data-i18n="statLeads">استفسارات العملاء</span><b>13</b><small data-i18n="statLeadsHint">تحتاج إلى متابعة</small></article>
-<article><span data-i18n="statViewings">معاينات مجدولة</span><b>05</b><small data-i18n="statViewingsHint">خلال الفترة القادمة</small></article>
+<header class="site-header admin-header">
+<a class="brand orvana-wordmark" href="/" aria-label="ORVANA PRO"><svg class="wordmark-mark" viewBox="0 0 100 84" aria-hidden="true"><path d="M5 78 43 10 55 10 68 33 56 49 47 33 24 78Z" fill="#ffad32"/><path d="M53 10 96 78H58L47 60H68L54 37 64 21Z" fill="#ff7900"/></svg><span class="wordmark-name">ORVANA</span><span class="brand-divider">|</span><small class="brand-product">PRO</small></a>
+<div class="admin-header-center"><span class="admin-live-dot"></span><span data-i18n="workspace">مساحة الإدارة</span></div>
+<div class="header-actions"><button class="language-toggle" id="languageToggle" type="button">EN</button><a class="button button-small" href="/" data-i18n="viewSite">عرض الموقع</a></div>
+</header>
+<main class="admin-layout">
+<aside class="admin-sidebar">
+<div class="sidebar-caption" data-i18n="workspace">مساحة الإدارة</div>
+<nav class="admin-nav" aria-label="قائمة الإدارة">
+<button class="active" data-view="overview"><span>◈</span><b data-i18n="overview">نظرة عامة</b></button>
+<button data-view="submissions"><span>▤</span><b data-i18n="submissions">طلبات الملاك</b><i>—</i></button>
+<button data-view="properties"><span>⌂</span><b data-i18n="properties">العقارات</b></button>
+<button data-view="leads"><span>◎</span><b data-i18n="leads">العملاء المحتملون</b></button>
+<button data-view="viewings"><span>▦</span><b data-i18n="viewings">المعاينات</b></button>
+<button data-view="team"><span>♧</span><b data-i18n="team">فريق العمل</b></button>
+</nav>
+<div class="sidebar-bottom"><span class="secure-icon">◉</span><div><b data-i18n="securityTitle">حماية مساحة الإدارة</b><small data-i18n="securityText">تفعيل تسجيل الدخول مطلوب قبل تشغيل البيانات.</small></div></div>
+</aside>
+<section class="admin-content">
+<div class="admin-topline"><div><p class="eyebrow">ORVANA · OPERATIONS</p><h1 data-i18n="overviewTitle">مركز إدارة ORVANA</h1><p data-i18n="overviewIntro">متابعة عمليات العقارات وطلبات العملاء من مكان واحد.</p></div><div class="topline-date"><span data-i18n="today">حالة النظام</span><b data-i18n="setupRequired">يتطلب إعداد الحماية</b></div></div>
+<div class="admin-security"><span>!</span><div><b data-i18n="securityTitle">حماية مساحة الإدارة</b><p data-i18n="securityNotice">واجهة الإدارة منفصلة وجاهزة بصريًا. يلزم إعداد تسجيل دخول وصلاحيات للفريق قبل عرض بيانات الملاك والعملاء أو تنفيذ إجراءات فعلية.</p></div></div>
+<div class="admin-stats">
+<article><span data-i18n="statSubmissions">طلبات الملاك</span><strong>—</strong><small data-i18n="waitingConnection">بانتظار ربط الإدارة الآمن</small></article>
+<article><span data-i18n="statProperties">العقارات المنشورة</span><strong>—</strong><small data-i18n="liveListings">بيانات مباشرة بعد التفعيل</small></article>
+<article><span data-i18n="statLeads">استفسارات العملاء</span><strong>—</strong><small data-i18n="followUp">متابعة العملاء</small></article>
+<article><span data-i18n="statViewings">المعاينات</span><strong>—</strong><small data-i18n="scheduled">المواعيد القادمة</small></article>
 </div>
-<section class="admin-panel"><div class="panel-head"><div><p class="eyebrow">REVIEW QUEUE</p><h2 data-i18n="reviewTitle">طلبات تحتاج مراجعة</h2></div><span data-i18n="sampleData">بيانات توضيحية</span></div><div class="table-wrap"><table><thead><tr><th data-i18n="thProperty">العقار</th><th data-i18n="thArea">المنطقة</th><th data-i18n="thType">النوع</th><th data-i18n="thStatus">الحالة</th><th data-i18n="thAction">الإجراء</th></tr></thead><tbody>
-<tr><td data-i18n="sampleApartment">شقة 3 غرف</td><td data-i18n="sampleUniversity">حي الجامعة</td><td data-i18n="sale">بيع</td><td><i class="status pending" data-i18n="pending">بانتظار المراجعة</i></td><td><button class="review-button" type="button" data-i18n="openRequest">فتح الطلب</button></td></tr>
-<tr><td data-i18n="sampleVilla">فيلا مستقلة</td><td data-i18n="sampleVillas">منطقة الفيلات</td><td data-i18n="sale">بيع</td><td><i class="status checking" data-i18n="checking">جارٍ التحقق</i></td><td><button class="review-button" type="button" data-i18n="openRequest">فتح الطلب</button></td></tr>
-<tr><td data-i18n="sampleShop">محل تجاري</td><td data-i18n="sampleDowntown">وسط البلد</td><td data-i18n="rent">إيجار</td><td><i class="status pending" data-i18n="pending">بانتظار المراجعة</i></td><td><button class="review-button" type="button" data-i18n="openRequest">فتح الطلب</button></td></tr>
-</tbody></table></div></section>
-<section class="pipeline"><div><p class="eyebrow">DEAL PIPELINE</p><h2 data-i18n="pipelineTitle">مسار متابعة العملاء</h2></div><div class="pipeline-grid">
-<article><b data-i18n="new">جديد</b><strong>06</strong><span data-i18n="incoming">استفسارات واردة</span></article>
-<article><b data-i18n="contacted">تم التواصل</b><strong>04</strong><span data-i18n="qualify">تحديد الاحتياج</span></article>
-<article><b data-i18n="viewing">معاينة</b><strong>03</strong><span data-i18n="scheduled">مواعيد مرتبة</span></article>
-<article><b data-i18n="negotiation">تفاوض</b><strong>02</strong><span data-i18n="offerFollowup">متابعة العرض</span></article>
-<article><b data-i18n="closed">مغلق</b><strong>01</strong><span data-i18n="dealClosed">تمت الصفقة</span></article>
-</div></section>
-<p class="admin-note" data-i18n="adminNote">تنبيه: هذه لوحة واجهة فقط وليست نظام إدارة مؤمّنًا بعد. لا توجد حسابات دخول أو بيانات حقيقية أو إجراءات تشغيل متصلة في هذه المرحلة.</p>
-</main><footer><a class="brand orvana-wordmark" href="/"><span class="wordmark-name">ORVANA</span><span class="brand-divider">|</span><small class="brand-product">PRO</small></a><span data-i18n="footerNote">Internal workspace · Prototype</span></footer>
+<div class="admin-view active" id="view-overview">
+<div class="admin-panel-head"><div><p class="eyebrow">WORKSPACE MODULES</p><h2 data-i18n="modulesTitle">أقسام الإدارة</h2></div><span data-i18n="modulesHint">اختر القسم للمتابعة</span></div>
+<div class="module-grid">
+<button data-view="submissions"><span>▤</span><b data-i18n="submissions">طلبات الملاك</b><small data-i18n="submissionsDesc">مراجعة الطلبات والتحقق من البيانات.</small><i>←</i></button>
+<button data-view="properties"><span>⌂</span><b data-i18n="properties">إدارة العقارات</b><small data-i18n="propertiesDesc">تجهيز العقارات وتحديث حالة النشر.</small><i>←</i></button>
+<button data-view="leads"><span>◎</span><b data-i18n="leads">العملاء المحتملون</b><small data-i18n="leadsDesc">تنظيم الاستفسارات وخطوات التواصل.</small><i>←</i></button>
+<button data-view="viewings"><span>▦</span><b data-i18n="viewings">المعاينات</b><small data-i18n="viewingsDesc">متابعة مواعيد الزيارة وحالتها.</small><i>←</i></button>
+<button data-view="team"><span>♧</span><b data-i18n="team">فريق العمل</b><small data-i18n="teamDesc">إدارة أعضاء الفريق والصلاحيات.</small><i>←</i></button>
+</div>
+</div>
+<div class="admin-view" id="view-submissions"><div class="admin-panel-head"><div><p class="eyebrow">OWNER REQUESTS</p><h2 data-i18n="submissions">طلبات الملاك</h2></div></div><div class="empty-module"><b data-i18n="lockedTitle">القسم جاهز للربط</b><p data-i18n="lockedDesc">لن تظهر بيانات الملاك هنا إلا بعد تفعيل تسجيل الدخول والتحقق من صلاحيات المستخدم.</p></div></div>
+<div class="admin-view" id="view-properties"><div class="admin-panel-head"><div><p class="eyebrow">PROPERTY INVENTORY</p><h2 data-i18n="properties">العقارات</h2></div></div><div class="empty-module"><b data-i18n="lockedTitle">القسم جاهز للربط</b><p data-i18n="lockedDesc">إدارة الإضافة والتعديل والنشر تحتاج واجهات API محمية.</p></div></div>
+<div class="admin-view" id="view-leads"><div class="admin-panel-head"><div><p class="eyebrow">CLIENT RELATIONS</p><h2 data-i18n="leads">العملاء المحتملون</h2></div></div><div class="empty-module"><b data-i18n="lockedTitle">القسم جاهز للربط</b><p data-i18n="lockedDesc">سيتم عرض الاستفسارات ومتابعتها بعد تفعيل صلاحيات الفريق.</p></div></div>
+<div class="admin-view" id="view-viewings"><div class="admin-panel-head"><div><p class="eyebrow">VIEWING SCHEDULE</p><h2 data-i18n="viewings">المعاينات</h2></div></div><div class="empty-module"><b data-i18n="lockedTitle">القسم جاهز للربط</b><p data-i18n="lockedDesc">سيتم تنظيم مواعيد المعاينات هنا بعد ربط بيانات التشغيل.</p></div></div>
+<div class="admin-view" id="view-team"><div class="admin-panel-head"><div><p class="eyebrow">TEAM & ACCESS</p><h2 data-i18n="team">فريق العمل</h2></div></div><div class="empty-module"><b data-i18n="lockedTitle">القسم جاهز للربط</b><p data-i18n="lockedDesc">إدارة الأعضاء والأدوار تتطلب نظام مصادقة موثوقًا.</p></div></div>
+<footer class="admin-footer"><span>© <span id="year"></span> ORVANA PRO</span><span data-i18n="footerText">إدارة داخلية · وصول مقيّد بعد الإعداد</span></footer>
+</section>
+</main>
 <script src="/admin/admin.js"></script>
 </body></html>
