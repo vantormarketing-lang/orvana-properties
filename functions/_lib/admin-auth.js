@@ -27,6 +27,7 @@ export function sameOrigin(request){
 }
 export async function rateLimit(sql,key,max=12,minutes=15){
  const now=new Date();
+ await sql`DELETE FROM api_rate_limits WHERE window_started_at < ${new Date(now.getTime()-48*60*60*1000)}`;
  const rows=await sql`INSERT INTO api_rate_limits(bucket_key,window_started_at,request_count)
  VALUES(${key},${now},1)
  ON CONFLICT(bucket_key) DO UPDATE SET
