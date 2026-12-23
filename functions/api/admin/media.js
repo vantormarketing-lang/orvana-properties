@@ -5,6 +5,8 @@ import { requireUser, sameOrigin, json, fail, audit } from "../../_lib/admin-aut
 export async function onRequestPost({request,env}){
  if(!env.DATABASE_URL)return fail("database_not_configured",503);
  if(!sameOrigin(request))return fail("origin_not_allowed",403);
+ const declaredLength=Number(request.headers.get("content-length")||0);
+ if(declaredLength>13*1024*1024)return fail("request_too_large",413);
  const auth=await requireUser(request,env,["owner_admin","reviewer"]);if(auth.error)return auth.error;
  let storage;try{storage=storageClient(env)}catch{return fail("media_storage_not_configured",503)}
  let form;try{form=await request.formData()}catch{return fail("invalid_form_data")}
