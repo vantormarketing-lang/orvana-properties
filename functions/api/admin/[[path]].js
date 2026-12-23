@@ -1,0 +1,90 @@
+import {db,json,fail,requireUser,audit} from "../../_lib/admin-auth.js";
+
+const readRoles=["owner_admin","reviewer","sales_agent"];
+const writeRoles=["owner_admin","reviewer"];
+const asText=(v,max=500)=>String(v??"").trim().slice(0,max);
+const positive=(v)=>v===""||v===null||v===undefined?null:(Number.isFinite(Number(v))&&Number(v)>=0?Number(v):NaN);
+
+export async function onRequest({request,env}){
+ if(!env.DATABASE_URL)return fail("database_not_configured",503);
+ const auth=await requireUser(request,env,readRoles);if(auth.error)return auth.error;
+ const {sql,user}=auth,url=new URL(request.url),parts=url.pathname.split("/").filter(Boolean),resource=parts[2]||"dashboard",id=parts[3]||"";
+ if(request.method==="GET"){
+  if(resource==="dashboard"){
+   const [s,p,l,v]=await Promise.all([
+    sql`SELECT review_status,count(*)::int AS count FROM property_submissions GROUP BY review_status`,
+    sql`SELECT public_status,count(*)::int AS count FROM properties GROUP BY public_status`,
+    sql`SELECT lead_status,count(*)::int AS count FROM leads GROUP BY lead_status`,
+    sql`SELECT status,count(*)::int AS count FROM viewings WHERE scheduled_at>=now()-interval '30 days' GROUP BY status`
+   ]);
+   return json({submissions:s,properties:p,leads:l,viewings:v,user});
+  }
+  const queries={
+   submissions:()=>sql`SELECT id,owner_name,owner_phone,owner_email,location_text,property_type,deal_type,asking_price,details,review_status,review_notes,submitted_at FROM property_submissions ORDER BY submitted_at DESC LIMIT 200`,
+   properties:()=>sql`SELECT p.*, (SELECT json_agg(json_build_object('id',pm.id,'storage_key',pm.storage_key,'media_type',pm.media_type,'is_cover',pm.is_cover) ORDER BY pm.sort_order) FROM property_media pm WHERE pm.property_id=p.id) AS media FROM properties p ORDER BY p.updated_at DESC LIMIT 200`,
+   leads:()=>sql`SELECT l.*,p.title AS property_title,m.full_name AS assigned_name FROM leads l LEFT JOIN properties p ON p.id=l.property_id LEFT JOIN team_members m ON m.id=l.assigned_to ORDER BY l.created_at DESC LIMIT 300`,
+   viewings:()=>sql`SELECT v.*,l.customer_name,l.customer_phone,p.title AS property_title,m.full_name AS assigned_name FROM viewings v JOIN leads l ON l.id=v.lead_id JOIN properties p ON p.id=v.property_id LEFT JOIN team_members m ON m.id=v.assigned_to ORDER BY v.scheduled_at DESC LIMIT 300`,
+   team:()=>sql`SELECT id,full_name,email,role,is_active,created_at FROM team_members ORDER BY created_at`,
+   followups:()=>sql`SELECT f.*,l.customer_name,l.customer_phone FROM follow_ups f JOIN leads l ON l.id=f.lead_id ORDER BY f.due_at LIMIT 300`
+  };
+  if(!queries[resource])return fail("unknown_resource",404);
+  if(user.role==="sales_agent"&&["submissions","team"].includes(resource))return fail("permission_denied",403);
+  return json({[resource]:await queries[resource]()});
+ }
+ if(request.method!=="POST"&&!["PATCH","DELETE"].includes(request.method))return fail("method_not_allowed",405);
+ if(user.role==="sales_agent")return fail("permission_denied",403);
+ let b={};if(request.method!=="DELETE"){try{b=await request.json()}catch{return fail("invalid_json")}}
+ if(resource==="submissions"&&request.method==="PATCH"&&id){
+  const status=["pending","in_review","verified","rejected","converted"].includes(b.review_status)?b.review_status:null;
+  if(!status)return fail("invalid_status");
+  const rows=await sql`UPDATE property_submissions SET review_status=${status},reviewer_id=${user.id},review_notes=${asText(b.review_notes,1500)||null},reviewed_at=now() WHERE id=${id} RETURNING id,review_status`;
+  if(!rows.length)return fail("not_found",404);await audit(sql,user,"submission_reviewed","property_submission",id,{status});return json({submission:rows[0]});
+ }
+ if(resource==="properties"&&request.method==="POST"){
+  const title=asText(b.title,160),location=asText(b.location_text,180),type=asText(b.property_type,30),deal=asText(b.deal_type,10),price=positive(b.price);
+  if(!title||!location||!["apartment","villa","commercial","land","office","other"].includes(type)||!["sale","rent"].includes(deal)||Number.isNaN(price))return fail("invalid_property");
+  const slug=asText(b.slug,180).toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"")||("property-"+crypto.randomUUID().slice(0,8));
+  const rows=await sql`INSERT INTO properties(title,slug,description,location_text,property_type,deal_type,price,currency,area_sqm,bedrooms,bathrooms,public_status,is_featured,created_by,published_at) VALUES(${title},${slug},${asText(b.description,3000)||null},${location},${type},${deal},${price},'EGP',${positive(b.area_sqm)},${positive(b.bedrooms)},${positive(b.bathrooms)},'draft',false,${user.id},null) RETURNING *`;
+  await audit(sql,user,"property_created","property",rows[0].id);return json({property:rows[0]},201);
+ }
+ if(resource==="properties"&&request.method==="PATCH"&&id){
+  const allowed=["draft","published","reserved","under_negotiation","sold","rented","archived"];
+  if(!allowed.includes(b.public_status))return fail("invalid_status");
+  const rows=await sql`UPDATE properties SET public_status=${b.public_status},published_at=CASE WHEN ${b.public_status}='published' THEN COALESCE(published_at,now()) ELSE published_at END,updated_at=now() WHERE id=${id} RETURNING *`;
+  if(!rows.length)return fail("not_found",404);await audit(sql,user,"property_status_changed","property",id,{status:b.public_status});return json({property:rows[0]});
+ }
+ if(resource==="leads"&&request.method==="POST"){
+  const name=asText(b.customer_name,100),phone=asText(b.customer_phone,30),message=asText(b.message,1500),email=asText(b.customer_email,180);
+  if(!name||!phone)return fail("invalid_lead");
+  const rows=await sql`INSERT INTO leads(property_id,customer_name,customer_phone,customer_email,message,preferred_contact,assigned_to,source) VALUES(${b.property_id||null},${name},${phone},${email||null},${message||null},'phone',${user.id},'admin') RETURNING *`;
+  await audit(sql,user,"lead_created","lead",rows[0].id);return json({lead:rows[0]},201);
+ }
+ if(resource==="leads"&&request.method==="PATCH"&&id){
+  const statuses=["new","contacted","qualified","viewing_scheduled","negotiation","won","lost","spam"];
+  if(b.lead_status&&!statuses.includes(b.lead_status))return fail("invalid_status");
+  const rows=await sql`UPDATE leads SET lead_status=COALESCE(${b.lead_status||null},lead_status),assigned_to=COALESCE(${b.assigned_to||null},assigned_to),updated_at=now() WHERE id=${id} RETURNING *`;
+  if(!rows.length)return fail("not_found",404);await audit(sql,user,"lead_updated","lead",id);return json({lead:rows[0]});
+ }
+ if(resource==="viewings"&&request.method==="POST"){
+  if(!b.lead_id||!b.property_id||!b.scheduled_at||Number.isNaN(Date.parse(b.scheduled_at)))return fail("invalid_viewing");
+  const rows=await sql`INSERT INTO viewings(lead_id,property_id,assigned_to,scheduled_at,internal_notes) VALUES(${b.lead_id},${b.property_id},${user.id},${new Date(b.scheduled_at)},${asText(b.internal_notes,1000)||null}) RETURNING *`;
+  await audit(sql,user,"viewing_created","viewing",rows[0].id);return json({viewing:rows[0]},201);
+ }
+ if(resource==="viewings"&&request.method==="PATCH"&&id){
+  const statuses=["scheduled","confirmed","completed","cancelled","no_show"];
+  if(!statuses.includes(b.status))return fail("invalid_status");
+  const rows=await sql`UPDATE viewings SET status=${b.status} WHERE id=${id} RETURNING *`;
+  if(!rows.length)return fail("not_found",404);await audit(sql,user,"viewing_updated","viewing",id,{status:b.status});return json({viewing:rows[0]});
+ }
+ if(resource==="followups"&&request.method==="POST"){
+  if(!b.lead_id||!b.due_at||!asText(b.note,1000)||Number.isNaN(Date.parse(b.due_at)))return fail("invalid_followup");
+  const rows=await sql`INSERT INTO follow_ups(lead_id,assigned_to,due_at,note) VALUES(${b.lead_id},${user.id},${new Date(b.due_at)},${asText(b.note,1000)}) RETURNING *`;
+  await audit(sql,user,"followup_created","follow_up",rows[0].id);return json({followup:rows[0]},201);
+ }
+ if(resource==="followups"&&request.method==="PATCH"&&id){
+  if(!["done","cancelled","open"].includes(b.status))return fail("invalid_status");
+  const rows=await sql`UPDATE follow_ups SET status=${b.status},completed_at=CASE WHEN ${b.status}='done' THEN now() ELSE null END WHERE id=${id} RETURNING *`;
+  if(!rows.length)return fail("not_found",404);await audit(sql,user,"followup_updated","follow_up",id,{status:b.status});return json({followup:rows[0]});
+ }
+ return fail("not_found",404);
+}
