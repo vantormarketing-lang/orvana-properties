@@ -11,6 +11,8 @@ export async function onRequest({request,env}){
  const auth=await requireUser(request,env,readRoles);if(auth.error)return auth.error;
  const {sql,user}=auth,url=new URL(request.url),parts=url.pathname.split("/").filter(Boolean),resource=parts[2]||"dashboard",id=parts[3]||"";
  if(request.method==="GET"){
+  const readAccess={owner_admin:["dashboard","submissions","properties","leads","viewings","followups","deals","team","audit","reminders"],reviewer:["dashboard","submissions","properties"],sales_agent:["dashboard","properties","leads","viewings","followups","deals","reminders"]};
+  if(!(readAccess[user.role]||[]).includes(resource))return fail("permission_denied",403);
   if(resource==="dashboard"){
    if(user.role==="sales_agent"){
     const [p,l,v]=await Promise.all([
@@ -30,7 +32,7 @@ export async function onRequest({request,env}){
   }
   const queries={
    submissions:()=>sql`SELECT id,owner_name,owner_phone,owner_email,location_text,property_type,deal_type,asking_price,details,review_status,review_notes,submitted_at FROM property_submissions ORDER BY submitted_at DESC LIMIT 200`,
-   properties:()=>sql`SELECT p.*, (SELECT json_agg(json_build_object('id',pm.id,'storage_key',pm.storage_key,'media_type',pm.media_type,'is_cover',pm.is_cover) ORDER BY pm.sort_order) FROM property_media pm WHERE pm.property_id=p.id) AS media FROM properties p ORDER BY p.updated_at DESC LIMIT 200`,
+   properties:()=>user.role==="sales_agent" ? sql`SELECT p.*, (SELECT json_agg(json_build_object('id',pm.id,'storage_key',pm.storage_key,'media_type',pm.media_type,'is_cover',pm.is_cover) ORDER BY pm.sort_order) FROM property_media pm WHERE pm.property_id=p.id) AS media FROM properties p WHERE p.public_status='published' ORDER BY p.updated_at DESC LIMIT 200` : sql`SELECT p.*, (SELECT json_agg(json_build_object('id',pm.id,'storage_key',pm.storage_key,'media_type',pm.media_type,'is_cover',pm.is_cover) ORDER BY pm.sort_order) FROM property_media pm WHERE pm.property_id=p.id) AS media FROM properties p ORDER BY p.updated_at DESC LIMIT 200`,
    leads:()=>user.role==="sales_agent" ? sql`SELECT l.*,p.title AS property_title,m.full_name AS assigned_name FROM leads l LEFT JOIN properties p ON p.id=l.property_id LEFT JOIN team_members m ON m.id=l.assigned_to WHERE l.assigned_to=${user.id} ORDER BY l.created_at DESC LIMIT 300` : sql`SELECT l.*,p.title AS property_title,m.full_name AS assigned_name FROM leads l LEFT JOIN properties p ON p.id=l.property_id LEFT JOIN team_members m ON m.id=l.assigned_to ORDER BY l.created_at DESC LIMIT 300`,
    viewings:()=>user.role==="sales_agent" ? sql`SELECT v.*,l.customer_name,l.customer_phone,p.title AS property_title,m.full_name AS assigned_name FROM viewings v JOIN leads l ON l.id=v.lead_id JOIN properties p ON p.id=v.property_id LEFT JOIN team_members m ON m.id=v.assigned_to WHERE v.assigned_to=${user.id} ORDER BY v.scheduled_at DESC LIMIT 300` : sql`SELECT v.*,l.customer_name,l.customer_phone,p.title AS property_title,m.full_name AS assigned_name FROM viewings v JOIN leads l ON l.id=v.lead_id JOIN properties p ON p.id=v.property_id LEFT JOIN team_members m ON m.id=v.assigned_to ORDER BY v.scheduled_at DESC LIMIT 300`,
    team:()=>sql`SELECT id,full_name,email,role,is_active,created_at FROM team_members ORDER BY created_at`,
@@ -55,7 +57,8 @@ export async function onRequest({request,env}){
  }
  if(request.method!=="POST"&&!["PATCH","DELETE"].includes(request.method))return fail("method_not_allowed",405);
  if(!sameOrigin(request))return fail("origin_not_allowed",403);
- if(user.role==="sales_agent"&&!["leads","viewings","followups","deals"].includes(resource))return fail("permission_denied",403);
+ const writeAccess={owner_admin:["submissions","properties","team","leads","viewings","followups","deals"],reviewer:["submissions","properties"],sales_agent:["leads","viewings","followups","deals"]};
+ if(!(writeAccess[user.role]||[]).includes(resource))return fail("permission_denied",403);
  let b={};if(request.method!=="DELETE"){try{b=await request.json()}catch{return fail("invalid_json")}}
  if(resource==="submissions"&&request.method==="PATCH"&&id&&b.action==="convert"){
   const source=await sql`SELECT * FROM property_submissions WHERE id=${id} AND review_status='verified' LIMIT 1`;
