@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler pages dev .",
-    "check": "node --check app.js"
+    "check": "node --check app.js",
+    "build": "node -e \"console.log('ORVANA Properties build ready')\""
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2"
