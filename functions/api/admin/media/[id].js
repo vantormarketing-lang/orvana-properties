@@ -30,13 +30,6 @@ export async function onRequest({ request, env, params }) {
   if (request.method === "DELETE") {
     const media = await sql`SELECT id,property_id,storage_key,media_type,is_cover FROM property_media WHERE id=${mediaId} LIMIT 1`;
     if (!media.length) return fail("media_not_found", 404);
-    try {
-      const storage = storageClient(env);
-      await storage.deleteObject(media[0].storage_key);
-    } catch (error) {
-      console.error("property_media_object_delete_failed", error?.message);
-      return fail("media_storage_delete_failed", 503);
-    }
     const rows = await sql`DELETE FROM property_media WHERE id=${mediaId} RETURNING id,property_id`;
     if (!rows.length) return fail("media_record_delete_failed", 500);
     if (media[0].is_cover) {
@@ -48,8 +41,16 @@ export async function onRequest({ request, env, params }) {
       UPDATE property_media SET is_cover=(id IN (SELECT id FROM next_cover))
       WHERE property_id=${media[0].property_id}`;
     }
-    await audit(sql, auth.user, "property_media_deleted", "property", media[0].property_id, { media_id: mediaId });
-    return json({ deleted: true });
+    let storageCleanupPending = false;
+    try {
+      const storage = storageClient(env);
+      await storage.deleteObject(media[0].storage_key);
+    } catch (error) {
+      storageCleanupPending = true;
+      console.error("property_media_object_cleanup_pending", error?.message);
+    }
+    await audit(sql, auth.user, storageCleanupPending ? "property_media_deleted_object_cleanup_pending" : "property_media_deleted", "property", media[0].property_id, { media_id: mediaId });
+    return json({ deleted: true, storage_cleanup_pending: storageCleanupPending });
   }
 
   return fail("method_not_allowed", 405);
