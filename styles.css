@@ -168,3 +168,65 @@ button:not(.button):not(.language-toggle),.property-art span{outline:0}
 @media(prefers-reduced-motion:reduce){
  .hero-brand-mark,.hero-brand-name,.hero-brand-caption{animation:none;opacity:1;transform:none}
 }
+
+
+/* Premium native select menus, animated property cards and kinetic headings */
+.filters select,.owner-form select{
+ color-scheme:dark;appearance:none;-webkit-appearance:none;
+ padding-inline-end:42px!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ffad72' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"),linear-gradient(145deg,rgba(38,31,26,.94),rgba(25,21,18,.98))!important;
+ background-repeat:no-repeat!important;background-position:left 15px center,center!important;
+}
+html[dir="ltr"] .filters select,html[dir="ltr"] .owner-form select{background-position:right 15px center,center!important}
+.filters select option,.owner-form select option{
+ background:#191512!important;color:#f4eee5!important;padding:12px!important;
+}
+.filters select option:checked,.owner-form select option:checked{
+ background:#3a261a!important;color:#ffc18d!important;
+}
+.filters select:focus,.owner-form select:focus{
+ border-color:rgba(255,173,114,.75)!important;
+ box-shadow:0 0 0 3px rgba(255,121,0,.13),0 8px 24px rgba(0,0,0,.2)!important;
+}
+.property-card{
+ position:relative;overflow:hidden;
+ animation:orvana-card-arrive .72s cubic-bezier(.2,.75,.25,1) both;
+ transition:transform .38s cubic-bezier(.2,.75,.25,1),border-color .38s,box-shadow .38s!important;
+}
+.property-card:nth-child(2){animation-delay:80ms}
+.property-card:nth-child(3){animation-delay:160ms}
+.property-card:nth-child(4){animation-delay:240ms}
+.property-card:nth-child(5){animation-delay:320ms}
+.property-card:nth-child(6){animation-delay:400ms}
+.property-card:before{
+ content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
+ background:linear-gradient(115deg,transparent 25%,rgba(255,190,137,.10) 48%,transparent 70%);
+ transform:translateX(-120%);transition:opacity .3s;
+}
+.property-card:hover{
+ transform:translateY(-7px) scale(1.012);
+ border-color:rgba(255,173,114,.48)!important;
+ box-shadow:0 20px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,245,232,.1)!important;
+}
+.property-card:hover:before{opacity:1;animation:orvana-card-sheen 1s ease}
+@keyframes orvana-card-arrive{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes orvana-card-sheen{to{transform:translateX(120%)}}
+.heading-word{
+ display:inline-block;position:relative;opacity:0;
+ color:inherit;animation:orvana-heading-bob 4.8s ease-in-out infinite;
+ animation-delay:var(--word-delay,0ms);
+}
+.heading-word-accent{
+ color:#ffb77f!important;
+ text-shadow:0 0 18px rgba(255,139,71,.18);
+}
+@keyframes orvana-heading-bob{
+ 0%,100%{opacity:1;transform:translateY(0)}
+ 25%{opacity:1;transform:translateY(-4px)}
+ 50%{opacity:1;transform:translateY(1px)}
+ 75%{opacity:1;transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .property-card,.heading-word{animation:none!important;opacity:1!important;transform:none!important}
+ .property-card:hover{transform:none}
+}
