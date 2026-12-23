@@ -1,5 +1,7 @@
 import {db,json,fail,digest,randomHex,passwordHash,cookie,secureCookie,clearCookie,sameOrigin,rateLimit} from "../../_lib/admin-auth.js";
 
+const PASSWORD_ITERATIONS=100000;
+
 export async function onRequest({request,env}){
  if(!env.DATABASE_URL)return fail("database_not_configured",503);
  const url=new URL(request.url), action=url.pathname.split("/").filter(Boolean).at(-1);
@@ -26,9 +28,9 @@ export async function onRequest({request,env}){
   if(Number(count[0].n)>0)return fail("setup_already_completed",409);
   const name=String(b.name||"").trim().slice(0,100),email=String(b.email||"").trim().toLowerCase(),password=String(b.password||"");
   if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<12||password.length>128)return fail("invalid_account_details");
-  const salt=randomHex(16),hash=await passwordHash(password,salt);
+  const salt=randomHex(16),hash=await passwordHash(password,salt,PASSWORD_ITERATIONS);
   const member=await sql`INSERT INTO team_members(auth_subject,full_name,email,role) VALUES(${"local:"+email},${name},${email},'owner_admin') RETURNING id,full_name,email,role`;
-  await sql`INSERT INTO admin_credentials(member_id,password_hash,password_salt) VALUES(${member[0].id},${hash},${salt})`;
+  await sql`INSERT INTO admin_credentials(member_id,password_hash,password_salt,password_iterations) VALUES(${member[0].id},${hash},${salt},${PASSWORD_ITERATIONS})`;
   return json({ok:true,message:"owner_created"},201);
  }
  if(request.method==="POST"&&action==="login"){
