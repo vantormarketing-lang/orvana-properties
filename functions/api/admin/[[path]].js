@@ -108,7 +108,9 @@ export async function onRequest({request,env}){
  if(resource==="leads"&&request.method==="PATCH"&&id){
   const statuses=["new","contacted","qualified","viewing_scheduled","negotiation","won","lost","spam"];
   if(b.lead_status&&!statuses.includes(b.lead_status))return fail("invalid_status");
-  const rows=user.role==="sales_agent" ? await sql`UPDATE leads SET lead_status=COALESCE(${b.lead_status||null},lead_status),updated_at=now() WHERE id=${id} AND assigned_to=${user.id} RETURNING *` : await sql`UPDATE leads SET lead_status=COALESCE(${b.lead_status||null},lead_status),assigned_to=COALESCE(${b.assigned_to||null},assigned_to),updated_at=now() WHERE id=${id} RETURNING *`;
+  const assignmentProvided=Object.prototype.hasOwnProperty.call(b,"assigned_to"),assignedTo=asText(b.assigned_to,80)||null;
+  if(user.role!=="sales_agent"&&assignmentProvided&&assignedTo){const member=await sql`SELECT id FROM team_members WHERE id=${assignedTo} AND role='sales_agent' AND is_active=true LIMIT 1`;if(!member.length)return fail("invalid_assignee",400);}
+  const rows=user.role==="sales_agent" ? await sql`UPDATE leads SET lead_status=COALESCE(${b.lead_status||null},lead_status),updated_at=now() WHERE id=${id} AND assigned_to=${user.id} RETURNING *` : await sql`UPDATE leads SET lead_status=COALESCE(${b.lead_status||null},lead_status),assigned_to=CASE WHEN ${assignmentProvided} THEN ${assignedTo} ELSE assigned_to END,updated_at=now() WHERE id=${id} RETURNING *`;
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"lead_updated","lead",id);return json({lead:rows[0]});
  }
  if(resource==="viewings"&&request.method==="POST"){
