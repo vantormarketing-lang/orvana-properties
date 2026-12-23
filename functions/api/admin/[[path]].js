@@ -6,11 +6,13 @@ const writeRoles=["owner_admin","reviewer"];
 const asText=(v,max=500)=>String(v??"").trim().slice(0,max);
 const positive=(v)=>v===""||v===null||v===undefined?null:(Number.isFinite(Number(v))&&Number(v)>=0?Number(v):NaN);
 const positiveArea=(v)=>v===""||v===null||v===undefined?null:(Number.isFinite(Number(v))&&Number(v)>0?Number(v):NaN);
+const isUuid=(v)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 
 export async function onRequest({request,env}){
  if(!env.DATABASE_URL)return fail("database_not_configured",503);
  const auth=await requireUser(request,env,readRoles);if(auth.error)return auth.error;
  const {sql,user}=auth,url=new URL(request.url),parts=url.pathname.split("/").filter(Boolean),resource=parts[2]||"dashboard",id=parts[3]||"";
+ if(id&&!isUuid(id))return fail("invalid_resource_id",400);
  if(request.method==="GET"){
   if(!canRead(user.role,resource))return fail("permission_denied",403);
   if(resource==="dashboard"){
@@ -146,6 +148,8 @@ export async function onRequest({request,env}){
   const name=asText(b.customer_name,100),phone=asText(b.customer_phone,30),message=asText(b.message,1500),email=asText(b.customer_email,180);
   if(!name||!phone)return fail("invalid_lead");
   const propertyId=asText(b.property_id,80)||null;
+  if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return fail("invalid_email",400);
+  if(propertyId&&!isUuid(propertyId))return fail("invalid_property_id",400);
   if(propertyId){
    const property=await sql`SELECT id,public_status FROM properties WHERE id=${propertyId} LIMIT 1`;
    if(!property.length)return fail("property_not_found",404);
@@ -165,6 +169,7 @@ export async function onRequest({request,env}){
  if(resource==="viewings"&&request.method==="POST"){
   const scheduledAt=new Date(b.scheduled_at);
   if(!b.lead_id||!b.property_id||!b.scheduled_at||Number.isNaN(scheduledAt.getTime()))return fail("invalid_viewing");
+  if(!isUuid(String(b.lead_id))||!isUuid(String(b.property_id)))return fail("invalid_viewing_reference",400);
   if(scheduledAt.getTime()<=Date.now())return fail("viewing_must_be_future",400);
   const lead=await sql`SELECT id,property_id,assigned_to FROM leads WHERE id=${b.lead_id} LIMIT 1`;
   if(!lead.length)return fail("lead_not_found",404);
@@ -196,6 +201,7 @@ export async function onRequest({request,env}){
  }
  if(resource==="followups"&&request.method==="POST"){
   if(!b.lead_id||!b.due_at||!asText(b.note,1000)||Number.isNaN(Date.parse(b.due_at)))return fail("invalid_followup");
+  if(!isUuid(String(b.lead_id)))return fail("invalid_followup_lead",400);
   if(user.role==="sales_agent"){const owned=await sql`SELECT id FROM leads WHERE id=${b.lead_id} AND assigned_to=${user.id} LIMIT 1`;if(!owned.length)return fail("permission_denied",403);}
   const requestedAssignee=asText(b.assigned_to,80);let assignedTo=user.id;
   if(user.role!=="sales_agent"&&requestedAssignee){const member=await sql`SELECT id FROM team_members WHERE id=${requestedAssignee} AND role='sales_agent' AND is_active=true LIMIT 1`;if(!member.length)return fail("invalid_assignee",400);assignedTo=requestedAssignee;}
@@ -224,6 +230,7 @@ export async function onRequest({request,env}){
   const stages=["negotiation","offer_made","agreement_pending"];
   const stage=b.stage===undefined?"negotiation":b.stage,price=positive(b.agreed_price);
   if(!propertyId||!leadId||!["sale","rent"].includes(dealType)||!stages.includes(stage)||Number.isNaN(price))return fail("invalid_deal");
+  if(!isUuid(propertyId)||!isUuid(leadId))return fail("invalid_deal_reference",400);
   const lead=await sql`SELECT id,property_id,assigned_to,lead_status FROM leads WHERE id=${leadId} LIMIT 1`;
   if(!lead.length)return fail("lead_not_found",404);
   if(user.role==="sales_agent"&&lead[0].assigned_to!==user.id)return fail("permission_denied",403);
