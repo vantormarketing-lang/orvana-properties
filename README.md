@@ -1,34 +1,51 @@
-# ORVANA Properties
+# ORVANA PRO
 
-Standalone real-estate marketing platform. Its GitHub repository and Neon project are isolated from every other ORVANA product.
+Standalone real-estate platform. This repository and its Neon database are isolated from the other ORVANA products.
 
-## Infrastructure
+## Current implementation
 
-- GitHub: `vantormarketing-lang/orvana-properties`
-- Neon project: `ORVANA Properties` (`shy-brook-36251026`)
-- Neon region: `aws-eu-central-1`
-- PostgreSQL: 17
-- Database: `orvana_properties`
-- Default branch: `production`
+- Arabic/English public website with RTL/LTR switching.
+- Published property listing API.
+- Owner property submissions stored as pending review; submissions never publish automatically.
+- Public customer inquiry form and validated lead capture.
+- Admin authentication with PBKDF2 password hashing, 12-hour HttpOnly/Secure/SameSite session cookies, origin checks, and server-side role checks.
+- Owner, reviewer, and sales-agent roles.
+- Protected management APIs for owner submissions, property creation/editing/publication, leads, follow-ups, viewings, team members, and audit logs.
+- Property media upload and public delivery endpoints using a Cloudflare R2 binding. Only media belonging to published properties is served publicly.
+- Database migration 002 for admin credentials, sessions, and persistent rate limits.
 
-## Implemented
+## Cloudflare Pages environment
 
-- Arabic RTL public landing page and responsive styling.
-- Neon PostgreSQL schema for property submissions, properties, media metadata, leads, assignments, follow-ups, viewings, deals, team members, and audit logs.
-- Cloudflare Pages Functions:
-  - `GET /api/properties` — returns published listings only.
-  - `POST /api/owner-submissions` — validates and saves owner submissions as pending review.
-- Neon serverless driver dependency.
-- Migration recorded at `db/migrations/001_initial_schema.sql`.
+Set these as **production secrets/variables** in the `orvana-pro` Pages project:
 
-## Required deployment configuration
+- `DATABASE_URL`: pooled Neon connection string for database `orvana_properties`.
+- `OWNER_SETUP_TOKEN`: a long, unique random secret used only to create the first owner-admin account. Keep it out of Git and do not share it publicly.
 
-Set `DATABASE_URL` in the Cloudflare Pages project's environment variables using the **pooled** connection string for `orvana_properties`. Never put this secret in Git, browser JavaScript, or a public repository. The app does not connect to Neon until this variable is configured.
+After the first owner account is created, the setup endpoint permanently refuses another first-owner setup while a team member exists. Keep the setup token secret stored safely; remove the Cloudflare variable after first-owner creation if you want the extra setup lock.
 
-## Security status
+## First owner setup
 
-The public owner-submission endpoint writes only to the review queue. It does not publish submitted properties. Admin authentication, role enforcement, private media upload, lead capture, persistent rate limiting, and production abuse controls are not implemented yet. Do not collect real sensitive customer data until those controls are completed.
+1. Deploy the current `main` branch.
+2. Visit `/admin/`. If no team account exists, the first-run setup form appears.
+3. Enter the exact `OWNER_SETUP_TOKEN` value, owner name, email, and a unique password of at least 12 characters.
+4. Sign in with that account. Do not use the same password on other sites.
+
+Team members are created from the Team section by an owner-admin. Give each member a unique temporary password securely and do not send it in a public channel.
+
+## Property media (Cloudflare R2)
+
+Create a private R2 bucket, then add a Pages binding named exactly `PROPERTY_MEDIA` to that bucket in the `orvana-pro` project. The upload endpoint validates file types and size and stores media privately. The public media route only serves files attached to published properties. Until the binding exists, uploads return `media_storage_not_configured`; the rest of the platform can operate.
+
+Allowed uploads: JPEG, PNG, WebP, MP4; maximum 12 MB per file.
 
 ## Local preview
 
-`npm install` then `npx wrangler pages dev .`. Set `DATABASE_URL` in a local `.dev.vars` file (never commit it).
+Run `npm install`, set `DATABASE_URL` and `OWNER_SETUP_TOKEN` in a local `.dev.vars` file (never commit it), configure an R2 bucket binding named `PROPERTY_MEDIA` in Wrangler, then run `npx wrangler pages dev .`.
+
+## Operational and privacy notes
+
+- Public property submissions and leads are rate-limited and validated.
+- Admin APIs require a valid server-side session; hiding a page or button is not used as access control.
+- Property publication is a separate explicit action. Owner submissions first need review and conversion to a draft.
+- Customer and owner contact details are private to authenticated management APIs.
+- This code does not replace legal review, licensed real-estate services, or adult supervision for real-world property transactions. Do not put identity documents, payment details, or other highly sensitive information in free-text fields.
