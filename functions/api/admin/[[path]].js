@@ -116,7 +116,9 @@ export async function onRequest({request,env}){
  if(resource==="viewings"&&request.method==="POST"){
   if(!b.lead_id||!b.property_id||!b.scheduled_at||Number.isNaN(Date.parse(b.scheduled_at)))return fail("invalid_viewing");
   if(user.role==="sales_agent"){const owned=await sql`SELECT id FROM leads WHERE id=${b.lead_id} AND assigned_to=${user.id} LIMIT 1`;if(!owned.length)return fail("permission_denied",403);}
-  const rows=await sql`INSERT INTO viewings(lead_id,property_id,assigned_to,scheduled_at,internal_notes) VALUES(${b.lead_id},${b.property_id},${user.id},${new Date(b.scheduled_at)},${asText(b.internal_notes,1000)||null}) RETURNING *`;
+  const requestedAssignee=asText(b.assigned_to,80);let assignedTo=user.id;
+  if(user.role!=="sales_agent"&&requestedAssignee){const member=await sql`SELECT id FROM team_members WHERE id=${requestedAssignee} AND role='sales_agent' AND is_active=true LIMIT 1`;if(!member.length)return fail("invalid_assignee",400);assignedTo=requestedAssignee;}
+  const rows=await sql`INSERT INTO viewings(lead_id,property_id,assigned_to,scheduled_at,internal_notes) VALUES(${b.lead_id},${b.property_id},${assignedTo},${new Date(b.scheduled_at)},${asText(b.internal_notes,1000)||null}) RETURNING *`;
   await audit(sql,user,"viewing_created","viewing",rows[0].id);return json({viewing:rows[0]},201);
  }
  if(resource==="viewings"&&request.method==="PATCH"&&id){
@@ -128,7 +130,9 @@ export async function onRequest({request,env}){
  if(resource==="followups"&&request.method==="POST"){
   if(!b.lead_id||!b.due_at||!asText(b.note,1000)||Number.isNaN(Date.parse(b.due_at)))return fail("invalid_followup");
   if(user.role==="sales_agent"){const owned=await sql`SELECT id FROM leads WHERE id=${b.lead_id} AND assigned_to=${user.id} LIMIT 1`;if(!owned.length)return fail("permission_denied",403);}
-  const rows=await sql`INSERT INTO follow_ups(lead_id,assigned_to,due_at,note) VALUES(${b.lead_id},${user.id},${new Date(b.due_at)},${asText(b.note,1000)}) RETURNING *`;
+  const requestedAssignee=asText(b.assigned_to,80);let assignedTo=user.id;
+  if(user.role!=="sales_agent"&&requestedAssignee){const member=await sql`SELECT id FROM team_members WHERE id=${requestedAssignee} AND role='sales_agent' AND is_active=true LIMIT 1`;if(!member.length)return fail("invalid_assignee",400);assignedTo=requestedAssignee;}
+  const rows=await sql`INSERT INTO follow_ups(lead_id,assigned_to,due_at,note) VALUES(${b.lead_id},${assignedTo},${new Date(b.due_at)},${asText(b.note,1000)}) RETURNING *`;
   await audit(sql,user,"followup_created","follow_up",rows[0].id);return json({followup:rows[0]},201);
  }
  if(resource==="followups"&&request.method==="PATCH"&&id){
@@ -148,7 +152,9 @@ export async function onRequest({request,env}){
   const property=await sql`SELECT id,deal_type FROM properties WHERE id=${propertyId} LIMIT 1`;
   if(!property.length)return fail("property_not_found",404);
   if(property[0].deal_type!==dealType)return fail("deal_type_mismatch",409);
-  const rows=await sql`INSERT INTO deals(property_id,lead_id,deal_type,stage,agreed_price,currency,responsible_id) VALUES(${propertyId},${leadId},${dealType},${stage},${price},'EGP',${user.id}) RETURNING *`;
+  const requestedResponsible=asText(b.responsible_id,80);let responsibleId=user.id;
+  if(user.role!=="sales_agent"&&requestedResponsible){const member=await sql`SELECT id FROM team_members WHERE id=${requestedResponsible} AND role='sales_agent' AND is_active=true LIMIT 1`;if(!member.length)return fail("invalid_assignee",400);responsibleId=requestedResponsible;}
+  const rows=await sql`INSERT INTO deals(property_id,lead_id,deal_type,stage,agreed_price,currency,responsible_id) VALUES(${propertyId},${leadId},${dealType},${stage},${price},'EGP',${responsibleId}) RETURNING *`;
   await audit(sql,user,"deal_created","deal",rows[0].id,{stage,deal_type:dealType});
   return json({deal:rows[0]},201);
  }
