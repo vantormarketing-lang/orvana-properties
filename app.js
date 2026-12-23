@@ -97,6 +97,15 @@ function applyLanguage(next){
   const type=form.querySelector('select[name="propertyType"]');if(type){const value=type.value;type.innerHTML='<option value="">'+d.choose+'</option>'+propertyTypes.map(t=>'<option value="'+t+'">'+d[t]+'</option>').join("");type.value=value;}
   const deal=form.querySelector('select[name="dealType"]');if(deal){const value=deal.value;deal.innerHTML='<option value="">'+d.choose+'</option><option value="sale">'+d.sale+'</option><option value="rent">'+d.rent+'</option>';deal.value=value;}
  }
+ const inquiryTitle=document.querySelector("#inquiry h2");if(inquiryTitle)inquiryTitle.textContent=d.leadTitle;
+ const inquiryForm=document.querySelector("#leadForm");if(inquiryForm){
+  const labels=inquiryForm.querySelectorAll("[data-lead-label]");
+  const keys=["leadName","leadPhone","leadEmail","leadMessage"];
+  labels.forEach((el,i)=>{if(d[keys[i]])el.textContent=d[keys[i]];});
+  const submit=inquiryForm.querySelector("button");if(submit)submit.textContent=d.leadSubmit;
+  const inputs={customer_name:d.leadName,customer_phone:d.leadPhone,customer_email:d.leadEmail,message:d.leadMessage};
+  Object.entries(inputs).forEach(([name,value])=>{const el=inquiryForm.elements[name];if(el)el.placeholder=value;});
+ }
  const footerLink=document.querySelector("footer>a:last-child");if(footerLink)footerLink.textContent=d.team;
  const headerLink=document.querySelector(".admin-header .header-actions .button");if(headerLink)headerLink.textContent=d.team;
  const formMessage=document.querySelector("#formMessage");
@@ -140,7 +149,7 @@ function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":
 function renderListings(){
  if(!grid)return;const d=dictionaries[language],q=(search?.value||"").trim().toLowerCase();
  const rows=properties.filter(p=>(!q||(p.title+" "+p.location_text).toLowerCase().includes(q))&&(!typeFilter?.value||p.property_type===typeFilter.value)&&(!dealFilter?.value||p.deal_type===dealFilter.value));
- grid.innerHTML=rows.map(p=>'<article class="property-card"><div class="property-art">'+(p.cover_key?'<img loading="lazy" src="'+escapeHtml(p.cover_key)+'" alt="'+escapeHtml(p.title)+'">':'')+'<span>'+d[ p.deal_type ]+'</span></div><div class="property-info"><h3>'+escapeHtml(p.title)+'</h3><p>'+escapeHtml(p.location_text)+'</p><div class="property-meta"><span>'+[p.area_sqm?Number(p.area_sqm)+" "+d.sqm:null,p.bedrooms?Number(p.bedrooms)+" "+d.rooms:null,d[p.property_type]||""].filter(Boolean).join(" · ")+'</span><span class="property-price">'+formatPrice(p.price,p.currency,p.deal_type)+'</span></div></div></article>').join("");
+ grid.innerHTML=rows.map(p=>'<article class="property-card"><div class="property-art">'+(p.cover_key?'<img loading="lazy" src="'+escapeHtml(p.cover_key)+'" alt="'+escapeHtml(p.title)+'">':'')+'<span>'+d[ p.deal_type ]+'</span></div><div class="property-info"><h3>'+escapeHtml(p.title)+'</h3><p>'+escapeHtml(p.location_text)+'</p><div class="property-meta"><span>'+[p.area_sqm?Number(p.area_sqm)+" "+d.sqm:null,p.bedrooms?Number(p.bedrooms)+" "+d.rooms:null,d[p.property_type]||""].filter(Boolean).join(" · ")+'</span><span class="property-price">'+formatPrice(p.price,p.currency,p.deal_type)+'</span></div><a class="property-inquiry-link" href="#inquiry" data-inquiry-property="'+escapeHtml(p.id)+'">'+(language==="ar"?"استفسر عن العقار":"Ask about this property")+'</a></div></article>').join("");
  const empty=document.querySelector("#emptyState");if(empty)empty.hidden=rows.length>0;
  const propertySelect=document.querySelector("#leadProperty");if(propertySelect){const selected=propertySelect.value;propertySelect.innerHTML='<option value="">'+(language==="ar"?"اختر العقار":"Choose a property")+'</option>'+properties.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.title)+'</option>').join("");propertySelect.value=selected;}
 }
