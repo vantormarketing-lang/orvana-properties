@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d0a08">
-<title>ORVANA PRO | الإدارة</title>
+<title>ORVANA | الإدارة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Lato:wght@300;400;700;900&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body class="admin-body">
 <header class="site-header admin-header">
-<a class="brand orvana-wordmark" href="/" aria-label="ORVANA PRO"><svg class="wordmark-mark" viewBox="0 0 100 84" aria-hidden="true"><path d="M5 78 43 10 55 10 68 33 56 49 47 33 24 78Z" fill="#ffad32"/><path d="M53 10 96 78H58L47 60H68L54 37 64 21Z" fill="#ff7900"/></svg><span class="wordmark-name">ORVANA</span><span class="brand-divider">|</span><small class="brand-product">PRO</small></a>
+<a class="brand orvana-wordmark" href="/" aria-label="ORVANA"><svg class="wordmark-mark" viewBox="0 0 100 84" aria-hidden="true"><path d="M5 78 43 10 55 10 68 33 56 49 47 33 24 78Z" fill="#ffad32"/><path d="M53 10 96 78H58L47 60H68L54 37 64 21Z" fill="#ff7900"/></svg><span class="wordmark-name">ORVANA</span></a>
 <div class="admin-header-center"><span class="admin-live-dot"></span><span data-i18n="workspace">مساحة الإدارة</span></div>
 <div class="header-actions"><button class="language-toggle" id="languageToggle" type="button">EN</button><button class="button button-small" id="logoutButton" type="button" hidden>تسجيل الخروج</button><a class="button button-small" href="/" data-i18n="viewSite">عرض الموقع</a></div>
 </header>
@@ -52,7 +52,7 @@
 <div class="admin-view" id="view-leads"><div class="admin-panel-head"><div><p class="eyebrow">CLIENT RELATIONS</p><h2 data-i18n="leads">العملاء المحتملون</h2></div></div><div class="admin-create-form"><form id="followupForm"><select name="lead_id" id="followupLead" required><option value="">اختر العميل</option></select><input name="due_at" type="datetime-local" required><textarea name="note" required placeholder="ملاحظة المتابعة"></textarea><button class="button" type="submit">إضافة متابعة</button></form></div><div class="data-list" id="leadsList"></div><div class="admin-panel-head"><h2>المتابعات القادمة</h2></div><div class="data-list" id="followupsList"></div></div>
 <div class="admin-view" id="view-viewings"><div class="admin-panel-head"><div><p class="eyebrow">VIEWING SCHEDULE</p><h2 data-i18n="viewings">المعاينات</h2></div></div><div class="admin-create-form"><form id="viewingForm"><select name="lead_id" id="viewingLead" required><option value="">اختر العميل</option></select><select name="property_id" id="viewingProperty" required><option value="">اختر العقار</option></select><input name="scheduled_at" type="datetime-local" required><textarea name="internal_notes" placeholder="ملاحظات داخلية"></textarea><button class="button" type="submit">جدولة معاينة</button></form></div><div class="data-list" id="viewingsList"></div></div>
 <div class="admin-view" id="view-team"><div class="admin-panel-head"><div><p class="eyebrow">TEAM & ACCESS</p><h2 data-i18n="team">فريق العمل</h2></div></div><form class="admin-create-form" id="teamForm"><input name="full_name" required placeholder="اسم عضو الفريق"><input name="email" type="email" required placeholder="البريد الإلكتروني"><input name="password" type="password" minlength="12" required placeholder="كلمة مرور مؤقتة (12 حرفًا على الأقل)"><select name="role"><option value="sales_agent">مسؤول مبيعات</option><option value="reviewer">مراجع طلبات</option></select><button class="button" type="submit">إضافة عضو للفريق</button></form><div class="data-list" id="teamList"></div></div>
-<footer class="admin-footer"><span>© <span id="year"></span> ORVANA PRO</span><span data-i18n="footerText">إدارة داخلية · وصول مقيّد بعد الإعداد</span></footer>
+<footer class="admin-footer"><span>© <span id="year"></span> ORVANA</span><span data-i18n="footerText">إدارة داخلية · وصول مقيّد بعد الإعداد</span></footer>
 </section>
 </main>
 <script src="/admin/admin.js"></script>
