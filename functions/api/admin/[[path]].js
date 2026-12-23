@@ -162,6 +162,7 @@ export async function onRequest({request,env}){
   const statuses=["new","contacted","qualified","viewing_scheduled","negotiation","won","lost","spam"];
   if(b.lead_status&&(!statuses.includes(b.lead_status)||!canSetLeadStatus(user.role,b.lead_status)))return fail("invalid_status");
   const assignmentProvided=Object.prototype.hasOwnProperty.call(b,"assigned_to"),assignedTo=asText(b.assigned_to,80)||null;
+  if(assignmentProvided&&assignedTo&&!isUuid(assignedTo))return fail("invalid_assignee",400);
   if(user.role!=="sales_agent"&&assignmentProvided&&assignedTo){const member=await sql`SELECT id FROM team_members WHERE id=${assignedTo} AND role='sales_agent' AND is_active=true LIMIT 1`;if(!member.length)return fail("invalid_assignee",400);}
   const rows=user.role==="sales_agent" ? await sql`UPDATE leads SET lead_status=COALESCE(${b.lead_status||null},lead_status),updated_at=now() WHERE id=${id} AND assigned_to=${user.id} RETURNING *` : await sql`UPDATE leads SET lead_status=COALESCE(${b.lead_status||null},lead_status),assigned_to=CASE WHEN ${assignmentProvided} THEN ${assignedTo} ELSE assigned_to END,updated_at=now() WHERE id=${id} RETURNING *`;
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"lead_updated","lead",id);return json({lead:rows[0]});
@@ -179,6 +180,7 @@ export async function onRequest({request,env}){
   if(!property.length)return fail("property_not_found",404);
   if(property[0].public_status!=="published")return fail("property_not_available",409);
   const requestedAssignee=asText(b.assigned_to,80);let assignedTo=user.id;
+  if(requestedAssignee&&!isUuid(requestedAssignee))return fail("invalid_assignee",400);
   if(user.role!=="sales_agent"&&requestedAssignee){const member=await sql`SELECT id FROM team_members WHERE id=${requestedAssignee} AND role='sales_agent' AND is_active=true LIMIT 1`;if(!member.length)return fail("invalid_assignee",400);assignedTo=requestedAssignee;}
   const conflict=await sql`SELECT id FROM viewings WHERE status IN ('scheduled','confirmed') AND scheduled_at=${scheduledAt} AND (property_id=${b.property_id} OR assigned_to=${assignedTo}) LIMIT 1`;
   if(conflict.length)return fail("viewing_slot_conflict",409);
@@ -216,10 +218,10 @@ export async function onRequest({request,env}){
   const note=b.note===undefined?null:asText(b.note,1000);
   if(b.note!==undefined&&!note)return fail("invalid_followup_note");
   const leadId=b.lead_id===undefined?null:asText(b.lead_id,80);
-  if(b.lead_id!==undefined&&!leadId)return fail("invalid_followup_lead");
+  if(b.lead_id!==undefined&&(!leadId||!isUuid(leadId)))return fail("invalid_followup_lead",400);
   if(user.role==="sales_agent"&&leadId){const owned=await sql`SELECT id FROM leads WHERE id=${leadId} AND assigned_to=${user.id} LIMIT 1`;if(!owned.length)return fail("permission_denied",403);}
   let assignedTo=null;
-  if(user.role!=="sales_agent"&&b.assigned_to!==undefined){const requested=asText(b.assigned_to,80)||user.id;const member=await sql`SELECT id FROM team_members WHERE id=${requested} AND role='sales_agent' AND is_active=true LIMIT 1`;if(requested!==user.id&&!member.length)return fail("invalid_assignee",400);assignedTo=requested;}
+  if(user.role!=="sales_agent"&&b.assigned_to!==undefined){const requested=asText(b.assigned_to,80)||user.id;if(!isUuid(requested))return fail("invalid_assignee",400);const member=await sql`SELECT id FROM team_members WHERE id=${requested} AND role='sales_agent' AND is_active=true LIMIT 1`;if(requested!==user.id&&!member.length)return fail("invalid_assignee",400);assignedTo=requested;}
   const rows=user.role==="sales_agent"
    ? await sql`UPDATE follow_ups SET due_at=COALESCE(${dueAt},due_at),note=COALESCE(${note},note),lead_id=COALESCE(${leadId},lead_id),status=COALESCE(${status},status),completed_at=CASE WHEN ${status}='done' THEN now() WHEN ${status} IN ('open','cancelled') THEN null ELSE completed_at END WHERE id=${id} AND assigned_to=${user.id} RETURNING *`
    : await sql`UPDATE follow_ups SET due_at=COALESCE(${dueAt},due_at),note=COALESCE(${note},note),lead_id=COALESCE(${leadId},lead_id),assigned_to=COALESCE(${assignedTo},assigned_to),status=COALESCE(${status},status),completed_at=CASE WHEN ${status}='done' THEN now() WHEN ${status} IN ('open','cancelled') THEN null ELSE completed_at END WHERE id=${id} RETURNING *`;
@@ -241,6 +243,7 @@ export async function onRequest({request,env}){
   if(property[0].deal_type!==dealType)return fail("deal_type_mismatch",409);
   if(property[0].public_status!=="published")return fail("property_not_available",409);
   const requestedResponsible=asText(b.responsible_id,80);let responsibleId=user.id;
+  if(requestedResponsible&&!isUuid(requestedResponsible))return fail("invalid_assignee",400);
   if(user.role!=="sales_agent"&&requestedResponsible){const member=await sql`SELECT id FROM team_members WHERE id=${requestedResponsible} AND role='sales_agent' AND is_active=true LIMIT 1`;if(!member.length)return fail("invalid_assignee",400);responsibleId=requestedResponsible;}
   const rows=await sql`INSERT INTO deals(property_id,lead_id,deal_type,stage,agreed_price,currency,responsible_id) VALUES(${propertyId},${leadId},${dealType},${stage},${price},'EGP',${responsibleId}) RETURNING *`;
   await audit(sql,user,"deal_created","deal",rows[0].id,{stage,deal_type:dealType});
