@@ -212,3 +212,56 @@
  .admin-view#view-overview>.admin-brand-stage{min-height:58px;margin-bottom:8px}
  .admin-view#view-overview>.admin-brand-stage .admin-brand-title{font-size:clamp(21px,6vw,31px);gap:4px}
 }
+
+/* Refined overview tiles: soft entrance, responsive hover/focus lift, and press feedback. */
+.admin-view#view-overview>.module-grid button{
+ transform-origin:center;
+ transition:
+  transform .28s cubic-bezier(.2,.75,.25,1),
+  border-color .28s ease,
+  background .28s ease,
+  box-shadow .28s ease,
+  filter .28s ease;
+ will-change:transform,opacity;
+}
+.admin-view#view-overview>.module-grid button:hover,
+.admin-view#view-overview>.module-grid button:focus-visible{
+ transform:translateY(-6px) scale(1.025)!important;
+ border-color:rgba(255,173,114,.62);
+ background:linear-gradient(145deg,rgba(255,145,65,.12),rgba(255,255,255,.045));
+ box-shadow:0 18px 38px rgba(0,0,0,.28),0 0 22px rgba(255,132,42,.09);
+ filter:brightness(1.07);
+ outline:none;
+ z-index:2;
+}
+.admin-view#view-overview>.module-grid button:active{
+ transform:translateY(-2px) scale(.985)!important;
+ transition-duration:.1s;
+}
+.admin-view#view-overview>.module-grid button:focus-visible{
+ outline:2px solid rgba(255,173,114,.72);
+ outline-offset:3px;
+}
+.admin-view#view-overview>.module-grid button>span{
+ transition:transform .28s ease,text-shadow .28s ease;
+}
+.admin-view#view-overview>.module-grid button:hover>span,
+.admin-view#view-overview>.module-grid button:focus-visible>span{
+ transform:translateY(-2px) scale(1.1);
+ text-shadow:0 0 16px rgba(255,145,65,.42);
+}
+@media(hover:none){
+ .admin-view#view-overview>.module-grid button:hover{
+  transform:none!important;filter:none;
+ }
+ .admin-view#view-overview>.module-grid button:active{
+  transform:scale(.975)!important;
+  border-color:rgba(255,173,114,.55);
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .admin-view#view-overview>.module-grid button,
+ .admin-view#view-overview>.module-grid button>span{
+  transition:none!important;will-change:auto;
+ }
+}
