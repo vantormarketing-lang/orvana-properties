@@ -63,7 +63,7 @@ function applyLanguage(next){
  set("#owner>div>p:not(.eyebrow)",d.ownerIntro);
  set("#how .eyebrow",d.howEyebrow);set("#how h2",d.howTitle);
  const stepTitles=[d.step1,d.step2,d.step3],stepTexts=[d.step1p,d.step2p,d.step3p];
- document.querySelectorAll(".steps article").forEach((el,i)=>{set.call(null,".unused","");const h=el.querySelector("h3"),p=el.querySelector("p");if(h)h.textContent=stepTitles[i];if(p)p.textContent=stepTexts[i]});
+ document.querySelectorAll(".steps article").forEach((el,i)=>{const h=el.querySelector("h3"),p=el.querySelector("p");if(h)h.textContent=stepTitles[i];if(p)p.textContent=stepTexts[i]});
 
  document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";
  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(d[k])el.textContent=d[k]});
@@ -95,7 +95,7 @@ function animateIntro(){
  document.querySelectorAll("[data-fall-text]").forEach(el=>{
   const raw=el.textContent.trim();const parts=language==="ar"?raw.split(/\s+/):[...raw];
   el.textContent="";
-  parts.forEach((part,i)=>{const span=document.createElement("span");span.className="fall-unit";span.textContent=part;span.style.setProperty("--fall-delay",(i*75)+"ms");el.append(span);if(language==="ar"&&i<parts.length-1)el.append(document.createTextNode(" "));});
+  parts.forEach((part,i)=>{const span=document.createElement("span");span.className="fall-unit";span.textContent=part;span.style.setProperty("--fall-delay",(i*75)+"ms");el.append(span);if(i<parts.length-1)el.append(document.createTextNode(" "));});
  });
 }
 function formatPrice(price,currency="EGP",deal="sale"){
