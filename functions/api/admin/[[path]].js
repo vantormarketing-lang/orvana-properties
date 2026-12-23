@@ -1,4 +1,4 @@
-import {db,json,fail,requireUser,audit,sameOrigin} from "../../_lib/admin-auth.js";
+import {db,json,fail,requireUser,audit,sameOrigin,randomHex,passwordHash} from "../../_lib/admin-auth.js";
 
 const readRoles=["owner_admin","reviewer","sales_agent"];
 const writeRoles=["owner_admin","reviewer"];
@@ -35,6 +35,15 @@ export async function onRequest({request,env}){
  if(!sameOrigin(request))return fail("origin_not_allowed",403);
  if(user.role==="sales_agent")return fail("permission_denied",403);
  let b={};if(request.method!=="DELETE"){try{b=await request.json()}catch{return fail("invalid_json")}}
+ if(resource==="submissions"&&request.method==="PATCH"&&id&&b.action==="convert"){
+  const source=await sql`SELECT * FROM property_submissions WHERE id=${id} AND review_status='verified' LIMIT 1`;
+  if(!source.length)return fail("submission_must_be_verified",409);
+  const s=source[0],slug=("orvana-"+crypto.randomUUID().slice(0,8));
+  const created=await sql`INSERT INTO properties(submission_id,title,slug,description,location_text,property_type,deal_type,price,currency,public_status,created_by) VALUES(${s.id},${"عقار "+s.location_text},${slug},${s.details},${s.location_text},${s.property_type},${s.deal_type},${s.asking_price},'EGP','draft',${user.id}) RETURNING *`;
+  await sql`UPDATE property_submissions SET review_status='converted',reviewed_at=now(),reviewer_id=${user.id} WHERE id=${id}`;
+  await audit(sql,user,"submission_converted","property",created[0].id,{submission_id:id});
+  return json({property:created[0]},201);
+ }
  if(resource==="submissions"&&request.method==="PATCH"&&id){
   const status=["pending","in_review","verified","rejected","converted"].includes(b.review_status)?b.review_status:null;
   if(!status)return fail("invalid_status");
@@ -48,11 +57,32 @@ export async function onRequest({request,env}){
   const rows=await sql`INSERT INTO properties(title,slug,description,location_text,property_type,deal_type,price,currency,area_sqm,bedrooms,bathrooms,public_status,is_featured,created_by,published_at) VALUES(${title},${slug},${asText(b.description,3000)||null},${location},${type},${deal},${price},'EGP',${positive(b.area_sqm)},${positive(b.bedrooms)},${positive(b.bathrooms)},'draft',false,${user.id},null) RETURNING *`;
   await audit(sql,user,"property_created","property",rows[0].id);return json({property:rows[0]},201);
  }
- if(resource==="properties"&&request.method==="PATCH"&&id){
+ if(resource==="properties"&&request.method==="PATCH"&&id&&b.public_status){
   const allowed=["draft","published","reserved","under_negotiation","sold","rented","archived"];
   if(!allowed.includes(b.public_status))return fail("invalid_status");
   const rows=await sql`UPDATE properties SET public_status=${b.public_status},published_at=CASE WHEN ${b.public_status}='published' THEN COALESCE(published_at,now()) ELSE published_at END,updated_at=now() WHERE id=${id} RETURNING *`;
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"property_status_changed","property",id,{status:b.public_status});return json({property:rows[0]});
+ }
+ if(resource==="properties"&&request.method==="PATCH"&&id){
+  const title=asText(b.title,160),location=asText(b.location_text,180),description=asText(b.description,3000),price=positive(b.price);
+  if(Number.isNaN(price))return fail("invalid_price");
+  const rows=await sql`UPDATE properties SET title=COALESCE(${title||null},title),location_text=COALESCE(${location||null},location_text),description=COALESCE(${description||null},description),price=COALESCE(${price},price),updated_at=now() WHERE id=${id} RETURNING *`;
+  if(!rows.length)return fail("not_found",404);await audit(sql,user,"property_updated","property",id);return json({property:rows[0]});
+ }
+ if(resource==="team"&&request.method==="POST"){
+  if(user.role!=="owner_admin")return fail("permission_denied",403);
+  const name=asText(b.full_name,100),email=asText(b.email,180).toLowerCase(),password=String(b.password||""),role=["reviewer","sales_agent"].includes(b.role)?b.role:null;
+  if(!name||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||password.length<12||password.length>128||!role)return fail("invalid_team_member");
+  const salt=randomHex(16),hash=await passwordHash(password,salt);
+  const rows=await sql`INSERT INTO team_members(auth_subject,full_name,email,role) VALUES(${"local:"+email},${name},${email},${role}) RETURNING id,full_name,email,role,is_active`;
+  await sql`INSERT INTO admin_credentials(member_id,password_hash,password_salt) VALUES(${rows[0].id},${hash},${salt})`;
+  await audit(sql,user,"team_member_created","team_member",rows[0].id,{role});return json({member:rows[0]},201);
+ }
+ if(resource==="team"&&request.method==="PATCH"&&id){
+  if(user.role!=="owner_admin")return fail("permission_denied",403);
+  if(!["reviewer","sales_agent"].includes(b.role)||typeof b.is_active!=="boolean")return fail("invalid_team_update");
+  const rows=await sql`UPDATE team_members SET role=${b.role},is_active=${b.is_active},updated_at=now() WHERE id=${id} AND role<>'owner_admin' RETURNING id,full_name,email,role,is_active`;
+  if(!rows.length)return fail("not_found",404);await audit(sql,user,"team_member_updated","team_member",id,{role:b.role,is_active:b.is_active});return json({member:rows[0]});
  }
  if(resource==="leads"&&request.method==="POST"){
   const name=asText(b.customer_name,100),phone=asText(b.customer_phone,30),message=asText(b.message,1500),email=asText(b.customer_email,180);
