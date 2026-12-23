@@ -101,15 +101,15 @@ function applyLanguage(next){
 function animateHeadingWords(){
  const headings=document.querySelectorAll("h1,h2,h3");
  headings.forEach(heading=>{
-  if(heading.dataset.wordsAnimated==="true")return;
+  heading.querySelectorAll(".heading-word").forEach(span=>span.replaceWith(document.createTextNode(span.textContent)));
   const walker=document.createTreeWalker(heading,NodeFilter.SHOW_TEXT);
   const nodes=[];while(walker.nextNode())if(walker.currentNode.textContent.trim())nodes.push(walker.currentNode);
   let index=0;
   nodes.forEach(node=>{
    const fragment=document.createDocumentFragment();
-   node.textContent.split(/(\\s+)/).forEach(part=>{
+   node.textContent.split(/(\s+)/).forEach(part=>{
     if(!part)return;
-    if(/^\\s+$/.test(part)){fragment.append(document.createTextNode(part));return;}
+    if(/^\s+$/.test(part)){fragment.append(document.createTextNode(part));return;}
     const word=document.createElement("span");word.className="heading-word";
     if(/(عقار|العقارات|عقارك|عقارات|property|properties|real estate)/i.test(part))word.classList.add("heading-word-accent");
     word.textContent=part;word.style.setProperty("--word-delay",(index%7)*90+"ms");index++;fragment.append(word);
