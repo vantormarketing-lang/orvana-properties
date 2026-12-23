@@ -4,8 +4,8 @@ import { parseNumeric, MAX_MONEY } from "../_lib/validation.js";
 
 const propertyTypes = new Map([
   ["شقة", "apartment"], ["فيلا", "villa"], ["محل تجاري", "commercial"],
-  ["أرض", "land"], ["مكتب", "office"], ["apartment", "apartment"],
-  ["villa", "villa"], ["commercial", "commercial"], ["land", "land"], ["office", "office"]
+  ["أرض", "land"], ["مكتب", "office"], ["أخرى", "other"], ["apartment", "apartment"],
+  ["villa", "villa"], ["commercial", "commercial"], ["land", "land"], ["office", "office"], ["other", "other"]
 ]);
 const dealTypes = new Map([["بيع", "sale"], ["إيجار", "rent"], ["sale", "sale"], ["rent", "rent"]]);
 
