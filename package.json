@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler pages dev .",
-    "check": "node --check app.js && node --check admin/admin.js && node --check functions/_lib/admin-auth.js && node --check functions/_lib/storage.js && node --check \"functions/api/auth/[[path]].js\" && node --check \"functions/api/admin/[[path]].js\" && node --check functions/api/admin/media.js && node --check \"functions/api/media/[[path]].js\" && node --check functions/api/leads.js && node --check functions/api/owner-submissions.js && node --check functions/api/properties.js && node --check functions/api/version.js && node --check privacy.js",
+    "check": "node --check app.js && node --check admin/admin.js && node --check functions/_lib/admin-auth.js && node --check functions/_lib/storage.js && node --check \"functions/api/auth/[[path]].js\" && node --check \"functions/api/admin/[[path]].js\" && node --check functions/api/admin/media.js && node --check \"functions/api/admin/media/[id].js\" && node --check \"functions/api/admin/media/preview/[[path]].js\" && node --check \"functions/api/media/[[path]].js\" && node --check functions/api/leads.js && node --check functions/api/owner-submissions.js && node --check functions/api/properties.js && node --check functions/api/version.js && node --check privacy.js",
     "build": "npm run check"
   },
   "dependencies": {
