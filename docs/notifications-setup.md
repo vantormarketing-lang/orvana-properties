@@ -1,52 +1,24 @@
-# ORVANA notifications setup
+# ORVANA PRO notifications and customer contact
 
-The in-app notification center and browser alerts work without a messaging provider. Browser alerts are generated while an authorized admin page remains open and polls for new notifications; they are not a closed-browser push service.
+## In-app notifications
 
-## Automatic WhatsApp viewing reminders
+The admin notification center records important activity and upcoming reminders. Browser alerts can be enabled from the admin workspace. They are shown while the authorized admin page remains open and checks for new notifications; they are not a closed-browser push service.
 
-The scheduled GitHub Actions workflow calls `/api/cron/whatsapp-reminders` every 15 minutes. It sends approved WhatsApp template messages for viewings approximately 24 hours and 2 hours before the appointment.
+## Manual WhatsApp contact
 
-Only leads with a recorded `consent_at` value are eligible. Numbers are normalized to Egypt's international format. Duplicate reminders are blocked by a unique event key. Failed deliveries retry up to three attempts.
+No WhatsApp Business API, scheduled messaging, external token, or automatic customer message is required.
 
-### Required Cloudflare Pages production secrets
+In **Management → Customer inquiries**, each inquiry displays the customer's phone number and a **Contact via WhatsApp with prepared message** link. The link opens WhatsApp with a message ready to review and send. The message includes:
 
-Add these under the `orvana-pro` Pages project, Production environment:
+- The customer's name and ORVANA introduction.
+- The property title, or a generic inquiry label when no property was selected.
+- The customer's written comment, when provided.
+- A courteous invitation to discuss details or arrange a suitable contact time.
 
-- `ORVANA_CRON_SECRET`: a randomly generated secret of at least 32 characters.
-- `WHATSAPP_ACCESS_TOKEN`: a Meta WhatsApp Cloud API access token. Prefer a long-lived System User token.
-- `WHATSAPP_PHONE_NUMBER_ID`: the WhatsApp Business phone number ID from Meta.
-- `WHATSAPP_API_VERSION`: the Graph API version enabled for the Meta app, e.g. `v23.0`.
-- `WHATSAPP_VIEWING_TEMPLATE`: the exact approved template name.
-- `WHATSAPP_TEMPLATE_LANGUAGE`: the approved template language code, usually `ar`.
+The employee reviews the message and presses Send in WhatsApp. The message is not sent automatically, and the employee can edit it before sending.
 
-### Required GitHub Actions secret
+The reminders section also provides a manual WhatsApp link for upcoming viewings and follow-ups.
 
-In repository Settings → Secrets and variables → Actions, add `ORVANA_CRON_SECRET` with exactly the same value as the Cloudflare secret.
+## Historical database migration
 
-Generate the secret locally (do not paste it into chat or commit it), for example:
-
-```bash
-openssl rand -hex 32
-```
-
-After adding Cloudflare production secrets, redeploy the Pages project so the Functions runtime receives them. GitHub's scheduled workflow can then be run manually once from Actions to verify its configuration.
-
-### Meta message template
-
-Create and get approval for a Utility template with three body variables, in this order:
-
-```
-مرحباً {{1}}، تذكير بموعد معاينة {{2}} بتاريخ {{3}}. نرجو تأكيد الحضور أو التواصل مع فريق ORVANA لتعديل الموعد.
-```
-
-Set `WHATSAPP_VIEWING_TEMPLATE` to that template's exact name and `WHATSAPP_TEMPLATE_LANGUAGE` to its approved language code. Meta may require different wording or template review; the API sends only the approved template, never a free-form outbound message.
-
-## Delivery verification
-
-After configuration:
-1. Submit a website inquiry and explicitly check its WhatsApp consent box.
-2. Schedule a viewing roughly 24 hours or 2 hours ahead.
-3. Run the scheduled workflow manually from GitHub Actions.
-4. Check the workflow response and `notification_deliveries` table for `sent`, `failed`, or `pending`.
-
-No customer message is sent until the Meta credentials and approved template are configured.
+Migration `009_whatsapp_reminder_delivery.sql` was previously applied while evaluating automated reminders. Its delivery table is no longer used by the application. It is retained as migration history; no production data or database objects are dropped as part of this change.
