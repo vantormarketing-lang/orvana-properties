@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler pages dev .",
-    "check": "node --check app.js",
-    "build": "node -e \"console.log('ORVANA Properties build ready')\""
+    "check": "node --check app.js && node --check admin/admin.js && node --check functions/_lib/admin-auth.js && node --check \"functions/api/auth/[[path]].js\" && node --check \"functions/api/admin/[[path]].js\" && node --check functions/api/admin/media.js && node --check \"functions/api/media/[[path]].js\" && node --check functions/api/leads.js && node --check functions/api/owner-submissions.js && node --check functions/api/properties.js",
+    "build": "npm run check"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2"
