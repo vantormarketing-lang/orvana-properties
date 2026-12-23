@@ -379,3 +379,15 @@ body.dialog-open{overflow:hidden}
 .contact-links a:hover{border-color:rgba(255,173,114,.55);transform:translateY(-2px)}
 .contact-label{color:#d9a879;font-size:12px}.contact-links strong{font:600 15px "Lato","Cairo",sans-serif;direction:ltr;text-align:inherit}
 @media(max-width:520px){.contact-links{grid-template-columns:1fr}.contact-links a{padding:16px}}
+
+
+/* Hide the detail panel's visible scrollbar while preserving its scroll behavior. */
+.property-dialog-panel{
+ scrollbar-width:none;
+ -ms-overflow-style:none;
+}
+.property-dialog-panel::-webkit-scrollbar{
+ width:0!important;
+ height:0!important;
+ display:none!important;
+}
