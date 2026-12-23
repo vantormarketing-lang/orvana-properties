@@ -98,6 +98,7 @@ export async function onRequest({request,env}){
  }
  if(resource==="viewings"&&request.method==="POST"){
   if(!b.lead_id||!b.property_id||!b.scheduled_at||Number.isNaN(Date.parse(b.scheduled_at)))return fail("invalid_viewing");
+  if(user.role==="sales_agent"){const owned=await sql`SELECT id FROM leads WHERE id=${b.lead_id} AND assigned_to=${user.id} LIMIT 1`;if(!owned.length)return fail("permission_denied",403);}
   const rows=await sql`INSERT INTO viewings(lead_id,property_id,assigned_to,scheduled_at,internal_notes) VALUES(${b.lead_id},${b.property_id},${user.id},${new Date(b.scheduled_at)},${asText(b.internal_notes,1000)||null}) RETURNING *`;
   await audit(sql,user,"viewing_created","viewing",rows[0].id);return json({viewing:rows[0]},201);
  }
@@ -109,12 +110,13 @@ export async function onRequest({request,env}){
  }
  if(resource==="followups"&&request.method==="POST"){
   if(!b.lead_id||!b.due_at||!asText(b.note,1000)||Number.isNaN(Date.parse(b.due_at)))return fail("invalid_followup");
+  if(user.role==="sales_agent"){const owned=await sql`SELECT id FROM leads WHERE id=${b.lead_id} AND assigned_to=${user.id} LIMIT 1`;if(!owned.length)return fail("permission_denied",403);}
   const rows=await sql`INSERT INTO follow_ups(lead_id,assigned_to,due_at,note) VALUES(${b.lead_id},${user.id},${new Date(b.due_at)},${asText(b.note,1000)}) RETURNING *`;
   await audit(sql,user,"followup_created","follow_up",rows[0].id);return json({followup:rows[0]},201);
  }
  if(resource==="followups"&&request.method==="PATCH"&&id){
   if(!["done","cancelled","open"].includes(b.status))return fail("invalid_status");
-  const rows=await sql`UPDATE follow_ups SET status=${b.status},completed_at=CASE WHEN ${b.status}='done' THEN now() ELSE null END WHERE id=${id} RETURNING *`;
+  const rows=user.role==="sales_agent" ? await sql`UPDATE follow_ups SET status=${b.status},completed_at=CASE WHEN ${b.status}='done' THEN now() ELSE null END WHERE id=${id} AND assigned_to=${user.id} RETURNING *` : await sql`UPDATE follow_ups SET status=${b.status},completed_at=CASE WHEN ${b.status}='done' THEN now() ELSE null END WHERE id=${id} RETURNING *`;
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"followup_updated","follow_up",id,{status:b.status});return json({followup:rows[0]});
  }
  return fail("not_found",404);
