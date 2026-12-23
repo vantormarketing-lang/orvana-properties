@@ -67,11 +67,25 @@ export async function onRequest({request,env}){
  if(!canWrite(user.role,resource))return fail("permission_denied",403);
  let b={};if(request.method!=="DELETE"){try{b=await request.json()}catch{return fail("invalid_json")}}
  if(resource==="submissions"&&request.method==="PATCH"&&id&&b.action==="convert"){
-  const source=await sql`SELECT * FROM property_submissions WHERE id=${id} AND review_status='verified' LIMIT 1`;
-  if(!source.length)return fail("submission_must_be_verified",409);
-  const s=source[0],slug=("orvana-"+crypto.randomUUID().slice(0,8));
-  const created=await sql`INSERT INTO properties(submission_id,title,slug,description,location_text,property_type,deal_type,price,currency,public_status,created_by) VALUES(${s.id},${"عقار "+s.location_text},${slug},${s.details},${s.location_text},${s.property_type},${s.deal_type},${s.asking_price},'EGP','draft',${user.id}) RETURNING *`;
-  await sql`UPDATE property_submissions SET review_status='converted',reviewed_at=now(),reviewer_id=${user.id} WHERE id=${id}`;
+  const slug="orvana-"+crypto.randomUUID().slice(0,8);
+  const created=await sql`WITH source AS (
+    SELECT * FROM property_submissions
+    WHERE id=${id} AND review_status='verified'
+    FOR UPDATE
+   ), inserted AS (
+    INSERT INTO properties(submission_id,title,slug,description,location_text,property_type,deal_type,price,currency,public_status,created_by)
+    SELECT s.id,${"عقار "}||s.location_text,${slug},s.details,s.location_text,s.property_type,s.deal_type,s.asking_price,'EGP','draft',${user.id}
+    FROM source s
+    RETURNING *
+   ), marked AS (
+    UPDATE property_submissions s
+    SET review_status='converted',reviewed_at=now(),reviewer_id=${user.id}
+    FROM inserted p
+    WHERE s.id=p.submission_id
+    RETURNING s.id
+   )
+   SELECT p.* FROM inserted p JOIN marked m ON m.id=p.submission_id`;
+  if(!created.length)return fail("submission_must_be_verified",409);
   await audit(sql,user,"submission_converted","property",created[0].id,{submission_id:id});
   return json({property:created[0]},201);
  }
