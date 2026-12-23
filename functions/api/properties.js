@@ -8,7 +8,7 @@ export async function onRequestGet({ env }) {
       SELECT p.id, p.title, p.slug, p.description, p.location_text,
              p.property_type, p.deal_type, p.price, p.currency,
              p.area_sqm, p.bedrooms, p.bathrooms,
-             (SELECT pm.storage_key FROM property_media pm
+             (SELECT '/api/media/' || pm.storage_key FROM property_media pm
               WHERE pm.property_id = p.id AND pm.is_cover = true
               ORDER BY pm.sort_order LIMIT 1) AS cover_key
       FROM properties p
