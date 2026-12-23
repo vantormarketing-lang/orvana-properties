@@ -1,40 +1,24 @@
-
-function animateHeadingWords(){
- const headings=document.querySelectorAll("h1,h2,h3");
- headings.forEach(heading=>{
-  heading.querySelectorAll(".heading-word").forEach(span=>span.replaceWith(document.createTextNode(span.textContent)));
-  const walker=document.createTreeWalker(heading,NodeFilter.SHOW_TEXT);
-  const nodes=[];while(walker.nextNode())if(walker.currentNode.textContent.trim())nodes.push(walker.currentNode);
-  let index=0;
-  nodes.forEach(node=>{
-   const fragment=document.createDocumentFragment();
-   node.textContent.split(/(\s+)/).forEach(part=>{
-    if(!part)return;
-    if(/^\s+$/.test(part)){fragment.append(document.createTextNode(part));return;}
-    const word=document.createElement("span");word.className="heading-word";
-    if(/(عقار|العقارات|عقارك|عقارات|property|properties|real estate)/i.test(part))word.classList.add("heading-word-accent");
-    word.textContent=part;word.style.setProperty("--word-delay",(index%7)*90+"ms");index++;fragment.append(word);
-   });
-   node.parentNode.replaceChild(fragment,node);
-  });
-  heading.dataset.wordsAnimated="true";
- });
-}
-
-const adminTranslations={
- ar:{teamLabel:"مساحة إدارة الفريق",viewSite:"عرض الموقع",dashboardTitle:"لوحة متابعة العقارات",dashboardIntro:"نظرة عامة على دورة استقبال العقار ومتابعة العملاء.",demo:"واجهة تجريبية",statOwners:"طلبات ملاك جديدة",statOwnersHint:"بانتظار المراجعة",statProperties:"عقارات منشورة",statPropertiesHint:"متاحة للبيع أو الإيجار",statLeads:"استفسارات العملاء",statLeadsHint:"تحتاج إلى متابعة",statViewings:"معاينات مجدولة",statViewingsHint:"خلال الفترة القادمة",reviewTitle:"طلبات تحتاج مراجعة",sampleData:"بيانات توضيحية",thProperty:"العقار",thArea:"المنطقة",thType:"النوع",thStatus:"الحالة",thAction:"الإجراء",sampleApartment:"شقة 3 غرف",sampleUniversity:"حي الجامعة",sale:"بيع",pending:"بانتظار المراجعة",openRequest:"فتح الطلب",sampleVilla:"فيلا مستقلة",sampleVillas:"منطقة الفيلات",checking:"جارٍ التحقق",sampleShop:"محل تجاري",sampleDowntown:"وسط البلد",rent:"إيجار",pipelineTitle:"مسار متابعة العملاء",new:"جديد",incoming:"استفسارات واردة",contacted:"تم التواصل",qualify:"تحديد الاحتياج",viewing:"معاينة",scheduled:"مواعيد مرتبة",negotiation:"تفاوض",offerFollowup:"متابعة العرض",closed:"مغلق",dealClosed:"تمت الصفقة",adminNote:"تنبيه: هذه لوحة واجهة فقط وليست نظام إدارة مؤمّنًا بعد. لا توجد حسابات دخول أو بيانات حقيقية أو إجراءات تشغيل متصلة في هذه المرحلة.",footerNote:"مساحة الفريق الداخلية · نموذج تجريبي",switch:"تغيير اللغة إلى الإنجليزية"},
- en:{teamLabel:"Team workspace",viewSite:"View website",dashboardTitle:"Property overview",dashboardIntro:"An overview of property submissions and customer follow-up.",demo:"Demo interface",statOwners:"New owner submissions",statOwnersHint:"Awaiting review",statProperties:"Published properties",statPropertiesHint:"Available for sale or rent",statLeads:"Customer inquiries",statLeadsHint:"Need follow-up",statViewings:"Scheduled viewings",statViewingsHint:"Coming up",reviewTitle:"Submissions to review",sampleData:"Sample data",thProperty:"Property",thArea:"Area",thType:"Type",thStatus:"Status",thAction:"Action",sampleApartment:"3-bedroom apartment",sampleUniversity:"University District",sale:"Sale",pending:"Awaiting review",openRequest:"Open request",sampleVilla:"Detached villa",sampleVillas:"Villas District",checking:"Under review",sampleShop:"Commercial shop",sampleDowntown:"Downtown",rent:"Rent",pipelineTitle:"Customer follow-up pipeline",new:"New",incoming:"Incoming inquiries",contacted:"Contacted",qualify:"Qualify needs",viewing:"Viewing",scheduled:"Appointments arranged",negotiation:"Negotiation",offerFollowup:"Offer follow-up",closed:"Closed",dealClosed:"Deal completed",adminNote:"Notice: This is a visual prototype, not a secured management system. It has no login accounts, real data, or connected operational actions yet.",footerNote:"Internal team workspace · Prototype",switch:"Switch language to Arabic"}
+const translations={
+ar:{workspace:"مساحة الإدارة",viewSite:"عرض الموقع",overview:"نظرة عامة",submissions:"طلبات الملاك",properties:"العقارات",leads:"العملاء المحتملون",viewings:"المعاينات",team:"فريق العمل",overviewTitle:"مركز إدارة ORVANA",overviewIntro:"متابعة عمليات العقارات وطلبات العملاء من مكان واحد.",today:"حالة النظام",setupRequired:"يتطلب إعداد الحماية",securityTitle:"حماية مساحة الإدارة",securityText:"تفعيل تسجيل الدخول مطلوب قبل تشغيل البيانات.",securityNotice:"واجهة الإدارة منفصلة وجاهزة بصريًا. يلزم إعداد تسجيل دخول وصلاحيات للفريق قبل عرض بيانات الملاك والعملاء أو تنفيذ إجراءات فعلية.",statSubmissions:"طلبات الملاك",statProperties:"العقارات المنشورة",statLeads:"استفسارات العملاء",statViewings:"المعاينات",waitingConnection:"بانتظار ربط الإدارة الآمن",liveListings:"بيانات مباشرة بعد التفعيل",followUp:"متابعة العملاء",scheduled:"المواعيد القادمة",modulesTitle:"أقسام الإدارة",modulesHint:"اختر القسم للمتابعة",submissionsDesc:"مراجعة الطلبات والتحقق من البيانات.",propertiesDesc:"تجهيز العقارات وتحديث حالة النشر.",leadsDesc:"تنظيم الاستفسارات وخطوات التواصل.",viewingsDesc:"متابعة مواعيد الزيارة وحالتها.",teamDesc:"إدارة أعضاء الفريق والصلاحيات.",lockedTitle:"القسم جاهز للربط",lockedDesc:"هذا القسم يحتاج إلى تفعيل تسجيل الدخول والصلاحيات وربط واجهات الإدارة قبل استخدام بيانات حقيقية.",footerText:"إدارة داخلية · وصول مقيّد بعد الإعداد",switch:"تغيير اللغة إلى الإنجليزية"},
+en:{workspace:"Management workspace",viewSite:"View website",overview:"Overview",submissions:"Owner requests",properties:"Properties",leads:"Client leads",viewings:"Viewings",team:"Team",overviewTitle:"ORVANA Management",overviewIntro:"Manage property operations and customer requests in one place.",today:"System status",setupRequired:"Security setup required",securityTitle:"Management access protection",securityText:"Sign-in must be enabled before operational data is available.",securityNotice:"The management interface is now separated and visually prepared. Team sign-in and role permissions must be configured before showing owner/customer data or enabling real actions.",statSubmissions:"Owner requests",statProperties:"Published properties",statLeads:"Customer inquiries",statViewings:"Viewings",waitingConnection:"Awaiting secure admin connection",liveListings:"Live data after activation",followUp:"Customer follow-up",scheduled:"Upcoming appointments",modulesTitle:"Management modules",modulesHint:"Choose a module to continue",submissionsDesc:"Review submissions and verify details.",propertiesDesc:"Prepare listings and update publication status.",leadsDesc:"Organize inquiries and contact stages.",viewingsDesc:"Track property visits and their status.",teamDesc:"Manage team members and access roles.",lockedTitle:"Module ready to connect",lockedDesc:"This module requires sign-in, role permissions and protected management APIs before real data can be used.",footerText:"Internal management · Restricted access after setup",switch:"Switch language to Arabic"}
 };
-let currentLanguage="ar";
-function setAdminLanguage(next){
- currentLanguage=next==="en"?"en":"ar";const d=adminTranslations[currentLanguage];
- document.documentElement.lang=currentLanguage;document.documentElement.dir=currentLanguage==="ar"?"rtl":"ltr";
- try{localStorage.setItem("orvana-pro-language",currentLanguage)}catch{}
- document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(d[key]!==undefined)el.textContent=d[key]});
- const toggle=document.querySelector("#languageToggle");if(toggle){toggle.textContent=currentLanguage==="ar"?"EN":"AR";toggle.setAttribute("aria-label",d.switch);toggle.title=d.switch;}
- animateHeadingWords();
- document.title=currentLanguage==="ar"?"ORVANA PRO | مساحة الفريق":"ORVANA PRO | Team workspace";
+let language="ar";
+function setLanguage(next){
+ language=next==="en"?"en":"ar";const d=translations[language];
+ document.documentElement.lang=language;document.documentElement.dir=language==="ar"?"rtl":"ltr";
+ try{localStorage.setItem("orvana-pro-language",language)}catch{}
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(d[k]!==undefined)el.textContent=d[k]});
+ const toggle=document.querySelector("#languageToggle");if(toggle){toggle.textContent=language==="ar"?"EN":"AR";toggle.title=d.switch;toggle.setAttribute("aria-label",d.switch)}
+ document.title=language==="ar"?"ORVANA PRO | الإدارة":"ORVANA PRO | Management";
 }
-document.querySelector("#languageToggle")?.addEventListener("click",()=>setAdminLanguage(currentLanguage==="ar"?"en":"ar"));
-let saved="ar";try{const v=localStorage.getItem("orvana-pro-language");if(v==="ar"||v==="en")saved=v}catch{}
-setAdminLanguage(saved);
+function showView(name){
+ document.querySelectorAll(".admin-view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
+ document.querySelectorAll(".admin-nav [data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+ const title=document.querySelector("#view-"+name+" h2");
+ if(title)document.querySelector(".admin-topline h1").textContent=title.textContent;
+ else setLanguage(language);
+}
+document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.view)));
+document.querySelector("#languageToggle")?.addEventListener("click",()=>setLanguage(language==="ar"?"en":"ar"));
+let saved="ar";try{const s=localStorage.getItem("orvana-pro-language");if(s==="ar"||s==="en")saved=s}catch{}
+setLanguage(saved);document.querySelector("#year").textContent=new Date().getFullYear();
