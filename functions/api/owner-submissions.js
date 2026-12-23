@@ -33,7 +33,7 @@ export async function onRequestPost({ request, env }) {
 
   if (!ownerName || !ownerPhone || !location || !propertyType || !dealType || !authorization)
     return Response.json({ error: "missing_or_invalid_fields" }, { status: 400 });
-  if (ownerEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(ownerEmail)) return Response.json({ error: "invalid_email" }, { status: 400 });
+  if (ownerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail)) return Response.json({ error: "invalid_email" }, { status: 400 });
   if (price !== null && (!Number.isFinite(price) || price < 0))
     return Response.json({ error: "invalid_price" }, { status: 400 });
 
