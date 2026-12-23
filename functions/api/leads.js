@@ -10,6 +10,7 @@ export async function onRequestPost({request,env}){
  const email=String(b.customer_email||"").trim().slice(0,180),message=String(b.message||"").trim().slice(0,1500);
  const propertyId=String(b.property_id||"").trim()||null;
  const consent=b.consent===true||b.consent==="on";
+ if(propertyId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(propertyId))return Response.json({error:"invalid_property_id"},{status:400});
  if(!name||!phone||!consent)return Response.json({error:"missing_required_fields"},{status:400});
  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return Response.json({error:"invalid_email"},{status:400});
  try{
