@@ -108,3 +108,13 @@ body::-webkit-scrollbar{
 body{
  overflow-y:auto;
 }
+
+/* Language control and falling intro motion */
+.header-actions{display:flex;align-items:center;gap:12px}
+.language-toggle{border:0!important;outline:0!important;background:transparent!important;color:#ffad32;font:800 12px 'Lato',sans-serif;letter-spacing:.08em;padding:10px 12px;cursor:pointer;box-shadow:none!important}
+.language-toggle:hover{color:#ffd08b}
+.hero h1 .fall-unit{display:inline-block;opacity:0;transform:translateY(-34px) rotateX(24deg);animation:orvana-word-fall .72s cubic-bezier(.18,.78,.25,1) forwards;animation-delay:var(--fall-delay,0ms);white-space:pre}
+@keyframes orvana-word-fall{to{opacity:1;transform:translateY(0) rotateX(0)}}
+.property-art span{border:0!important;outline:0!important;box-shadow:none!important}
+button:not(.button):not(.language-toggle),.property-art span{outline:0}
+@media(max-width:800px){.header-actions{gap:5px}.language-toggle{padding:8px 7px}.site-header>.button{display:none}}
