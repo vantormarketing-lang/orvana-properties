@@ -148,7 +148,7 @@ export async function onRequest({request,env}){
   const name=asText(b.customer_name,100),phone=asText(b.customer_phone,30),message=asText(b.message,1500),email=asText(b.customer_email,180);
   if(!name||!phone)return fail("invalid_lead");
   const propertyId=asText(b.property_id,80)||null;
-  if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return fail("invalid_email",400);
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail("invalid_email",400);
   if(propertyId&&!isUuid(propertyId))return fail("invalid_property_id",400);
   if(propertyId){
    const property=await sql`SELECT id,public_status FROM properties WHERE id=${propertyId} LIMIT 1`;
