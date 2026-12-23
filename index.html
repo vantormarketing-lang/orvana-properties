@@ -20,6 +20,7 @@
       </svg>
       <span class="wordmark-name">ORVANA</span>
     </a>
+    <nav class="public-nav" aria-label="التنقل الرئيسي"><a href="#listings">العقارات</a><a href="#how">كيف نعمل</a><a href="#owner">اعرض عقارك</a></nav>
     <div class="admin-header-center"><span class="admin-live-dot"></span><span id="headerLabel">REAL ESTATE · REFINED</span></div>
     <div class="header-actions">
       <button class="language-toggle" id="languageToggle" type="button" aria-label="Switch language">EN</button>
@@ -80,6 +81,14 @@
     </section>
     <section class="how-section" id="how"><p class="eyebrow">A CLEARER PROCESS</p><h2>خطوات واضحة. متابعة مستمرة.</h2><div class="steps"><article><b>01</b><h3>استلام البيانات</h3><p>نستقبل تفاصيل العقار ووسائل التواصل.</p></article><article><b>02</b><h3>مراجعة وتحقق</h3><p>نراجع المعلومات ونتواصل مع المالك قبل اعتماد الإعلان.</p></article><article><b>03</b><h3>تسويق ومتابعة</h3><p>ننشر العقار وندير استفسارات العملاء والمعاينات.</p></article></div></section>
   </main>
+  <div id="propertyDialog" class="property-dialog" aria-hidden="true">
+    <div class="property-dialog-backdrop" data-close-property></div>
+    <section class="property-dialog-panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <button class="property-dialog-close" type="button" data-close-property aria-label="إغلاق">×</button>
+      <div id="dialogGallery" class="property-dialog-gallery"></div>
+      <div class="property-dialog-content"><p class="eyebrow" id="dialogDeal"></p><h2 id="dialogTitle"></h2><p id="dialogLocation"></p><div id="dialogMeta" class="property-dialog-meta"></div><p id="dialogDescription"></p><a id="dialogInquiry" class="button" href="#inquiry">استفسر عن العقار</a></div>
+    </section>
+  </div>
   <footer><a class="brand orvana-wordmark" href="/" aria-label="ORVANA">
   <svg class="wordmark-mark" viewBox="0 0 100 84" role="img" aria-label="ORVANA emblem">
    <defs><linearGradient id="orvanaMarkGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffad32"/><stop offset=".55" stop-color="#ff7900"/><stop offset="1" stop-color="#b94b0c"/></linearGradient></defs>
