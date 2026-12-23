@@ -25,7 +25,8 @@ export async function onRequest({request,env}){
    leads:()=>user.role==="sales_agent" ? sql`SELECT l.*,p.title AS property_title,m.full_name AS assigned_name FROM leads l LEFT JOIN properties p ON p.id=l.property_id LEFT JOIN team_members m ON m.id=l.assigned_to WHERE l.assigned_to=${user.id} ORDER BY l.created_at DESC LIMIT 300` : sql`SELECT l.*,p.title AS property_title,m.full_name AS assigned_name FROM leads l LEFT JOIN properties p ON p.id=l.property_id LEFT JOIN team_members m ON m.id=l.assigned_to ORDER BY l.created_at DESC LIMIT 300`,
    viewings:()=>user.role==="sales_agent" ? sql`SELECT v.*,l.customer_name,l.customer_phone,p.title AS property_title,m.full_name AS assigned_name FROM viewings v JOIN leads l ON l.id=v.lead_id JOIN properties p ON p.id=v.property_id LEFT JOIN team_members m ON m.id=v.assigned_to WHERE v.assigned_to=${user.id} ORDER BY v.scheduled_at DESC LIMIT 300` : sql`SELECT v.*,l.customer_name,l.customer_phone,p.title AS property_title,m.full_name AS assigned_name FROM viewings v JOIN leads l ON l.id=v.lead_id JOIN properties p ON p.id=v.property_id LEFT JOIN team_members m ON m.id=v.assigned_to ORDER BY v.scheduled_at DESC LIMIT 300`,
    team:()=>sql`SELECT id,full_name,email,role,is_active,created_at FROM team_members ORDER BY created_at`,
-   followups:()=>user.role==="sales_agent" ? sql`SELECT f.*,l.customer_name,l.customer_phone FROM follow_ups f JOIN leads l ON l.id=f.lead_id WHERE f.assigned_to=${user.id} ORDER BY f.due_at LIMIT 300` : sql`SELECT f.*,l.customer_name,l.customer_phone FROM follow_ups f JOIN leads l ON l.id=f.lead_id ORDER BY f.due_at LIMIT 300`
+   followups:()=>user.role==="sales_agent" ? sql`SELECT f.*,l.customer_name,l.customer_phone FROM follow_ups f JOIN leads l ON l.id=f.lead_id WHERE f.assigned_to=${user.id} ORDER BY f.due_at LIMIT 300` : sql`SELECT f.*,l.customer_name,l.customer_phone FROM follow_ups f JOIN leads l ON l.id=f.lead_id ORDER BY f.due_at LIMIT 300`,
+   deals:()=>user.role==="sales_agent" ? sql`SELECT d.*,p.title AS property_title,l.customer_name,l.customer_phone,m.full_name AS responsible_name FROM deals d JOIN properties p ON p.id=d.property_id JOIN leads l ON l.id=d.lead_id LEFT JOIN team_members m ON m.id=d.responsible_id WHERE d.responsible_id=${user.id} ORDER BY d.updated_at DESC LIMIT 300` : sql`SELECT d.*,p.title AS property_title,l.customer_name,l.customer_phone,m.full_name AS responsible_name FROM deals d JOIN properties p ON p.id=d.property_id JOIN leads l ON l.id=d.lead_id LEFT JOIN team_members m ON m.id=d.responsible_id ORDER BY d.updated_at DESC LIMIT 300`
   };
   if(!queries[resource])return fail("unknown_resource",404);
   if(user.role==="sales_agent"&&["submissions","team"].includes(resource))return fail("permission_denied",403);
@@ -118,6 +119,34 @@ export async function onRequest({request,env}){
   if(!["done","cancelled","open"].includes(b.status))return fail("invalid_status");
   const rows=user.role==="sales_agent" ? await sql`UPDATE follow_ups SET status=${b.status},completed_at=CASE WHEN ${b.status}='done' THEN now() ELSE null END WHERE id=${id} AND assigned_to=${user.id} RETURNING *` : await sql`UPDATE follow_ups SET status=${b.status},completed_at=CASE WHEN ${b.status}='done' THEN now() ELSE null END WHERE id=${id} RETURNING *`;
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"followup_updated","follow_up",id,{status:b.status});return json({followup:rows[0]});
+ }
+ if(resource==="deals"&&request.method==="POST"){
+  const propertyId=asText(b.property_id,80),leadId=asText(b.lead_id,80),dealType=asText(b.deal_type,10);
+  const stages=["negotiation","offer_made","agreement_pending","closed_won","closed_lost"];
+  const stage=stages.includes(b.stage)?b.stage:"negotiation",price=positive(b.agreed_price);
+  if(!propertyId||!leadId||!["sale","rent"].includes(dealType)||Number.isNaN(price))return fail("invalid_deal");
+  if(user.role==="sales_agent"){
+   const owned=await sql`SELECT id FROM leads WHERE id=${leadId} AND assigned_to=${user.id} LIMIT 1`;
+   if(!owned.length)return fail("permission_denied",403);
+  }
+  const property=await sql`SELECT id,deal_type FROM properties WHERE id=${propertyId} LIMIT 1`;
+  if(!property.length)return fail("property_not_found",404);
+  if(property[0].deal_type!==dealType)return fail("deal_type_mismatch",409);
+  const rows=await sql`INSERT INTO deals(property_id,lead_id,deal_type,stage,agreed_price,currency,responsible_id) VALUES(${propertyId},${leadId},${dealType},${stage},${price},'EGP',${user.id}) RETURNING *`;
+  await audit(sql,user,"deal_created","deal",rows[0].id,{stage,deal_type:dealType});
+  return json({deal:rows[0]},201);
+ }
+ if(resource==="deals"&&request.method==="PATCH"&&id){
+  const stages=["negotiation","offer_made","agreement_pending","closed_won","closed_lost"];
+  if(b.stage!==undefined&&!stages.includes(b.stage))return fail("invalid_stage");
+  const price=b.agreed_price===undefined?undefined:positive(b.agreed_price);
+  if(Number.isNaN(price))return fail("invalid_price");
+  const rows=user.role==="sales_agent"
+   ? await sql`UPDATE deals SET stage=COALESCE(${b.stage||null},stage),agreed_price=COALESCE(${price},agreed_price),updated_at=now() WHERE id=${id} AND responsible_id=${user.id} RETURNING *`
+   : await sql`UPDATE deals SET stage=COALESCE(${b.stage||null},stage),agreed_price=COALESCE(${price},agreed_price),updated_at=now() WHERE id=${id} RETURNING *`;
+  if(!rows.length)return fail("not_found",404);
+  await audit(sql,user,"deal_updated","deal",id,{stage:b.stage||null});
+  return json({deal:rows[0]});
  }
  return fail("not_found",404);
 }
