@@ -1,0 +1,2 @@
+const button=document.querySelector("#privacyLanguage");
+button?.addEventListener("click",()=>{const english=document.documentElement.lang!=="en";document.documentElement.lang=english?"en":"ar";document.documentElement.dir=english?"ltr":"rtl";document.querySelector(".ar-content").hidden=english;document.querySelector(".en-content").hidden=!english;button.textContent=english?"AR":"EN";document.title=english?"ORVANA | Privacy Policy":"ORVANA | سياسة الخصوصية";});
