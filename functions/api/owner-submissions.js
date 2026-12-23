@@ -22,6 +22,7 @@ export async function onRequestPost({ request, env }) {
   if (String(body.website || "").trim()) return Response.json({ ok: true });
   const ownerName = String(body.ownerName || "").trim().slice(0, 100);
   const ownerPhone = String(body.phone || "").trim().slice(0, 30);
+  const ownerEmail = String(body.email || "").trim().slice(0, 180);
   const location = String(body.location || "").trim().slice(0, 120);
   const propertyType = propertyTypes.get(String(body.propertyType || ""));
   const dealType = dealTypes.get(String(body.dealType || ""));
@@ -32,6 +33,7 @@ export async function onRequestPost({ request, env }) {
 
   if (!ownerName || !ownerPhone || !location || !propertyType || !dealType || !authorization)
     return Response.json({ error: "missing_or_invalid_fields" }, { status: 400 });
+  if (ownerEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(ownerEmail)) return Response.json({ error: "invalid_email" }, { status: 400 });
   if (price !== null && (!Number.isFinite(price) || price < 0))
     return Response.json({ error: "invalid_price" }, { status: 400 });
 
@@ -41,10 +43,10 @@ export async function onRequestPost({ request, env }) {
     if (!await rateLimit(sql, "owner-submission:" + ip, 5, 60)) return Response.json({ error: "rate_limited" }, { status: 429 });
     const result = await sql`
       INSERT INTO property_submissions
-        (owner_name, owner_phone, location_text, property_type, deal_type,
+        (owner_name, owner_phone, owner_email, location_text, property_type, deal_type,
          asking_price, details, authorization_confirmed)
       VALUES
-        (${ownerName}, ${ownerPhone}, ${location}, ${propertyType}, ${dealType},
+        (${ownerName}, ${ownerPhone}, ${ownerEmail || null}, ${location}, ${propertyType}, ${dealType},
          ${price}, ${details || null}, true)
       RETURNING id, review_status, submitted_at
     `;
