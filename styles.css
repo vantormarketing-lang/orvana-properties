@@ -295,3 +295,9 @@ html[dir="ltr"] .filters select,html[dir="ltr"] .owner-form select{background-po
  .property-meta{font-size:8px}
  .steps article{padding:10px}
 }
+
+
+/* Shared public/admin header treatment */
+.admin-header-center{display:flex;align-items:center;gap:9px;color:#cdbba8;font-size:12px;letter-spacing:.08em;white-space:nowrap}
+.admin-live-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#d69b62;box-shadow:0 0 12px #d69b62}
+@media(max-width:800px){.admin-header-center{display:none}.admin-header .header-actions{gap:10px}}
