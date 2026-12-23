@@ -230,3 +230,68 @@ html[dir="ltr"] .filters select,html[dir="ltr"] .owner-form select{background-po
  .property-card,.heading-word{animation:none!important;opacity:1!important;transform:none!important}
  .property-card:hover{transform:none}
 }
+
+
+/* Owner listing section: clearer value proposition */
+.owner-copy{align-self:center}
+.owner-benefits{display:grid;grid-template-columns:1fr;gap:10px;margin-top:28px;max-width:480px}
+.owner-benefits article{display:flex;align-items:center;gap:15px;padding:13px 16px;border:1px solid rgba(232,166,111,.18);border-radius:15px;background:linear-gradient(110deg,rgba(255,255,255,.055),rgba(255,255,255,.018));}
+.owner-benefits article>span{font:700 11px 'Lato',sans-serif;color:#ffad72;letter-spacing:.12em}
+.owner-benefits b,.owner-benefits small{display:block}
+.owner-benefits b{font-size:13px;color:#f4eee5}
+.owner-benefits small{font-size:11px;color:#b9ad9d;margin-top:2px;line-height:1.7}
+.owner-form{border:1px solid rgba(232,166,111,.22)!important;border-radius:22px!important;box-shadow:0 22px 65px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08)!important}
+.owner-form .form-row{grid-template-columns:1fr 1fr}
+.filters{grid-template-columns:minmax(180px,2fr) minmax(130px,1fr) minmax(130px,1fr)}
+.listing-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.property-card{min-width:0;border-radius:18px!important;overflow:hidden}
+.property-art{height:clamp(130px,16vw,190px)}
+.property-info{padding:15px}
+.property-info h3{font-size:15px;line-height:1.6}
+.property-meta{gap:8px;align-items:center;font-size:10px;flex-wrap:wrap}
+.steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.steps article{min-width:0;padding:16px;border:1px solid rgba(232,166,111,.18);border-top:2px solid #ff9c53;border-radius:16px;background:rgba(255,255,255,.035)}
+.steps h3{font-size:15px}
+.steps p{font-size:11px;line-height:1.8}
+@media(max-width:800px){
+ .listing-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .property-art{height:150px}
+ .property-info{padding:12px}
+ .property-info h3{font-size:13px}
+ .property-meta{font-size:9px}
+ .steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .steps article{padding:12px}
+ .steps h3{font-size:13px}
+ .steps p{font-size:10px}
+}
+@media(max-width:520px){
+ .listing-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .property-card{border-radius:14px!important}
+ .property-art{height:118px}
+ .property-art span{top:8px;right:8px;font-size:9px;padding:4px 7px}
+ .property-info{padding:10px}
+ .property-info h3{font-size:12px;line-height:1.55;margin-bottom:5px}
+ .property-info p{font-size:10px;line-height:1.6}
+ .property-meta{font-size:9px;margin-top:10px;padding-top:9px;display:grid;gap:5px}
+ .property-price{font-size:10px}
+ .owner-section{gap:22px}
+ .owner-benefits{gap:8px;margin-top:20px}
+ .owner-benefits article{padding:10px 12px}
+ .owner-form{padding:16px!important}
+ .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:26px}
+ .steps article:last-child{grid-column:1/-1}
+ .steps h3{font-size:12px}
+ .steps p{font-size:10px}
+ .section,.how-section{padding:52px 5vw}
+ .section-heading{margin-bottom:22px}
+ .section h2,.how-section h2{font-size:27px}
+}
+@media(max-width:360px){
+ .listing-grid{gap:7px}
+ .property-art{height:105px}
+ .property-info{padding:8px}
+ .property-info h3{font-size:11px}
+ .property-info p{font-size:9px}
+ .property-meta{font-size:8px}
+ .steps article{padding:10px}
+}
