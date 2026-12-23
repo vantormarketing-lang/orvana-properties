@@ -7,7 +7,8 @@ Standalone real-estate platform. This repository and its Neon database are isola
 - Arabic/English public website with RTL/LTR switching.
 - Published property listing API.
 - Owner property submissions stored as pending review; submissions never publish automatically.
-- Public customer inquiry form and validated lead capture.
+- Public customer inquiry form with required consent recording and validated lead capture.
+- Bilingual privacy policy page; replace its official contact placeholders before public launch.
 - Admin authentication with PBKDF2 password hashing, 12-hour HttpOnly/Secure/SameSite session cookies, origin checks, and server-side role checks.
 - Owner, reviewer, and sales-agent roles.
 - Protected management APIs for owner submissions, property creation/editing/publication, leads, team assignment, follow-ups, viewings, deals, team members, and owner-only audit logs.
