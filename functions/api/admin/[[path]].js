@@ -22,6 +22,13 @@ export async function onRequest({request,env}){
     ]);
     return json({submissions:[],properties:p,leads:l,viewings:v,user});
    }
+   if(user.role==="reviewer"){
+    const [s,p]=await Promise.all([
+     sql`SELECT review_status,count(*)::int AS count FROM property_submissions GROUP BY review_status`,
+     sql`SELECT public_status,count(*)::int AS count FROM properties GROUP BY public_status`
+    ]);
+    return json({submissions:s,properties:p,leads:[],viewings:[],user});
+   }
    const [s,p,l,v]=await Promise.all([
     sql`SELECT review_status,count(*)::int AS count FROM property_submissions GROUP BY review_status`,
     sql`SELECT public_status,count(*)::int AS count FROM properties GROUP BY public_status`,
@@ -101,8 +108,18 @@ export async function onRequest({request,env}){
   const name=asText(b.full_name,100),email=asText(b.email,180).toLowerCase(),password=String(b.password||""),role=["reviewer","sales_agent"].includes(b.role)?b.role:null;
   if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<12||password.length>128||!role)return fail("invalid_team_member");
   const salt=randomHex(16),hash=await passwordHash(password,salt);
-  const rows=await sql`INSERT INTO team_members(auth_subject,full_name,email,role) VALUES(${"local:"+email},${name},${email},${role}) RETURNING id,full_name,email,role,is_active`;
-  await sql`INSERT INTO admin_credentials(member_id,password_hash,password_salt) VALUES(${rows[0].id},${hash},${salt})`;
+  const rows=await sql`WITH new_member AS (
+   INSERT INTO team_members(auth_subject,full_name,email,role)
+   VALUES(${"local:"+email},${name},${email},${role})
+   RETURNING id,full_name,email,role,is_active
+  ), new_credentials AS (
+   INSERT INTO admin_credentials(member_id,password_hash,password_salt)
+   SELECT id,${hash},${salt} FROM new_member
+   RETURNING member_id
+  )
+  SELECT m.id,m.full_name,m.email,m.role,m.is_active
+  FROM new_member m JOIN new_credentials c ON c.member_id=m.id`;
+  if(!rows.length)return fail("team_member_create_failed",500);
   await audit(sql,user,"team_member_created","team_member",rows[0].id,{role});return json({member:rows[0]},201);
  }
  if(resource==="team"&&request.method==="PATCH"&&id){
