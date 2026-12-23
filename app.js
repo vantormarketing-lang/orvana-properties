@@ -6,7 +6,7 @@ let properties=[];
 let language="ar";
 const dictionaries={
  ar:{
-  navListings:"العقارات",navHow:"كيف نعمل",navOwner:"اعرض عقارك",
+  navListings:"العقارات",navHow:"كيف نعمل",navOwner:"اعرض عقارك",contactEyebrow:"تواصل معنا",contactTitle:"تواصل مع ORVANA",contactIntro:"للاستفسارات وطلبات عرض العقارات، تواصل مع فريقنا عبر القنوات التالية.",contactEmailLabel:"البريد الإلكتروني",contactWhatsappLabel:"واتساب",
   eyebrowHero:"REAL ESTATE, REFINED",heroLine1:"المكان الصح",heroLine2:"يبدأ بقرار صح.",
   heroText:"نساعدك تلاقي عقارك المناسب، وندير رحلة البيع أو الإيجار باهتمام من أول استفسار لحد المعاينة.",
   discover:"اكتشف العقارات",ownerCta:"أنا مالك عقار ←",caption:"مساحة لحياة جديدة",artLabel:"تصميم معماري تجريدي",
@@ -26,7 +26,7 @@ const dictionaries={
   formRequired:"يرجى استكمال البيانات المطلوبة."
  },
  en:{
-  navListings:"Properties",navHow:"How it works",navOwner:"List your property",
+  navListings:"Properties",navHow:"How it works",navOwner:"List your property",contactEyebrow:"GET IN TOUCH",contactTitle:"Contact ORVANA",contactIntro:"For inquiries and property submissions, reach our team through the channels below.",contactEmailLabel:"Email",contactWhatsappLabel:"WhatsApp",
   eyebrowHero:"REAL ESTATE, REFINED",heroLine1:"The right place",heroLine2:"starts with the right choice.",
   heroText:"We help you find the right property and guide the sale or rental journey, from your first inquiry to the viewing.",
   discover:"Explore properties",ownerCta:"I own a property →",caption:"Room for a new chapter",artLabel:"Abstract architectural artwork",
@@ -76,6 +76,7 @@ function applyLanguage(next){
  const benefitKeys=[["benefitReview","benefitReviewText"],["benefitPresentation","benefitPresentationText"],["benefitFollowup","benefitFollowupText"]];
  benefitNodes.forEach((node,i)=>{const b=node.querySelector("b"),small=node.querySelector("small"),keys=benefitKeys[i];if(keys){if(b)b.textContent=d[keys[0]];if(small)small.textContent=d[keys[1]];}});
  put("#how .eyebrow",d.howEyebrow);put("#how h2",d.howTitle);
+ put("#contactEyebrow",d.contactEyebrow);put("#contactTitle",d.contactTitle);put("#contactIntro",d.contactIntro);put("#contactEmailLabel",d.contactEmailLabel);put("#contactWhatsappLabel",d.contactWhatsappLabel);
  const stepTitles=[d.step1,d.step2,d.step3],stepTexts=[d.step1p,d.step2p,d.step3p];
  document.querySelectorAll(".steps article").forEach((el,i)=>{const h=el.querySelector("h3"),p=el.querySelector("p");if(h)h.textContent=stepTitles[i]||"";if(p)p.textContent=stepTexts[i]||"";});
  const toggle=document.querySelector("#languageToggle");if(toggle){toggle.textContent=language==="ar"?"EN":"AR";toggle.setAttribute("aria-label",d.switchLanguage);toggle.setAttribute("title",d.switchLanguage);}
