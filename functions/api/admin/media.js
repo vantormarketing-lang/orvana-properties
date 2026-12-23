@@ -28,7 +28,7 @@ export async function onRequestPost({request,env}){
  let databaseRowCreated=false;
  try{
   await storage.putObject(key,await file.arrayBuffer(),file.type,"public, max-age=31536000, immutable");
-  const isCover=String(form.get("is_cover")||"") === "true";
+  const isCover=String(form.get("is_cover")||"") === "true" && file.type.startsWith("image/");
   const rows=await sql`WITH clear_cover AS (UPDATE property_media SET is_cover=false WHERE property_id=${propertyId} AND ${isCover} RETURNING id) INSERT INTO property_media(property_id,storage_key,media_type,alt_text,is_cover) VALUES(${propertyId},${key},${file.type.startsWith("video/")?"video":"image"},${String(form.get("alt_text")||"").slice(0,180)||null},${isCover}) RETURNING id,storage_key,media_type,is_cover`;
   databaseRowCreated=true;
   await audit(sql,auth.user,"property_media_uploaded","property",propertyId,{media_id:rows[0].id});
