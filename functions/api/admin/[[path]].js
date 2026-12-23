@@ -4,6 +4,7 @@ const readRoles=["owner_admin","reviewer","sales_agent"];
 const writeRoles=["owner_admin","reviewer"];
 const asText=(v,max=500)=>String(v??"").trim().slice(0,max);
 const positive=(v)=>v===""||v===null||v===undefined?null:(Number.isFinite(Number(v))&&Number(v)>=0?Number(v):NaN);
+const positiveArea=(v)=>v===""||v===null||v===undefined?null:(Number.isFinite(Number(v))&&Number(v)>0?Number(v):NaN);
 
 export async function onRequest({request,env}){
  if(!env.DATABASE_URL)return fail("database_not_configured",503);
@@ -29,7 +30,8 @@ export async function onRequest({request,env}){
    deals:()=>user.role==="sales_agent" ? sql`SELECT d.*,p.title AS property_title,l.customer_name,l.customer_phone,m.full_name AS responsible_name FROM deals d JOIN properties p ON p.id=d.property_id JOIN leads l ON l.id=d.lead_id LEFT JOIN team_members m ON m.id=d.responsible_id WHERE d.responsible_id=${user.id} ORDER BY d.updated_at DESC LIMIT 300` : sql`SELECT d.*,p.title AS property_title,l.customer_name,l.customer_phone,m.full_name AS responsible_name FROM deals d JOIN properties p ON p.id=d.property_id JOIN leads l ON l.id=d.lead_id LEFT JOIN team_members m ON m.id=d.responsible_id ORDER BY d.updated_at DESC LIMIT 300`
   };
   if(!queries[resource])return fail("unknown_resource",404);
-  if(user.role==="sales_agent"&&["submissions","team"].includes(resource))return fail("permission_denied",403);
+  if(user.role==="sales_agent"&&["submissions","team","audit"].includes(resource))return fail("permission_denied",403);
+  if(resource==="team"&&user.role!=="owner_admin")return fail("permission_denied",403);
   return json({[resource]:await queries[resource]()});
  }
  if(request.method!=="POST"&&!["PATCH","DELETE"].includes(request.method))return fail("method_not_allowed",405);
@@ -52,10 +54,10 @@ export async function onRequest({request,env}){
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"submission_reviewed","property_submission",id,{status});return json({submission:rows[0]});
  }
  if(resource==="properties"&&request.method==="POST"){
-  const title=asText(b.title,160),location=asText(b.location_text,180),type=asText(b.property_type,30),deal=asText(b.deal_type,10),price=positive(b.price);
-  if(!title||!location||!["apartment","villa","commercial","land","office","other"].includes(type)||!["sale","rent"].includes(deal)||Number.isNaN(price))return fail("invalid_property");
+  const title=asText(b.title,160),location=asText(b.location_text,180),type=asText(b.property_type,30),deal=asText(b.deal_type,10),price=positive(b.price),area=positiveArea(b.area_sqm),bedrooms=positive(b.bedrooms),bathrooms=positive(b.bathrooms);
+  if(!title||!location||!["apartment","villa","commercial","land","office","other"].includes(type)||!["sale","rent"].includes(deal)||[price,area,bedrooms,bathrooms].some(Number.isNaN))return fail("invalid_property");
   const slug=asText(b.slug,180).toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"")||("property-"+crypto.randomUUID().slice(0,8));
-  const rows=await sql`INSERT INTO properties(title,slug,description,location_text,property_type,deal_type,price,currency,area_sqm,bedrooms,bathrooms,public_status,is_featured,created_by,published_at) VALUES(${title},${slug},${asText(b.description,3000)||null},${location},${type},${deal},${price},'EGP',${positive(b.area_sqm)},${positive(b.bedrooms)},${positive(b.bathrooms)},'draft',false,${user.id},null) RETURNING *`;
+  const rows=await sql`INSERT INTO properties(title,slug,description,location_text,property_type,deal_type,price,currency,area_sqm,bedrooms,bathrooms,public_status,is_featured,created_by,published_at) VALUES(${title},${slug},${asText(b.description,3000)||null},${location},${type},${deal},${price},'EGP',${area},${bedrooms},${bathrooms},'draft',false,${user.id},null) RETURNING *`;
   await audit(sql,user,"property_created","property",rows[0].id);return json({property:rows[0]},201);
  }
  if(resource==="properties"&&request.method==="PATCH"&&id&&b.public_status){
