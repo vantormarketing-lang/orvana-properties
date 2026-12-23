@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { rateLimit, sameOrigin } from "../_lib/admin-auth.js";
 
 const propertyTypes = new Map([
   ["شقة", "apartment"], ["فيلا", "villa"], ["محل تجاري", "commercial"],
@@ -9,6 +10,7 @@ const dealTypes = new Map([["بيع", "sale"], ["إيجار", "rent"], ["sale", 
 
 export async function onRequestPost({ request, env }) {
   if (!env.DATABASE_URL) return Response.json({ error: "database_not_configured" }, { status: 503 });
+  if (!sameOrigin(request)) return Response.json({ error: "origin_not_allowed" }, { status: 403 });
   const length = Number(request.headers.get("content-length") || 0);
   if (length > 12000) return Response.json({ error: "request_too_large" }, { status: 413 });
 
@@ -35,6 +37,8 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const sql = neon(env.DATABASE_URL);
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    if (!await rateLimit(sql, "owner-submission:" + ip, 5, 60)) return Response.json({ error: "rate_limited" }, { status: 429 });
     const result = await sql`
       INSERT INTO property_submissions
         (owner_name, owner_phone, location_text, property_type, deal_type,
