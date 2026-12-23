@@ -301,3 +301,5 @@ html[dir="ltr"] .filters select,html[dir="ltr"] .owner-form select{background-po
 .admin-header-center{display:flex;align-items:center;gap:9px;color:#cdbba8;font-size:12px;letter-spacing:.08em;white-space:nowrap}
 .admin-live-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#d69b62;box-shadow:0 0 12px #d69b62}
 @media(max-width:800px){.admin-header-center{display:none}.admin-header .header-actions{gap:10px}}
+
+.property-inquiry-link{display:inline-flex;margin-top:13px;color:#ffb77f;font-size:11px;text-decoration:none;border-bottom:1px solid rgba(255,173,114,.4);padding-bottom:3px}.property-inquiry-link:hover{color:#fff}
