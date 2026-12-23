@@ -14,6 +14,8 @@ Standalone real-estate platform. This repository and its Neon database are isola
 - Protected management APIs for owner submissions, property creation/editing/publication, leads, team assignment, follow-ups, viewings, deals, team members, and owner-only audit logs.
 - Public property detail dialogs with image/video galleries, searchable listings, and inquiry routing.
 - Owner-only assignment of leads, viewings, follow-ups, and deals to active sales agents.
+- Persistent in-app notifications for activity and upcoming viewings/follow-ups, with optional browser alerts while the admin workspace is open.
+- Manual WhatsApp contact from each customer inquiry: clicking the customer's phone opens a prefilled message with their name, selected property, and written comment; staff review and send it themselves.
 - Property media upload and public delivery endpoints using Neon Object Storage over its S3-compatible API. The API only serves media belonging to published properties.
 - Database migration 002 for admin credentials, sessions, and persistent rate limits.
 - Database migration 003 for indexed property media, assigned viewings/follow-ups, deal lookups, team ordering, and audit history.
@@ -29,8 +31,11 @@ Apply the SQL files in order in the Neon SQL Editor, once per database:
 4. `db/migrations/004_lead_privacy_consent.sql`
 5. `db/migrations/005_viewing_slot_constraints.sql`
 6. `db/migrations/006_single_owner_admin.sql`
+7. `db/migrations/007_single_cover_per_property.sql`
+8. `db/migrations/008_notifications.sql`
+9. `db/migrations/009_whatsapp_reminder_delivery.sql`
 
-Migrations 001 and 002 create the application tables and secure admin-session infrastructure. Migration 003 adds performance indexes and is safe to re-run. Migration 004 adds nullable consent metadata columns and is safe to re-run. Migration 005 prevents overlapping active viewing slots for the same property or assigned sales agent. Migration 006 enforces a single owner-admin account. Both migrations are safe to re-run. The current production database already has migrations 001–006 applied. Do not paste connection strings or secrets into SQL files or GitHub.
+Migrations 001 and 002 create the application tables and secure admin-session infrastructure. Migration 003 adds performance indexes and is safe to re-run. Migration 004 adds nullable consent metadata columns and is safe to re-run. Migration 005 prevents overlapping active viewing slots for the same property or assigned sales agent. Migration 006 enforces a single owner-admin account. Both migrations are safe to re-run. Migrations 007–009 add the single-cover-image constraint, the in-app notification center, and a legacy WhatsApp delivery-log table. The application uses manual WhatsApp links only; no automated WhatsApp messages are sent. Migrations 001–009 have been applied to the current production database. Migration 009 is retained as historical schema and is not used by the application. Do not paste connection strings or secrets into SQL files or GitHub.
 
 ## Cloudflare Pages environment
 
