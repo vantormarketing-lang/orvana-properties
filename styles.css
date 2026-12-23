@@ -88,3 +88,23 @@ footer>a:last-child{color:#ffad32}
  .owner-form .form-row{grid-template-columns:1fr}
  footer{padding:22px 6vw;gap:14px;flex-wrap:wrap}
 }
+
+
+/* Keep ORVANA PRO centered: prevent horizontal page movement and hide scrollbar chrome.
+   Vertical scrolling remains fully enabled. */
+html,body{
+ width:100%;
+ max-width:100%;
+ overflow-x:hidden;
+ scrollbar-width:none;
+ -ms-overflow-style:none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar{
+ width:0!important;
+ height:0!important;
+ display:none!important;
+}
+body{
+ overflow-y:auto;
+}
