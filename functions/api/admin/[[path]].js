@@ -40,7 +40,7 @@ export async function onRequest({request,env}){
   };
   if(!queries[resource])return fail("unknown_resource",404);
   if(user.role==="sales_agent"&&["submissions","team","audit"].includes(resource))return fail("permission_denied",403);
-  if(resource==="team"&&user.role!=="owner_admin")return fail("permission_denied",403);
+  if(["team","audit"].includes(resource)&&user.role!=="owner_admin")return fail("permission_denied",403);
   return json({[resource]:await queries[resource]()});
  }
  if(request.method!=="POST"&&!["PATCH","DELETE"].includes(request.method))return fail("method_not_allowed",405);
