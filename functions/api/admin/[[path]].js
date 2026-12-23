@@ -1,11 +1,10 @@
 import {db,json,fail,requireUser,audit,sameOrigin,randomHex,passwordHash} from "../../_lib/admin-auth.js";
 import {canRead,canWrite,canSetLeadStatus} from "../../_lib/access-control.js";
+import {parseNumeric,MAX_MONEY,MAX_AREA_SQM,MAX_SMALLINT} from "../../_lib/validation.js";
 
 const readRoles=["owner_admin","reviewer","sales_agent"];
 const writeRoles=["owner_admin","reviewer"];
 const asText=(v,max=500)=>String(v??"").trim().slice(0,max);
-const positive=(v)=>v===""||v===null||v===undefined?null:(Number.isFinite(Number(v))&&Number(v)>=0?Number(v):NaN);
-const positiveArea=(v)=>v===""||v===null||v===undefined?null:(Number.isFinite(Number(v))&&Number(v)>0?Number(v):NaN);
 const isUuid=(v)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 
 export async function onRequest({request,env}){
@@ -98,7 +97,7 @@ export async function onRequest({request,env}){
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"submission_reviewed","property_submission",id,{status});return json({submission:rows[0]});
  }
  if(resource==="properties"&&request.method==="POST"){
-  const title=asText(b.title,160),location=asText(b.location_text,180),type=asText(b.property_type,30),deal=asText(b.deal_type,10),price=positive(b.price),area=positiveArea(b.area_sqm),bedrooms=positive(b.bedrooms),bathrooms=positive(b.bathrooms);
+  const title=asText(b.title,160),location=asText(b.location_text,180),type=asText(b.property_type,30),deal=asText(b.deal_type,10),price=parseNumeric(b.price,MAX_MONEY),area=parseNumeric(b.area_sqm,MAX_AREA_SQM,{minExclusive:true}),bedrooms=parseNumeric(b.bedrooms,MAX_SMALLINT,{integer:true}),bathrooms=parseNumeric(b.bathrooms,MAX_SMALLINT,{integer:true});
   if(!title||!location||!["apartment","villa","commercial","land","office","other"].includes(type)||!["sale","rent"].includes(deal)||[price,area,bedrooms,bathrooms].some(Number.isNaN))return fail("invalid_property");
   const slug=asText(b.slug,180).toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"")||("property-"+crypto.randomUUID().slice(0,8));
   const rows=await sql`INSERT INTO properties(title,slug,description,location_text,property_type,deal_type,price,currency,area_sqm,bedrooms,bathrooms,public_status,is_featured,created_by,published_at) VALUES(${title},${slug},${asText(b.description,3000)||null},${location},${type},${deal},${price},'EGP',${area},${bedrooms},${bathrooms},'draft',${b.is_featured===true},${user.id},null) RETURNING *`;
@@ -111,7 +110,7 @@ export async function onRequest({request,env}){
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"property_status_changed","property",id,{status:b.public_status});return json({property:rows[0]});
  }
  if(resource==="properties"&&request.method==="PATCH"&&id){
-  const title=asText(b.title,160),location=asText(b.location_text,180),description=asText(b.description,3000),price=positive(b.price),area=positiveArea(b.area_sqm),bedrooms=positive(b.bedrooms),bathrooms=positive(b.bathrooms);
+  const title=asText(b.title,160),location=asText(b.location_text,180),description=asText(b.description,3000),price=parseNumeric(b.price,MAX_MONEY),area=parseNumeric(b.area_sqm,MAX_AREA_SQM,{minExclusive:true}),bedrooms=parseNumeric(b.bedrooms,MAX_SMALLINT,{integer:true}),bathrooms=parseNumeric(b.bathrooms,MAX_SMALLINT,{integer:true});
   const type=b.property_type===undefined?null:(["apartment","villa","commercial","land","office","other"].includes(b.property_type)?b.property_type:null);
   const deal=b.deal_type===undefined?null:(["sale","rent"].includes(b.deal_type)?b.deal_type:null);
   if([price,area,bedrooms,bathrooms].some(Number.isNaN)||type===null&&b.property_type!==undefined||deal===null&&b.deal_type!==undefined)return fail("invalid_property_update");
@@ -230,7 +229,7 @@ export async function onRequest({request,env}){
  if(resource==="deals"&&request.method==="POST"){
   const propertyId=asText(b.property_id,80),leadId=asText(b.lead_id,80),dealType=asText(b.deal_type,10);
   const stages=["negotiation","offer_made","agreement_pending"];
-  const stage=b.stage===undefined?"negotiation":b.stage,price=positive(b.agreed_price);
+  const stage=b.stage===undefined?"negotiation":b.stage,price=parseNumeric(b.agreed_price,MAX_MONEY);
   if(!propertyId||!leadId||!["sale","rent"].includes(dealType)||!stages.includes(stage)||Number.isNaN(price))return fail("invalid_deal");
   if(!isUuid(propertyId)||!isUuid(leadId))return fail("invalid_deal_reference",400);
   const lead=await sql`SELECT id,property_id,assigned_to,lead_status FROM leads WHERE id=${leadId} LIMIT 1`;
@@ -252,7 +251,7 @@ export async function onRequest({request,env}){
  if(resource==="deals"&&request.method==="PATCH"&&id){
   const stages=["negotiation","offer_made","agreement_pending","closed_won","closed_lost"];
   if(b.stage!==undefined&&!stages.includes(b.stage))return fail("invalid_stage");
-  const price=b.agreed_price===undefined?undefined:positive(b.agreed_price);
+  const price=b.agreed_price===undefined?undefined:parseNumeric(b.agreed_price,MAX_MONEY);
   if(Number.isNaN(price))return fail("invalid_price");
   const current=user.role==="sales_agent"
    ? await sql`SELECT id,stage,property_id,lead_id,deal_type FROM deals WHERE id=${id} AND responsible_id=${user.id} LIMIT 1`
