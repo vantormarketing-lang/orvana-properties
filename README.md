@@ -10,10 +10,22 @@ Standalone real-estate platform. This repository and its Neon database are isola
 - Public customer inquiry form and validated lead capture.
 - Admin authentication with PBKDF2 password hashing, 12-hour HttpOnly/Secure/SameSite session cookies, origin checks, and server-side role checks.
 - Owner, reviewer, and sales-agent roles.
-- Protected management APIs for owner submissions, property creation/editing/publication, leads, follow-ups, viewings, team members, and audit logs.
+- Protected management APIs for owner submissions, property creation/editing/publication, leads, team assignment, follow-ups, viewings, deals, team members, and owner-only audit logs.
+- Public property detail dialogs with image/video galleries, searchable listings, and inquiry routing.
+- Owner-only assignment of leads, viewings, follow-ups, and deals to active sales agents.
 - Property media upload and public delivery endpoints using a Cloudflare R2 binding. Only media belonging to published properties is served publicly.
 - Database migration 002 for admin credentials, sessions, and persistent rate limits.
 - Database migration 003 for indexed property media, assigned viewings/follow-ups, deal lookups, team ordering, and audit history.
+
+## Database migrations
+
+Apply the SQL files in order in the Neon SQL Editor, once per database:
+
+1. `db/migrations/001_initial_schema.sql`
+2. `db/migrations/002_admin_operations.sql`
+3. `db/migrations/003_query_indexes.sql`
+
+Migrations 001 and 002 create the application tables and secure admin-session infrastructure. Migration 003 adds performance indexes and is safe to re-run. Do not paste connection strings or secrets into SQL files or GitHub.
 
 ## Cloudflare Pages environment
 
@@ -23,6 +35,15 @@ Set these as **production secrets/variables** in the `orvana-pro` Pages project:
 - `OWNER_SETUP_TOKEN`: a long, unique random secret used only to create the first owner-admin account. Keep it out of Git and do not share it publicly.
 
 After the first owner account is created, the setup endpoint permanently refuses another first-owner setup while a team member exists. Keep the setup token secret stored safely; remove the Cloudflare variable after first-owner creation if you want the extra setup lock.
+
+## Cloudflare Pages build settings
+
+- Production branch: `main`
+- Build command: `npm install && npm run build`
+- Build output directory: `.`
+- Root directory: `/`
+
+The repository includes a GitHub Actions validation workflow for JavaScript syntax and the project build check. Cloudflare Pages deployments should be verified separately in the Pages deployment history.
 
 ## First owner setup
 
