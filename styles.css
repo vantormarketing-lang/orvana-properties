@@ -353,3 +353,19 @@ body.dialog-open{overflow:hidden}
  .property-dialog-content{padding:24px 18px}
  .public-nav{display:none!important}
 }
+
+
+/* Privacy policy page */
+.privacy-main{width:min(100% - 36px,900px);margin:72px auto 90px}
+.privacy-panel{padding:clamp(24px,5vw,54px);border:1px solid rgba(232,166,111,.22);border-radius:24px;background:linear-gradient(145deg,rgba(38,29,23,.94),rgba(12,10,9,.97));box-shadow:0 28px 80px rgba(0,0,0,.32)}
+.privacy-panel h1{margin:10px 0 8px;color:#f5eee4;font:600 clamp(32px,5vw,48px)/1.25 "Playfair Display","Cairo",serif}
+.privacy-panel h2{margin:32px 0 10px;color:#f1bd8b;font-size:19px}
+.privacy-panel p,.privacy-panel li{color:#d4c7b9;font-size:15px;line-height:2}
+.privacy-panel ul{padding-inline-start:24px}
+.privacy-updated{color:#a99989!important;font-size:13px!important}
+.privacy-note{margin:28px 0;padding:16px;border-inline-start:2px solid #d98542;background:rgba(217,133,66,.08);font-size:13px!important}
+.privacy-footer-link{color:#d9b28c;font-size:12px}
+.lead-consent{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.8}
+.lead-consent input{flex:0 0 auto;margin-top:5px}
+.lead-consent a{color:#f2b77f;text-decoration:underline}
+.privacy-page .site-header{position:relative}
