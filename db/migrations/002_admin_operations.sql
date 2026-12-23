@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS admin_credentials (
   member_id uuid PRIMARY KEY REFERENCES team_members(id) ON DELETE CASCADE,
   password_hash text NOT NULL,
   password_salt text NOT NULL,
-  password_iterations integer NOT NULL DEFAULT 310000,
+  password_iterations integer NOT NULL DEFAULT 100000,
   password_changed_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS admin_sessions (
