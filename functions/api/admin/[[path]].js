@@ -22,10 +22,10 @@ export async function onRequest({request,env}){
   const queries={
    submissions:()=>sql`SELECT id,owner_name,owner_phone,owner_email,location_text,property_type,deal_type,asking_price,details,review_status,review_notes,submitted_at FROM property_submissions ORDER BY submitted_at DESC LIMIT 200`,
    properties:()=>sql`SELECT p.*, (SELECT json_agg(json_build_object('id',pm.id,'storage_key',pm.storage_key,'media_type',pm.media_type,'is_cover',pm.is_cover) ORDER BY pm.sort_order) FROM property_media pm WHERE pm.property_id=p.id) AS media FROM properties p ORDER BY p.updated_at DESC LIMIT 200`,
-   leads:()=>sql`SELECT l.*,p.title AS property_title,m.full_name AS assigned_name FROM leads l LEFT JOIN properties p ON p.id=l.property_id LEFT JOIN team_members m ON m.id=l.assigned_to ORDER BY l.created_at DESC LIMIT 300`,
-   viewings:()=>sql`SELECT v.*,l.customer_name,l.customer_phone,p.title AS property_title,m.full_name AS assigned_name FROM viewings v JOIN leads l ON l.id=v.lead_id JOIN properties p ON p.id=v.property_id LEFT JOIN team_members m ON m.id=v.assigned_to ORDER BY v.scheduled_at DESC LIMIT 300`,
+   leads:()=>user.role==="sales_agent" ? sql`SELECT l.*,p.title AS property_title,m.full_name AS assigned_name FROM leads l LEFT JOIN properties p ON p.id=l.property_id LEFT JOIN team_members m ON m.id=l.assigned_to WHERE l.assigned_to=${user.id} ORDER BY l.created_at DESC LIMIT 300` : sql`SELECT l.*,p.title AS property_title,m.full_name AS assigned_name FROM leads l LEFT JOIN properties p ON p.id=l.property_id LEFT JOIN team_members m ON m.id=l.assigned_to ORDER BY l.created_at DESC LIMIT 300`,
+   viewings:()=>user.role==="sales_agent" ? sql`SELECT v.*,l.customer_name,l.customer_phone,p.title AS property_title,m.full_name AS assigned_name FROM viewings v JOIN leads l ON l.id=v.lead_id JOIN properties p ON p.id=v.property_id LEFT JOIN team_members m ON m.id=v.assigned_to WHERE v.assigned_to=${user.id} ORDER BY v.scheduled_at DESC LIMIT 300` : sql`SELECT v.*,l.customer_name,l.customer_phone,p.title AS property_title,m.full_name AS assigned_name FROM viewings v JOIN leads l ON l.id=v.lead_id JOIN properties p ON p.id=v.property_id LEFT JOIN team_members m ON m.id=v.assigned_to ORDER BY v.scheduled_at DESC LIMIT 300`,
    team:()=>sql`SELECT id,full_name,email,role,is_active,created_at FROM team_members ORDER BY created_at`,
-   followups:()=>sql`SELECT f.*,l.customer_name,l.customer_phone FROM follow_ups f JOIN leads l ON l.id=f.lead_id ORDER BY f.due_at LIMIT 300`
+   followups:()=>user.role==="sales_agent" ? sql`SELECT f.*,l.customer_name,l.customer_phone FROM follow_ups f JOIN leads l ON l.id=f.lead_id WHERE f.assigned_to=${user.id} ORDER BY f.due_at LIMIT 300` : sql`SELECT f.*,l.customer_name,l.customer_phone FROM follow_ups f JOIN leads l ON l.id=f.lead_id ORDER BY f.due_at LIMIT 300`
   };
   if(!queries[resource])return fail("unknown_resource",404);
   if(user.role==="sales_agent"&&["submissions","team"].includes(resource))return fail("permission_denied",403);
@@ -33,7 +33,7 @@ export async function onRequest({request,env}){
  }
  if(request.method!=="POST"&&!["PATCH","DELETE"].includes(request.method))return fail("method_not_allowed",405);
  if(!sameOrigin(request))return fail("origin_not_allowed",403);
- if(user.role==="sales_agent")return fail("permission_denied",403);
+ if(user.role==="sales_agent"&&!["leads","viewings","followups"].includes(resource))return fail("permission_denied",403);
  let b={};if(request.method!=="DELETE"){try{b=await request.json()}catch{return fail("invalid_json")}}
  if(resource==="submissions"&&request.method==="PATCH"&&id&&b.action==="convert"){
   const source=await sql`SELECT * FROM property_submissions WHERE id=${id} AND review_status='verified' LIMIT 1`;
@@ -93,7 +93,7 @@ export async function onRequest({request,env}){
  if(resource==="leads"&&request.method==="PATCH"&&id){
   const statuses=["new","contacted","qualified","viewing_scheduled","negotiation","won","lost","spam"];
   if(b.lead_status&&!statuses.includes(b.lead_status))return fail("invalid_status");
-  const rows=await sql`UPDATE leads SET lead_status=COALESCE(${b.lead_status||null},lead_status),assigned_to=COALESCE(${b.assigned_to||null},assigned_to),updated_at=now() WHERE id=${id} RETURNING *`;
+  const rows=user.role==="sales_agent" ? await sql`UPDATE leads SET lead_status=COALESCE(${b.lead_status||null},lead_status),updated_at=now() WHERE id=${id} AND assigned_to=${user.id} RETURNING *` : await sql`UPDATE leads SET lead_status=COALESCE(${b.lead_status||null},lead_status),assigned_to=COALESCE(${b.assigned_to||null},assigned_to),updated_at=now() WHERE id=${id} RETURNING *`;
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"lead_updated","lead",id);return json({lead:rows[0]});
  }
  if(resource==="viewings"&&request.method==="POST"){
@@ -104,7 +104,7 @@ export async function onRequest({request,env}){
  if(resource==="viewings"&&request.method==="PATCH"&&id){
   const statuses=["scheduled","confirmed","completed","cancelled","no_show"];
   if(!statuses.includes(b.status))return fail("invalid_status");
-  const rows=await sql`UPDATE viewings SET status=${b.status} WHERE id=${id} RETURNING *`;
+  const rows=user.role==="sales_agent" ? await sql`UPDATE viewings SET status=${b.status} WHERE id=${id} AND assigned_to=${user.id} RETURNING *` : await sql`UPDATE viewings SET status=${b.status} WHERE id=${id} RETURNING *`;
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"viewing_updated","viewing",id,{status:b.status});return json({viewing:rows[0]});
  }
  if(resource==="followups"&&request.method==="POST"){
