@@ -211,26 +211,19 @@ export async function onRequest({request,env}){
   if(!current.length)return fail("not_found",404);
   const previous=current[0].stage,nextStage=b.stage||previous;
   if(["closed_won","closed_lost"].includes(previous)&&nextStage!==previous)return fail("deal_already_closed",409);
-  if(nextStage==="closed_won"&&previous!=="closed_won"){
-   const property=await sql`SELECT id,public_status FROM properties WHERE id=${current[0].property_id} LIMIT 1`;
-   if(!property.length||property[0].public_status!=="published")return fail("property_not_available",409);
-   await sql`UPDATE properties SET public_status=${current[0].deal_type==="sale"?"sold":"rented"},updated_at=now() WHERE id=${current[0].property_id}`;
-   await sql`UPDATE leads SET lead_status='won',updated_at=now() WHERE id=${current[0].lead_id}`;
-  }else if(nextStage==="closed_lost"&&previous!=="closed_lost"){
-   await sql`UPDATE leads SET lead_status='lost',updated_at=now() WHERE id=${current[0].lead_id}`;
-  }
   const closed= ["closed_won","closed_lost"].includes(nextStage);
-  const rows=await sql`WITH updated_deal AS (
+  const rows=await sql`WITH updated_property AS (
+    UPDATE properties p SET public_status=CASE WHEN ${current[0].deal_type}='sale' THEN 'sold' ELSE 'rented' END,updated_at=now()
+    WHERE p.id=${current[0].property_id} AND p.public_status='published' AND ${nextStage==="closed_won"}
+    RETURNING p.id
+   ),
+   updated_deal AS (
     UPDATE deals SET stage=${nextStage},agreed_price=COALESCE(${price},agreed_price),
       closed_at=CASE WHEN ${closed} THEN COALESCE(closed_at,now()) ELSE null END,
       updated_at=now()
     WHERE id=${id}
-      AND (${nextStage!=="closed_won"} OR EXISTS(SELECT 1 FROM properties p WHERE p.id=deals.property_id AND p.public_status='published'))
+      AND (${nextStage!=="closed_won"} OR ${previous==="closed_won"} OR EXISTS(SELECT 1 FROM updated_property))
     RETURNING *
-   ),
-   updated_property AS (
-    UPDATE properties p SET public_status=CASE WHEN d.deal_type='sale' THEN 'sold' ELSE 'rented' END,updated_at=now()
-    FROM updated_deal d WHERE d.stage='closed_won' AND p.id=d.property_id RETURNING p.id
    ),
    updated_lead AS (
     UPDATE leads l SET lead_status=CASE WHEN d.stage='closed_won' THEN 'won' ELSE 'lost' END,updated_at=now()
