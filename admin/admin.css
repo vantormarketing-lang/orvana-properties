@@ -466,3 +466,10 @@
 .lead-message{margin:0!important;padding:11px 13px;border-inline-start:2px solid #ff963f;border-radius:7px;background:rgba(255,255,255,.025);color:#eee0d1!important;font-size:13px!important;line-height:1.8}
 .section-description{margin:4px 0 0;color:#b6a493;font-size:12px;line-height:1.8}
 @media(max-width:650px){.lead-inquiry-card{display:grid}.lead-contact-row{align-items:flex-start}.lead-contact-label{min-width:100%}.lead-contact-action{min-height:34px}}
+
+
+/* Follow-up management states */
+.followup-card.followup-overdue{border-color:rgba(220,112,74,.55);background:rgba(110,43,29,.12)}
+.followup-form-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.followup-form-actions [hidden]{display:none!important}
+.followup-card .card-actions{display:flex;gap:8px;flex-wrap:wrap}
