@@ -72,7 +72,7 @@ export async function onRequest({request,env}){
  if(resource==="team"&&request.method==="POST"){
   if(user.role!=="owner_admin")return fail("permission_denied",403);
   const name=asText(b.full_name,100),email=asText(b.email,180).toLowerCase(),password=String(b.password||""),role=["reviewer","sales_agent"].includes(b.role)?b.role:null;
-  if(!name||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||password.length<12||password.length>128||!role)return fail("invalid_team_member");
+  if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<12||password.length>128||!role)return fail("invalid_team_member");
   const salt=randomHex(16),hash=await passwordHash(password,salt);
   const rows=await sql`INSERT INTO team_members(auth_subject,full_name,email,role) VALUES(${"local:"+email},${name},${email},${role}) RETURNING id,full_name,email,role,is_active`;
   await sql`INSERT INTO admin_credentials(member_id,password_hash,password_salt) VALUES(${rows[0].id},${hash},${salt})`;
