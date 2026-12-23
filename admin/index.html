@@ -21,7 +21,7 @@
 <div class="sidebar-caption" data-i18n="workspace">مساحة الإدارة</div>
 <nav class="admin-nav" aria-label="قائمة الإدارة">
 <button class="active" data-view="overview"><span>◈</span><b data-i18n="overview">نظرة عامة</b></button>
-<button data-view="submissions"><span>▤</span><b data-i18n="submissions">طلبات الملاك</b><i>—</i></button>
+<button data-view="submissions" data-not-sales><span>▤</span><b data-i18n="submissions">طلبات الملاك</b><i>—</i></button>
 <button data-view="properties"><span>⌂</span><b data-i18n="properties">العقارات</b></button>
 <button data-view="leads"><span>◎</span><b data-i18n="leads">العملاء المحتملون</b></button>
 <button data-view="viewings"><span>▦</span><b data-i18n="viewings">المعاينات</b></button>
@@ -43,12 +43,12 @@
 <div class="admin-view active" id="view-overview">
 <div class="admin-panel-head"><div><p class="eyebrow">WORKSPACE MODULES</p><h2 data-i18n="modulesTitle">أقسام الإدارة</h2></div><span data-i18n="modulesHint">اختر القسم للمتابعة</span></div>
 <div class="module-grid">
-<button data-view="submissions"><span>▤</span><b data-i18n="submissions">طلبات الملاك</b><small data-i18n="submissionsDesc">مراجعة الطلبات والتحقق من البيانات.</small><i>←</i></button>
+<button data-view="submissions" data-not-sales><span>▤</span><b data-i18n="submissions">طلبات الملاك</b><small data-i18n="submissionsDesc">مراجعة الطلبات والتحقق من البيانات.</small><i>←</i></button>
 <button data-view="properties"><span>⌂</span><b data-i18n="properties">إدارة العقارات</b><small data-i18n="propertiesDesc">تجهيز العقارات وتحديث حالة النشر.</small><i>←</i></button>
 <button data-view="leads"><span>◎</span><b data-i18n="leads">العملاء المحتملون</b><small data-i18n="leadsDesc">تنظيم الاستفسارات وخطوات التواصل.</small><i>←</i></button>
 <button data-view="viewings"><span>▦</span><b data-i18n="viewings">المعاينات</b><small data-i18n="viewingsDesc">متابعة مواعيد الزيارة وحالتها.</small><i>←</i></button>
 <button data-view="deals"><span>◇</span><b data-i18n="deals">الصفقات</b><small data-i18n="dealsDesc">متابعة مراحل التفاوض وإغلاق الصفقات.</small><i>←</i></button>
-<button data-view="team"><span>♧</span><b data-i18n="team">فريق العمل</b><small data-i18n="teamDesc">إدارة أعضاء الفريق والصلاحيات.</small><i>←</i></button>
+<button data-view="team" data-owner-only><span>♧</span><b data-i18n="team">فريق العمل</b><small data-i18n="teamDesc">إدارة أعضاء الفريق والصلاحيات.</small><i>←</i></button>
 </div>
 </div>
 <div class="admin-view" id="view-submissions"><div class="admin-panel-head"><div><p class="eyebrow">OWNER REQUESTS</p><h2 data-i18n="submissions">طلبات الملاك</h2></div></div><div class="data-list" id="submissionsList"></div></div>
