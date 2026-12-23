@@ -182,16 +182,18 @@ export async function onRequest({request,env}){
  }
  if(resource==="deals"&&request.method==="POST"){
   const propertyId=asText(b.property_id,80),leadId=asText(b.lead_id,80),dealType=asText(b.deal_type,10);
-  const stages=["negotiation","offer_made","agreement_pending","closed_won","closed_lost"];
-  const stage=stages.includes(b.stage)?b.stage:"negotiation",price=positive(b.agreed_price);
-  if(!propertyId||!leadId||!["sale","rent"].includes(dealType)||Number.isNaN(price))return fail("invalid_deal");
-  if(user.role==="sales_agent"){
-   const owned=await sql`SELECT id FROM leads WHERE id=${leadId} AND assigned_to=${user.id} LIMIT 1`;
-   if(!owned.length)return fail("permission_denied",403);
-  }
-  const property=await sql`SELECT id,deal_type FROM properties WHERE id=${propertyId} LIMIT 1`;
+  const stages=["negotiation","offer_made","agreement_pending"];
+  const stage=b.stage===undefined?"negotiation":b.stage,price=positive(b.agreed_price);
+  if(!propertyId||!leadId||!["sale","rent"].includes(dealType)||!stages.includes(stage)||Number.isNaN(price))return fail("invalid_deal");
+  const lead=await sql`SELECT id,property_id,assigned_to,lead_status FROM leads WHERE id=${leadId} LIMIT 1`;
+  if(!lead.length)return fail("lead_not_found",404);
+  if(user.role==="sales_agent"&&lead[0].assigned_to!==user.id)return fail("permission_denied",403);
+  if(lead[0].property_id&&lead[0].property_id!==propertyId)return fail("lead_property_mismatch",409);
+  if(["won","lost","spam"].includes(lead[0].lead_status))return fail("lead_not_open",409);
+  const property=await sql`SELECT id,deal_type,public_status FROM properties WHERE id=${propertyId} LIMIT 1`;
   if(!property.length)return fail("property_not_found",404);
   if(property[0].deal_type!==dealType)return fail("deal_type_mismatch",409);
+  if(property[0].public_status!=="published")return fail("property_not_available",409);
   const requestedResponsible=asText(b.responsible_id,80);let responsibleId=user.id;
   if(user.role!=="sales_agent"&&requestedResponsible){const member=await sql`SELECT id FROM team_members WHERE id=${requestedResponsible} AND role='sales_agent' AND is_active=true LIMIT 1`;if(!member.length)return fail("invalid_assignee",400);responsibleId=requestedResponsible;}
   const rows=await sql`INSERT INTO deals(property_id,lead_id,deal_type,stage,agreed_price,currency,responsible_id) VALUES(${propertyId},${leadId},${dealType},${stage},${price},'EGP',${responsibleId}) RETURNING *`;
@@ -203,11 +205,27 @@ export async function onRequest({request,env}){
   if(b.stage!==undefined&&!stages.includes(b.stage))return fail("invalid_stage");
   const price=b.agreed_price===undefined?undefined:positive(b.agreed_price);
   if(Number.isNaN(price))return fail("invalid_price");
+  const current=user.role==="sales_agent"
+   ? await sql`SELECT id,stage,property_id,lead_id,deal_type FROM deals WHERE id=${id} AND responsible_id=${user.id} LIMIT 1`
+   : await sql`SELECT id,stage,property_id,lead_id,deal_type FROM deals WHERE id=${id} LIMIT 1`;
+  if(!current.length)return fail("not_found",404);
+  const previous=current[0].stage,nextStage=b.stage||previous;
+  if(["closed_won","closed_lost"].includes(previous)&&nextStage!==previous)return fail("deal_already_closed",409);
+  if(nextStage==="closed_won"&&previous!=="closed_won"){
+   const property=await sql`SELECT id,public_status FROM properties WHERE id=${current[0].property_id} LIMIT 1`;
+   if(!property.length||property[0].public_status!=="published")return fail("property_not_available",409);
+   await sql`UPDATE properties SET public_status=${current[0].deal_type==="sale"?"sold":"rented"},updated_at=now() WHERE id=${current[0].property_id}`;
+   await sql`UPDATE leads SET lead_status='won',updated_at=now() WHERE id=${current[0].lead_id}`;
+  }else if(nextStage==="closed_lost"&&previous!=="closed_lost"){
+   await sql`UPDATE leads SET lead_status='lost',updated_at=now() WHERE id=${current[0].lead_id}`;
+  }
+  const closed= ["closed_won","closed_lost"].includes(nextStage);
   const rows=user.role==="sales_agent"
-   ? await sql`UPDATE deals SET stage=COALESCE(${b.stage||null},stage),agreed_price=COALESCE(${price},agreed_price),updated_at=now() WHERE id=${id} AND responsible_id=${user.id} RETURNING *`
-   : await sql`UPDATE deals SET stage=COALESCE(${b.stage||null},stage),agreed_price=COALESCE(${price},agreed_price),updated_at=now() WHERE id=${id} RETURNING *`;
+   ? await sql`UPDATE deals SET stage=${nextStage},agreed_price=COALESCE(${price},agreed_price),closed_at=CASE WHEN ${closed} THEN COALESCE(closed_at,now()) ELSE null END,updated_at=now() WHERE id=${id} AND responsible_id=${user.id} RETURNING *`
+   : await sql`UPDATE deals SET stage=${nextStage},agreed_price=COALESCE(${price},agreed_price),closed_at=CASE WHEN ${closed} THEN COALESCE(closed_at,now()) ELSE null END,updated_at=now() WHERE id=${id} RETURNING *`;
   if(!rows.length)return fail("not_found",404);
-  await audit(sql,user,"deal_updated","deal",id,{stage:b.stage||null});
+  await audit(sql,user,"deal_updated","deal",id,{previous_stage:previous,stage:nextStage});
+  if(nextStage==="closed_won")await audit(sql,user,"property_closed","property",current[0].property_id,{deal_id:id,deal_type:current[0].deal_type});
   return json({deal:rows[0]});
  }
  return fail("not_found",404);
