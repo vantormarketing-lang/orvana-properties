@@ -410,3 +410,26 @@
  .admin-home-button svg{width:14px;height:14px}
 }
 @media(prefers-reduced-motion:reduce){.admin-section-open .admin-view.active{animation:none}}
+
+
+/* Put the section back arrow at the far left of the top header. */
+.site-header.admin-header .header-actions{display:flex;align-items:center;gap:10px}
+.site-header.admin-header .admin-home-button{
+ width:38px;height:38px;min-width:38px;min-height:38px;padding:0;
+ display:inline-flex;align-items:center;justify-content:center;
+ border:1px solid rgba(255,173,114,.3);border-radius:9px;
+ background:rgba(255,255,255,.035);color:#f4e5d7;cursor:pointer;
+}
+.site-header.admin-header .admin-home-button svg{
+ width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;
+ stroke-linecap:round;stroke-linejoin:round;
+}
+.site-header.admin-header .admin-home-button:hover{
+ border-color:rgba(255,173,114,.7);background:rgba(255,138,36,.12);
+}
+.site-header.admin-header .admin-home-button[hidden],
+.site-header.admin-header #languageToggle[hidden],
+.site-header.admin-header #logoutButton[hidden]{display:none!important}
+@media(max-width:600px){
+ .site-header.admin-header .admin-home-button{width:35px;height:35px;min-width:35px;min-height:35px}
+}
