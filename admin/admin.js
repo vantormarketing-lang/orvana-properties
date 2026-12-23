@@ -10,7 +10,7 @@ function setLanguage(next){
  document.documentElement.lang=language;document.documentElement.dir=en?"ltr":"rtl";
  try{localStorage.setItem("orvana-pro-language",language)}catch{}
  document.querySelectorAll("[data-i18n]").forEach(el=>{if(d[el.dataset.i18n]!==undefined)el.textContent=d[el.dataset.i18n]});
- const t=$("#languageToggle");t.textContent=en?"AR":"EN";t.title=d.switch;document.title=en?"ORVANA PRO | Management":"ORVANA PRO | الإدارة";
+ const t=$("#languageToggle");t.textContent=en?"AR":"EN";t.title=d.switch;document.title=en?"ORVANA | Management":"ORVANA | الإدارة";
  const label=(form,index,value)=>{const el=form?.querySelectorAll("label")[index];if(el&&el.firstChild?.nodeType===3)el.firstChild.textContent=value;};
  $("#authTitle").textContent=$("#setupForm").hidden?(en?"Management sign in":"تسجيل دخول الإدارة"):(en?"Create owner account":"إنشاء حساب المالك");
  $("#authDescription").textContent=en?"Access is limited to authorized ORVANA team members.":"الدخول مخصص لأعضاء فريق ORVANA المصرح لهم.";
