@@ -18,11 +18,11 @@
    <defs><linearGradient id="orvanaMarkGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffad32"/><stop offset=".55" stop-color="#ff7900"/><stop offset="1" stop-color="#b94b0c"/></linearGradient></defs>
    <path d="M5 78 43 10 55 10 68 33 56 49 47 33 24 78Z" fill="url(#orvanaMarkGradient)"/><path d="M53 10 96 78H58L47 60H68L54 37 64 21Z" fill="url(#orvanaMarkGradient)"/><path d="M29 68H49L56 78H22Z" fill="#d95e0d"/>
   </svg><span class="wordmark-name">ORVANA</span><span class="brand-divider">|</span><small class="brand-product">PRO</small></a>
-    <nav><a href="#listings">العقارات</a><a href="#how">كيف نعمل</a><a href="#owner">اعرض عقارك</a></nav>
-    <a class="button button-small" href="#owner">اعرض عقارك</a>
+    <nav><a href="#listings" data-i18n="navListings">العقارات</a><a href="#how" data-i18n="navHow">كيف نعمل</a><a href="#owner" data-i18n="navOwner">اعرض عقارك</a></nav>
+    <div class="header-actions"><button class="language-toggle" id="languageToggle" type="button" aria-label="Switch language">EN</button><a class="button button-small" href="#owner" data-i18n="navOwner">اعرض عقارك</a></div>
   </header>
   <main>
-    <section class="hero">
+    <section class="hero intro-animation">
       <div class="hero-copy">
         <p class="eyebrow">REAL ESTATE, REFINED</p>
         <h1>المكان الصح<br><em>يبدأ بقرار صح.</em></h1>
@@ -38,7 +38,7 @@
     <section class="section" id="listings">
       <div class="section-heading"><div><p class="eyebrow">OUR COLLECTION</p><h2>عقارات مختارة</h2></div><p>تصفح العقارات المتاحة، أو تواصل مع فريقنا لمساعدتك في الاختيار.</p></div>
       <div class="filters">
-        <input id="searchInput" type="search" placeholder="ابحث بالمنطقة أو اسم العقار">
+        <input id="searchInput" type="search" placeholder="ابحث بالمنطقة أو اسم العقار" data-i18n-placeholder="searchPlaceholder">
         <select id="typeFilter" aria-label="نوع العقار"><option value="">كل الأنواع</option><option>شقة</option><option>فيلا</option><option>محل تجاري</option><option>أرض</option></select>
         <select id="dealFilter" aria-label="نوع العملية"><option value="">بيع وإيجار</option><option value="بيع">بيع</option><option value="إيجار">إيجار</option></select>
       </div>
