@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }) {
   const dealType = dealTypes.get(String(body.dealType || ""));
   const details = String(body.details || "").trim().slice(0, 1200);
   const authorization = body.authorization === true || body.authorization === "on";
-  const rawPrice = String(body.price || "").replace(/[,،\s]/g, "");
+  const rawPrice = String(body.price === null || body.price === undefined ? "" : body.price).replace(/[,،\s]/g, "");
   const price = rawPrice ? parseNumeric(rawPrice, MAX_MONEY) : null;
 
   if (!ownerName || !ownerPhone || !location || !propertyType || !dealType || !authorization)
