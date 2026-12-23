@@ -93,7 +93,7 @@ function applyLanguage(next){
 }
 function animateIntro(){
  document.querySelectorAll("[data-fall-text]").forEach(el=>{
-  const raw=el.textContent.trim();const parts=language==="ar"?raw.split(/\s+/):[...raw];
+  const raw=el.textContent.trim();const parts=raw.split(/\s+/);
   el.textContent="";
   parts.forEach((part,i)=>{const span=document.createElement("span");span.className="fall-unit";span.textContent=part;span.style.setProperty("--fall-delay",(i*75)+"ms");el.append(span);if(i<parts.length-1)el.append(document.createTextNode(" "));});
  });
