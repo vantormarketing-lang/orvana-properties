@@ -59,6 +59,7 @@ export async function audit(sql,user,action,type,id,details={}){
  await sql`INSERT INTO audit_logs(actor_id,action,entity_type,entity_id,details) VALUES(${user.id},${action},${type},${String(id)},${JSON.stringify(details)}::jsonb)`;
  const events={
   viewing_created:["تمت جدولة معاينة جديدة","تمت إضافة موعد معاينة جديد إلى جدول ORVANA."],
+  lead_created:["استفسار عميل جديد","تم تسجيل استفسار عميل جديد داخل الإدارة."],
   followup_created:["تمت إضافة متابعة جديدة","تم تسجيل متابعة جديدة لأحد العملاء."],
   deal_created:["تم إنشاء صفقة جديدة","تمت إضافة صفقة جديدة إلى مسار التفاوض."],
   deal_updated:["تم تحديث صفقة","تم تحديث مرحلة إحدى الصفقات."],
