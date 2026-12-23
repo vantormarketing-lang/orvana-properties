@@ -6,7 +6,7 @@ export const fail = (code,status=400) => json({error:code},status);
 export const bytesToHex = (bytes) => [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,"0")).join("");
 export const randomHex = (n=32) => { const b=new Uint8Array(n); crypto.getRandomValues(b); return bytesToHex(b); };
 export async function digest(value){return bytesToHex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)));}
-export async function passwordHash(password,salt,iterations=310000){
+export async function passwordHash(password,salt,iterations=100000){
  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations,hash:"SHA-256"},key,256);
  return bytesToHex(bits);
