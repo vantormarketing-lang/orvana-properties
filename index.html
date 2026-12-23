@@ -44,14 +44,14 @@
 
     <section class="owner-section" id="owner">
       <div><p class="eyebrow">LIST WITH ORVANA</p><h2>عندك عقار؟<br><em>خلّي فريقنا يتولى عرضه.</em></h2><p>ابعت بيانات العقار، وفريق ORVANA يراجع التفاصيل ويتواصل معاك قبل نشر أي إعلان.</p></div>
-      <form id="ownerForm" class="owner-form">
+      <form id="ownerForm" class="owner-form"><input name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px">
         <label>اسم المالك<input name="ownerName" required maxlength="100" placeholder="الاسم بالكامل"></label>
         <label>رقم التواصل<input name="phone" required inputmode="tel" maxlength="30" placeholder="رقم الهاتف"></label>
         <label>المنطقة<input name="location" required maxlength="120" placeholder="مثال: الإسماعيلية - حي ..."></label>
         <div class="form-row"><label>نوع العقار<select name="propertyType" required><option value="">اختر</option><option>شقة</option><option>فيلا</option><option>محل تجاري</option><option>أرض</option><option>مكتب</option></select></label><label>الغرض<select name="dealType" required><option value="">اختر</option><option>بيع</option><option>إيجار</option></select></label></div>
         <label>السعر المطلوب (اختياري)<input name="price" inputmode="numeric" placeholder="السعر بالجنيه المصري"></label>
         <label>تفاصيل العقار<textarea name="details" rows="3" maxlength="1200" placeholder="المساحة، عدد الغرف، التشطيب وأي تفاصيل مهمة"></textarea></label>
-        <label class="consent"><input type="checkbox" required> أؤكد أن لدي الحق في تقديم بيانات هذا العقار، وأوافق على تواصل فريق ORVANA معي لمراجعتها. لا يعني الإرسال نشر العقار تلقائيًا.</label>
+        <label class="consent"><input name="authorization" type="checkbox" required> أؤكد أن لدي الحق في تقديم بيانات هذا العقار، وأوافق على تواصل فريق ORVANA معي لمراجعتها. لا يعني الإرسال نشر العقار تلقائيًا.</label>
         <button class="button" type="submit">إرسال العقار للمراجعة</button>
         <p id="formMessage" class="form-message" role="status"></p>
       </form>
