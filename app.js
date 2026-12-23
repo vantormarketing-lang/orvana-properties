@@ -138,7 +138,23 @@ function animateHeadingWords(){
 }
 
 function animateIntro(){
- document.querySelectorAll("[data-fall-text]").forEach(el=>{const parts=el.textContent.trim().split(/\s+/);el.textContent="";parts.forEach((part,i)=>{const span=document.createElement("span");span.className="fall-unit";span.textContent=part;span.style.setProperty("--fall-delay",(i*75)+"ms");el.append(span);if(i<parts.length-1)el.append(document.createTextNode(" "));});});
+ document.querySelectorAll("[data-fall-text]").forEach(el=>{
+  const content=el.textContent.trim();el.textContent="";
+  if(language==="en"){
+   Array.from(content).forEach((character,i)=>{
+    if(/\\s/.test(character)){el.append(document.createTextNode(character));return;}
+    const span=document.createElement("span");span.className="fall-unit";span.textContent=character;
+    span.style.setProperty("--fall-delay",(i*32)+"ms");el.append(span);
+   });
+  }else{
+   const words=content.split(/\\s+/);
+   words.forEach((word,i)=>{
+    const span=document.createElement("span");span.className="fall-unit";span.textContent=word;
+    span.style.setProperty("--fall-delay",(i*85)+"ms");el.append(span);
+    if(i<words.length-1)el.append(document.createTextNode(" "));
+   });
+  }
+ });
 }
 function formatPrice(price,currency="EGP",deal="sale"){
  const d=dictionaries[language];if(price===null||price===undefined)return d.priceContact;
