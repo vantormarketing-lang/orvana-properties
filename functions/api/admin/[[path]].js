@@ -164,9 +164,21 @@ export async function onRequest({request,env}){
   await audit(sql,user,"followup_created","follow_up",rows[0].id);return json({followup:rows[0]},201);
  }
  if(resource==="followups"&&request.method==="PATCH"&&id){
-  if(!["done","cancelled","open"].includes(b.status))return fail("invalid_status");
-  const rows=user.role==="sales_agent" ? await sql`UPDATE follow_ups SET status=${b.status},completed_at=CASE WHEN ${b.status}='done' THEN now() ELSE null END WHERE id=${id} AND assigned_to=${user.id} RETURNING *` : await sql`UPDATE follow_ups SET status=${b.status},completed_at=CASE WHEN ${b.status}='done' THEN now() ELSE null END WHERE id=${id} RETURNING *`;
-  if(!rows.length)return fail("not_found",404);await audit(sql,user,"followup_updated","follow_up",id,{status:b.status});return json({followup:rows[0]});
+  const status=b.status===undefined?null:(["done","cancelled","open"].includes(b.status)?b.status:null);
+  if(b.status!==undefined&&!status)return fail("invalid_status");
+  const dueAt=b.due_at===undefined?null:new Date(b.due_at);
+  if(b.due_at!==undefined&&Number.isNaN(dueAt.getTime()))return fail("invalid_followup_date");
+  const note=b.note===undefined?null:asText(b.note,1000);
+  if(b.note!==undefined&&!note)return fail("invalid_followup_note");
+  const leadId=b.lead_id===undefined?null:asText(b.lead_id,80);
+  if(b.lead_id!==undefined&&!leadId)return fail("invalid_followup_lead");
+  if(user.role==="sales_agent"&&leadId){const owned=await sql`SELECT id FROM leads WHERE id=${leadId} AND assigned_to=${user.id} LIMIT 1`;if(!owned.length)return fail("permission_denied",403);}
+  let assignedTo=null;
+  if(user.role!=="sales_agent"&&b.assigned_to!==undefined){const requested=asText(b.assigned_to,80)||user.id;const member=await sql`SELECT id FROM team_members WHERE id=${requested} AND role='sales_agent' AND is_active=true LIMIT 1`;if(requested!==user.id&&!member.length)return fail("invalid_assignee",400);assignedTo=requested;}
+  const rows=user.role==="sales_agent"
+   ? await sql`UPDATE follow_ups SET due_at=COALESCE(${dueAt},due_at),note=COALESCE(${note},note),lead_id=COALESCE(${leadId},lead_id),status=COALESCE(${status},status),completed_at=CASE WHEN ${status}='done' THEN now() WHEN ${status} IN ('open','cancelled') THEN null ELSE completed_at END WHERE id=${id} AND assigned_to=${user.id} RETURNING *`
+   : await sql`UPDATE follow_ups SET due_at=COALESCE(${dueAt},due_at),note=COALESCE(${note},note),lead_id=COALESCE(${leadId},lead_id),assigned_to=COALESCE(${assignedTo},assigned_to),status=COALESCE(${status},status),completed_at=CASE WHEN ${status}='done' THEN now() WHEN ${status} IN ('open','cancelled') THEN null ELSE completed_at END WHERE id=${id} RETURNING *`;
+  if(!rows.length)return fail("not_found",404);await audit(sql,user,"followup_updated","follow_up",id,{status:status||"details_updated"});return json({followup:rows[0]});
  }
  if(resource==="deals"&&request.method==="POST"){
   const propertyId=asText(b.property_id,80),leadId=asText(b.lead_id,80),dealType=asText(b.deal_type,10);
