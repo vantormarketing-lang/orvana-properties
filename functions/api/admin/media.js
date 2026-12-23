@@ -1,14 +1,16 @@
 import { neon } from "@neondatabase/serverless";
+import { PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import { storageClient } from "../../_lib/storage.js";
 import { requireUser, sameOrigin, json, fail, audit } from "../../_lib/admin-auth.js";
 
 export async function onRequestPost({request,env}){
  if(!env.DATABASE_URL)return fail("database_not_configured",503);
- if(!env.PROPERTY_MEDIA)return fail("media_storage_not_configured",503);
  if(!sameOrigin(request))return fail("origin_not_allowed",403);
  const auth=await requireUser(request,env,["owner_admin","reviewer"]);if(auth.error)return auth.error;
+ let storage;try{storage=storageClient(env)}catch{return fail("media_storage_not_configured",503)}
  let form;try{form=await request.formData()}catch{return fail("invalid_form_data")}
  const propertyId=String(form.get("property_id")||"").trim(),file=form.get("file");
- if(!propertyId||!file||typeof file.stream!=="function")return fail("missing_file_or_property");
+ if(!propertyId||!file||typeof file.arrayBuffer!=="function")return fail("missing_file_or_property");
  const allowed={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","video/mp4":"mp4"};
  if(!allowed[file.type])return fail("unsupported_media_type",415);
  if(file.size<1||file.size>12*1024*1024)return fail("file_size_limit",413);
@@ -23,14 +25,21 @@ export async function onRequestPost({request,env}){
  const key=propertyId+"/"+crypto.randomUUID()+"."+allowed[file.type];
  let databaseRowCreated=false;
  try{
-  await env.PROPERTY_MEDIA.put(key,file.stream(),{httpMetadata:{contentType:file.type,cacheControl:"public, max-age=31536000, immutable"}});
+  await storage.client.send(new PutObjectCommand({
+   Bucket:storage.bucket,
+   Key:key,
+   Body:await file.arrayBuffer(),
+   ContentLength:file.size,
+   ContentType:file.type,
+   CacheControl:"public, max-age=31536000, immutable"
+  }));
   const isCover=String(form.get("is_cover")||"") === "true";
   const rows=await sql`WITH clear_cover AS (UPDATE property_media SET is_cover=false WHERE property_id=${propertyId} AND ${isCover} RETURNING id) INSERT INTO property_media(property_id,storage_key,media_type,alt_text,is_cover) VALUES(${propertyId},${key},${file.type.startsWith("video/")?"video":"image"},${String(form.get("alt_text")||"").slice(0,180)||null},${isCover}) RETURNING id,storage_key,media_type,is_cover`;
   databaseRowCreated=true;
   await audit(sql,auth.user,"property_media_uploaded","property",propertyId,{media_id:rows[0].id});
   return json({media:{...rows[0],url:"/api/media/"+key}},201);
  }catch(error){
-  if(!databaseRowCreated){try{await env.PROPERTY_MEDIA.delete(key)}catch{}}
+  if(!databaseRowCreated){try{await storage.client.send(new DeleteObjectCommand({Bucket:storage.bucket,Key:key}))}catch{}}
   console.error("property_media_upload_failed",error?.message);return fail("media_upload_failed",500);
  }
 }
