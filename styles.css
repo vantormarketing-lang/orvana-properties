@@ -118,3 +118,53 @@ body{
 .property-art span{border:0!important;outline:0!important;box-shadow:none!important}
 button:not(.button):not(.language-toggle),.property-art span{outline:0}
 @media(max-width:800px){.header-actions{gap:10px}.language-toggle{min-width:40px;height:35px;margin-inline-end:5px;padding:0 10px!important}.site-header>.button{display:none}}
+
+
+/* Cinematic ORVANA signature layered over the hero film */
+.hero-brand-signature{
+ position:absolute;z-index:3;inset:0;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:12px;pointer-events:none;
+ color:#f3d6b6;text-align:center;direction:ltr;
+}
+.hero-brand-mark{
+ width:clamp(42px,5vw,66px);height:auto;overflow:visible;
+ color:#ffad72;opacity:0;transform:translateY(12px) scale(.88);
+ filter:drop-shadow(0 0 0 rgba(255,153,83,0));
+ animation:orvana-mark-reveal 7.5s ease-in-out infinite;
+}
+.hero-brand-name{
+ font:400 clamp(25px,3.3vw,43px)/1 'Lato',Arial,sans-serif;
+ letter-spacing:.32em;padding-left:.32em;
+ color:#f4dfc9;opacity:0;transform:translateY(10px);
+ text-shadow:0 2px 22px rgba(0,0,0,.5),0 0 22px rgba(255,157,92,.22);
+ animation:orvana-name-reveal 7.5s ease-in-out infinite;
+}
+.hero-brand-caption{
+ margin-top:1px;font:700 8px/1.4 'Lato',Arial,sans-serif;
+ letter-spacing:.34em;padding-left:.34em;color:#f2c59e;
+ opacity:0;transform:translateY(7px);
+ animation:orvana-caption-reveal 7.5s ease-in-out infinite;
+}
+@keyframes orvana-mark-reveal{
+ 0%,8%{opacity:0;transform:translateY(12px) scale(.88);filter:drop-shadow(0 0 0 rgba(255,153,83,0))}
+ 18%,55%{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 0 15px rgba(255,153,83,.55))}
+ 70%,100%{opacity:0;transform:translateY(-7px) scale(1.04);filter:drop-shadow(0 0 0 rgba(255,153,83,0))}
+}
+@keyframes orvana-name-reveal{
+ 0%,18%{opacity:0;transform:translateY(10px);letter-spacing:.42em}
+ 28%,55%{opacity:1;transform:translateY(0);letter-spacing:.32em}
+ 70%,100%{opacity:0;transform:translateY(-6px);letter-spacing:.38em}
+}
+@keyframes orvana-caption-reveal{
+ 0%,26%{opacity:0;transform:translateY(7px)}
+ 35%,53%{opacity:.82;transform:translateY(0)}
+ 68%,100%{opacity:0;transform:translateY(-4px)}
+}
+@media(max-width:800px){
+ .hero-brand-signature{gap:9px}
+ .hero-brand-name{font-size:27px;letter-spacing:.25em;padding-left:.25em}
+ .hero-brand-caption{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-brand-mark,.hero-brand-name,.hero-brand-caption{animation:none;opacity:1;transform:none}
+}
