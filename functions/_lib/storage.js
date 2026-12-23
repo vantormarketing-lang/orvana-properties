@@ -15,6 +15,9 @@ export function storageClient(env) {
       endpoint,
       region,
       forcePathStyle: true,
+      // Neon documents this setting to avoid checksum headers that can
+      // make S3-compatible uploads fail with real request bodies.
+      requestChecksumCalculation: "WHEN_REQUIRED",
       credentials: { accessKeyId, secretAccessKey },
     }),
     bucket: String(env.NEON_STORAGE_BUCKET),
