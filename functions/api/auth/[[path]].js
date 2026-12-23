@@ -16,10 +16,12 @@ export async function onRequest({request,env}){
  if(request.method==="POST"&&!sameOrigin(request))return fail("origin_not_allowed",403);
  if(request.method==="POST"&&action==="setup"){
   if(!env.OWNER_SETUP_TOKEN)return fail("setup_not_configured",503);
-  const ip=request.headers.get("CF-Connecting-IP")||"unknown";
-  if(!await rateLimit(sql,"setup:"+ip,5,60))return fail("rate_limited",429);
   let b;try{b=await request.json()}catch{return fail("invalid_json")}
-  if(!b.setupToken||b.setupToken!==env.OWNER_SETUP_TOKEN)return fail("invalid_setup_token",403);
+  if(!b.setupToken||b.setupToken!==env.OWNER_SETUP_TOKEN){
+   const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+   if(!await rateLimit(sql,"setup:"+ip,5,60))return fail("rate_limited",429);
+   return fail("invalid_setup_token",403);
+  }
   const count=await sql`SELECT count(*)::int AS n FROM team_members`;
   if(Number(count[0].n)>0)return fail("setup_already_completed",409);
   const name=String(b.name||"").trim().slice(0,100),email=String(b.email||"").trim().toLowerCase(),password=String(b.password||"");
