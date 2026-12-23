@@ -131,3 +131,36 @@
 .admin-security>span{width:24px;height:24px;display:grid;place-items:center;flex:none;border-radius:50%;background:rgba(255,146,73,.16);color:#ffb77f;font-weight:800}
 .admin-security b{font-size:12px;color:#f3d5bb}
 .admin-security p{font-size:11px;line-height:1.9;color:#bba998;margin:5px 0 0}
+
+
+/* ORVANA signature sits centered directly beneath the overview module tiles. */
+.admin-view#view-overview>.admin-brand-stage{min-height:150px;margin:12px 0 0;perspective:900px}
+.admin-view#view-overview>.admin-brand-stage .admin-brand-title{font-size:clamp(48px,7vw,82px);gap:clamp(7px,1.5vw,17px)}
+.admin-view#view-overview>.admin-brand-stage .admin-brand-title span{
+ opacity:0;transform:translateY(-72px) rotateX(35deg) scale(.82);
+ animation:orvana-letter-drop .9s cubic-bezier(.16,.82,.22,1) forwards,orvana-admin-glow 3.8s ease-in-out 1.3s infinite alternate;
+ animation-delay:calc(var(--letter-index)*150ms),1.3s;
+}
+@keyframes orvana-letter-drop{
+ 0%{opacity:0;transform:translateY(-72px) rotateX(35deg) scale(.82)}
+ 65%{opacity:1;transform:translateY(8px) rotateX(-8deg) scale(1.04)}
+ 100%{opacity:1;transform:translateY(0) rotateX(0) scale(1)}
+}
+@media(max-width:700px){
+ .admin-view#view-overview>.admin-brand-stage{min-height:110px;margin-top:8px}
+ .admin-view#view-overview>.admin-brand-stage .admin-brand-title{font-size:clamp(42px,12vw,62px);gap:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ .admin-view#view-overview>.admin-brand-stage .admin-brand-title span{opacity:1;transform:none;animation:none}
+}
+
+/* Exit uses the same control height as the language toggle; width follows its label. */
+.site-header.admin-header .admin-exit{
+ width:auto!important;min-width:0!important;height:38px!important;min-height:38px!important;
+ padding:0 13px!important;gap:6px!important;font-size:11px!important;letter-spacing:.04em!important;
+ border-radius:9px!important;white-space:nowrap;
+}
+.site-header.admin-header .admin-exit svg{display:none!important}
+@media(max-width:800px){
+ .site-header.admin-header .admin-exit{height:35px!important;min-height:35px!important;padding:0 10px!important;font-size:10px!important}
+}
