@@ -37,12 +37,12 @@ export async function onRequest({request,env}){
   if(candidate!==row.password_hash)return fail("invalid_credentials",401);
   const token=randomHex(32),tokenHash=await digest(token);
   await sql`INSERT INTO admin_sessions(member_id,token_hash,expires_at) VALUES(${row.id},${tokenHash},now()+interval '12 hours')`;
-  return json({ok:true},{headers:{"Set-Cookie":secureCookie("orvana_admin",token,43200)}});
+  return json({ok:true},200,{"Set-Cookie":secureCookie("orvana_admin",token,43200)});
  }
  if(request.method==="POST"&&action==="logout"){
   const token=cookie(request,"orvana_admin");
   if(token)await sql`DELETE FROM admin_sessions WHERE token_hash=${await digest(token)}`;
-  return json({ok:true},{headers:{"Set-Cookie":clearCookie("orvana_admin")}});
+  return json({ok:true},200,{"Set-Cookie":clearCookie("orvana_admin")});
  }
  return fail("not_found",404);
 }
