@@ -45,7 +45,7 @@ export async function onRequest({request,env}){
  }
  if(request.method!=="POST"&&!["PATCH","DELETE"].includes(request.method))return fail("method_not_allowed",405);
  if(!sameOrigin(request))return fail("origin_not_allowed",403);
- if(user.role==="sales_agent"&&!["leads","viewings","followups"].includes(resource))return fail("permission_denied",403);
+ if(user.role==="sales_agent"&&!["leads","viewings","followups","deals"].includes(resource))return fail("permission_denied",403);
  let b={};if(request.method!=="DELETE"){try{b=await request.json()}catch{return fail("invalid_json")}}
  if(resource==="submissions"&&request.method==="PATCH"&&id&&b.action==="convert"){
   const source=await sql`SELECT * FROM property_submissions WHERE id=${id} AND review_status='verified' LIMIT 1`;
