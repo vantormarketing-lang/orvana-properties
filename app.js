@@ -349,11 +349,11 @@ function loadAreaExplorerLeaflet(){
  if(areaExplorerLeafletPromise)return areaExplorerLeafletPromise;
  areaExplorerLeafletPromise=new Promise((resolve,reject)=>{
   const script=document.createElement("script");
-  script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+  script.src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
   script.integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";
-  script.crossOrigin="";
+  script.crossOrigin="anonymous";
   script.onload=()=>window.L?resolve(window.L):reject(new Error("Leaflet did not initialize"));
-  script.onerror=()=>reject(new Error("تعذر تحميل مكتبة الخريطة"));
+  script.onerror=()=>{areaExplorerLeafletPromise=null;reject(new Error("تعذر تحميل مكتبة الخريطة"));};
   document.head.appendChild(script);
  });
  return areaExplorerLeafletPromise;
@@ -362,40 +362,72 @@ function setAreaExplorerMapStatus(message){
  const status=document.querySelector("#areaExplorerMapStatus");
  if(status)status.textContent=message;
 }
+const areaExplorerKnownPlaces={
+ "القاهرة":[30.0444,31.2357],"cairo":[30.0444,31.2357],
+ "الجيزة":[30.0131,31.2089],"giza":[30.0131,31.2089],
+ "الإسكندرية":[31.2001,29.9187],"اسكندرية":[31.2001,29.9187],"alexandria":[31.2001,29.9187],
+ "دمنهور":[31.0341,30.4682],"damanhur":[31.0341,30.4682],
+ "البحيرة":[30.8481,30.3436],"beheira":[30.8481,30.3436],
+ "طنطا":[30.7865,31.0004],"tanta":[30.7865,31.0004],
+ "المنصورة":[31.0409,31.3785],"mansoura":[31.0409,31.3785],
+ "دمياط":[31.4175,31.8144],"damietta":[31.4175,31.8144],
+ "بورسعيد":[31.2653,32.3019],"port said":[31.2653,32.3019],
+ "الإسماعيلية":[30.5965,32.2715],"ismailia":[30.5965,32.2715],
+ "السويس":[29.9668,32.5498],"suez":[29.9668,32.5498],
+ "الفيوم":[29.3084,30.8428],"faiyum":[29.3084,30.8428],
+ "بني سويف":[29.0661,31.0994],"beni suef":[29.0661,31.0994],
+ "المنيا":[28.1099,30.7503],"minya":[28.1099,30.7503],
+ "أسيوط":[27.1809,31.1837],"asyut":[27.1809,31.1837],
+ "سوهاج":[26.5569,31.6948],"sohag":[26.5569,31.6948],
+ "قنا":[26.1551,32.716],"qena":[26.1551,32.716],
+ "الأقصر":[25.6872,32.6396],"luxor":[25.6872,32.6396],
+ "أسوان":[24.0889,32.8998],"aswan":[24.0889,32.8998],
+ "شرم الشيخ":[27.9158,34.3299],"sharm el sheikh":[27.9158,34.3299],
+ "الغردقة":[27.2579,33.8116],"hurghada":[27.2579,33.8116]
+};
+async function findAreaExplorerCoordinates(location){
+ const normalized=location.trim().toLowerCase().replace(/[،,]/g," ").replace(/\s+/g," ");
+ const known=areaExplorerKnownPlaces[normalized];
+ if(known)return known;
+ const response=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(location)+"&count=10&language=ar&format=json");
+ if(!response.ok)throw new Error("Geocoding service unavailable");
+ const data=await response.json();
+ const results=data.results||[];
+ const egypt=results.find(item=>(item.country_code||"").toUpperCase()==="EG")||results[0];
+ return egypt?[Number(egypt.latitude),Number(egypt.longitude)]:null;
+}
 async function showAreaExplorerLocation(location){
  const mapElement=document.querySelector("#areaExplorerMap");
- const external=document.querySelector("#areaExplorerMapExternal");
  if(!mapElement||!location)return;
  areaExplorerCurrentLocation=location;
  const request=++areaExplorerGeocodeRequest;
- setAreaExplorerMapStatus(language==="ar"?"جارٍ تحديد موقع "+location+"...":"Finding "+location+"...");
- if(external)external.href="https://www.openstreetmap.org/search?query="+encodeURIComponent(location+", Egypt");
+ setAreaExplorerMapStatus(language==="ar"?"جارٍ عرض "+location+" على الخريطة...":"Showing "+location+" on the map...");
  try{
   const L=await loadAreaExplorerLeaflet();
   if(!areaExplorerMapInstance){
-   areaExplorerMapInstance=L.map(mapElement,{scrollWheelZoom:false}).setView([26.8206,30.8025],6);
-   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(areaExplorerMapInstance);
+   areaExplorerMapInstance=L.map(mapElement,{scrollWheelZoom:false,preferCanvas:true}).setView([26.8206,30.8025],6);
+   const tiles=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});
+   tiles.on("tileerror",()=>setAreaExplorerMapStatus(language==="ar"?"الخريطة ظاهرة، لكن تعذر تحميل بعض تفاصيلها. حاول بعد قليل.":"The map is visible, but some map tiles could not load."));
+   tiles.addTo(areaExplorerMapInstance);
   }
   requestAnimationFrame(()=>areaExplorerMapInstance?.invalidateSize());
-  const response=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(location+", Egypt"),{headers:{Accept:"application/json"}});
-  if(!response.ok)throw new Error("تعذر البحث عن المنطقة");
-  const results=await response.json();
+  let point=null;
+  try{point=await findAreaExplorerCoordinates(location);}catch(_){}
   if(request!==areaExplorerGeocodeRequest)return;
-  if(!results.length){
+  if(!point){
    areaExplorerMapInstance.setView([26.8206,30.8025],6);
    if(areaExplorerMarker){areaExplorerMapInstance.removeLayer(areaExplorerMarker);areaExplorerMarker=null;}
-   setAreaExplorerMapStatus(language==="ar"?"لم نحدد إحداثيات دقيقة لهذه المنطقة. استخدم رابط فتح الخريطة للبحث عنها.":"Exact coordinates were not found. Use the external map link to search.");
+   setAreaExplorerMapStatus(language==="ar"?"الخريطة تعمل داخل الموقع. لم نتمكن من تحديد إحداثيات هذه المنطقة بدقة.":"The embedded map is ready, but exact coordinates for this area were not found.");
    return;
   }
-  const point=[Number(results[0].lat),Number(results[0].lon)];
   areaExplorerMapInstance.setView(point,13);
   if(areaExplorerMarker)areaExplorerMarker.setLatLng(point);
   else areaExplorerMarker=L.marker(point).addTo(areaExplorerMapInstance);
   areaExplorerMarker.bindPopup(location).openPopup();
-  setAreaExplorerMapStatus(language==="ar"?"الموقع المحدد: "+location:"Selected area: "+location);
+  setAreaExplorerMapStatus(language==="ar"?"الموقع المحدد على الخريطة: "+location:"Selected on map: "+location);
  }catch(error){
   if(request!==areaExplorerGeocodeRequest)return;
-  setAreaExplorerMapStatus(language==="ar"?"تعذر تحميل الخريطة الآن. يمكنك فتح المنطقة مباشرة من الرابط أسفلها.":"The map could not load. Open the area directly using the link below.");
+  setAreaExplorerMapStatus(language==="ar"?"تعذر تحميل مكوّن الخريطة. أعد فتح الصفحة بعد لحظات.":"The map component could not load. Please reopen this page shortly.");
  }
 }
 function renderAreaExplorer(){
