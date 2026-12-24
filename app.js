@@ -69,9 +69,9 @@ function applyLanguage(next){
  const art=document.querySelector(".hero-art");if(art)art.setAttribute("aria-label",d.artLabel);
  const foot=document.querySelectorAll(".hero-foot span");if(foot[0])foot[0].textContent=d.curated;if(foot[1])foot[1].textContent=d.services;
  put("#listings .section-heading .eyebrow",d.collection);put("#listings .section-heading h2",d.listTitle);put("#listings .section-heading>p",d.listIntro);
- put("#owner .eyebrow",d.listWith);put("#owner h2",d.ownerHeading);
- const ownerHeading=document.querySelector("#owner h2");if(ownerHeading)ownerHeading.innerHTML=language==="ar"?'عندك عقار؟<br><em>خلّي فريقنا يتولى عرضه.</em>':'Own a property?<br><em>Let our team present it.</em>';
- put("#owner>div>p:not(.eyebrow)",d.ownerIntro);
+ put("#ownerPage .eyebrow",d.listWith);put("#ownerPage h2",d.ownerHeading);
+ const ownerHeading=document.querySelector("#ownerPage h2");if(ownerHeading)ownerHeading.innerHTML=language==="ar"?'عندك عقار؟<br><em>خلّي فريقنا يتولى عرضه.</em>':'Own a property?<br><em>Let our team present it.</em>';
+ put("#ownerPage .service-form-heading>p:not(.eyebrow)",d.ownerIntro);
  const benefitNodes=document.querySelectorAll(".owner-benefits article");
  const benefitKeys=[["benefitReview","benefitReviewText"],["benefitPresentation","benefitPresentationText"],["benefitFollowup","benefitFollowupText"]];
  benefitNodes.forEach((node,i)=>{const b=node.querySelector("b"),small=node.querySelector("small"),keys=benefitKeys[i];if(keys){if(b)b.textContent=d[keys[0]];if(small)small.textContent=d[keys[1]];}});
@@ -99,7 +99,7 @@ function applyLanguage(next){
   const type=form.querySelector('select[name="propertyType"]');if(type){const value=type.value;type.innerHTML='<option value="">'+d.choose+'</option>'+propertyTypes.map(t=>'<option value="'+t+'">'+d[t]+'</option>').join("");type.value=value;}
   const deal=form.querySelector('select[name="dealType"]');if(deal){const value=deal.value;deal.innerHTML='<option value="">'+d.choose+'</option><option value="sale">'+d.sale+'</option><option value="rent">'+d.rent+'</option>';deal.value=value;}
  }
- const inquiryTitle=document.querySelector("#inquiry h2");if(inquiryTitle)inquiryTitle.textContent=d.leadTitle;
+ const inquiryTitle=document.querySelector("#leadPage h2");if(inquiryTitle)inquiryTitle.textContent=d.leadTitle;
  const inquiryForm=document.querySelector("#leadForm");if(inquiryForm){
   const labels=inquiryForm.querySelectorAll("[data-lead-label]");
   const keys=["leadName","leadPhone","leadEmail","leadMessage"];
@@ -209,3 +209,32 @@ document.querySelector("#ownerForm")?.addEventListener("submit",async event=>{
 });
 let initialLanguage="ar";try{const saved=localStorage.getItem("orvana-pro-language");if(saved==="ar"||saved==="en")initialLanguage=saved}catch{}
 applyLanguage(initialLanguage);loadProperties();
+
+
+function openServicePage(pageId){
+ const page=document.getElementById(pageId);
+ if(!page)return;
+ document.querySelectorAll(".service-form-page").forEach(item=>{item.hidden=item!==page;});
+ document.body.classList.add("form-page-open");
+ history.pushState({orvanaService:pageId},"","#"+pageId);
+ window.scrollTo({top:0,behavior:"instant"});
+ const firstInput=page.querySelector("input:not([tabindex='-1']),select,textarea");
+ firstInput?.focus({preventScroll:true});
+}
+function closeServicePage(){
+ document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=true);
+ document.body.classList.remove("form-page-open");
+ if(location.hash==="#leadPage"||location.hash==="#ownerPage")history.replaceState(null,"",location.pathname+location.search);
+ document.querySelector("#inquiry")?.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.addEventListener("click",event=>{
+ const open=event.target.closest("[data-open-service]");
+ if(open){openServicePage(open.dataset.openService);return;}
+ if(event.target.closest("[data-close-service]"))closeServicePage();
+});
+window.addEventListener("popstate",()=>{
+ const pageId=location.hash.slice(1);
+ if(pageId==="leadPage"||pageId==="ownerPage")openServicePage(pageId);
+ else{document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=true);document.body.classList.remove("form-page-open");}
+});
+if(location.hash==="#leadPage"||location.hash==="#ownerPage")openServicePage(location.hash.slice(1));
