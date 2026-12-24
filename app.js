@@ -245,4 +245,4 @@ window.addEventListener("popstate",()=>{
  if(pageId==="leadPage"||pageId==="ownerPage"){const page=document.getElementById(pageId);document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=item!==page);document.body.classList.add("form-page-open");}
  else{document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=true);document.body.classList.remove("form-page-open");}
 });
-if(location.hash==="#leadPage"||location.hash==="#ownerPage")openServicePage(location.hash.slice(1));
+if(location.hash==="#leadPage"||location.hash==="#ownerPage"){const page=document.getElementById(location.hash.slice(1));document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=item!==page);document.body.classList.add("form-page-open");}
