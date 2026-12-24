@@ -247,7 +247,7 @@ document.addEventListener("click",e=>{
  const fav=e.target.closest("[data-favorite]");if(fav){e.preventDefault();e.stopPropagation();toggleFavorite(fav.dataset.favorite);return;}
  const cmp=e.target.closest("[data-compare]");if(cmp){e.preventDefault();e.stopPropagation();toggleCompare(cmp.dataset.compare);return;}
  const map=e.target.closest("[data-map-property]");if(map){e.preventDefault();showPropertyMap(properties.find(p=>p.id===map.dataset.mapProperty));return;}
- const dialogMap=e.target.closest("[data-dialog-map]");if(dialogMap){showPropertyMap(properties.find(p=>p.id===dialogMap.dataset.dialogMap));return;}
+ const dialogMap=e.target.closest("[data-dialog-map]");if(dialogMap){const property=properties.find(p=>p.id===dialogMap.dataset.dialogMap);closePropertyDialog();showPropertyMap(property);return;}
  if(e.target.closest("#dialogFavorite")&&activePropertyId){toggleFavorite(activePropertyId);return;}
  if(e.target.closest("#dialogCompare")&&activePropertyId){toggleCompare(activePropertyId);return;}
 });
