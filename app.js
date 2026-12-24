@@ -188,7 +188,7 @@ function updateClientTools(){
  if(favoritesToggle){favoritesToggle.setAttribute("aria-pressed",String(favoritesOnly));favoritesToggle.innerHTML=(language==="ar"?"عرض المفضلة":"Show favorites")+" <span id=\"favoritesCount\">"+favorites.size+"</span>";}
  const dock=document.querySelector("#compareDock"),open=document.querySelector("#openCompare"),compareCount=document.querySelector("#compareServiceCount");
  if(dock)dock.hidden=true;
- if(open)open.disabled=compareIds.length<2;
+ if(open){open.disabled=false;open.setAttribute("aria-disabled","false");}
  if(compareCount)compareCount.textContent=compareIds.length?("تم اختيار "+compareIds.length+" من 3 عقارات"):"اختار عقارين على الأقل من قائمة العقارات";
 }
 function toggleFavorite(id){
@@ -238,7 +238,7 @@ favoritesToggle?.addEventListener("click",()=>{favoritesOnly=!favoritesOnly;list
 document.querySelector("#clearFilters")?.addEventListener("click",()=>{[search,typeFilter,dealFilter,minPriceFilter,maxPriceFilter,minAreaFilter,maxAreaFilter,bedroomsFilter].forEach(el=>{if(el)el.value=""});favoritesOnly=false;listingLimit=6;updateClientTools();renderListings();});
 document.querySelector("#closeMapPanel")?.addEventListener("click",()=>{const p=document.querySelector("#mapPanel");p.hidden=true;document.querySelector("#propertyMapFrame").src="about:blank";});
 document.querySelector("#clearCompare")?.addEventListener("click",()=>{compareIds=[];updateClientTools();renderListings();});
-document.querySelector("#openCompare")?.addEventListener("click",renderCompare);
+document.querySelector("#openCompare")?.addEventListener("click",()=>{if(compareIds.length<2){const status=document.querySelector("#compareServiceCount");if(status)status.textContent="اختار عقارين على الأقل من قائمة العقارات أولاً";document.querySelector("#listings")?.scrollIntoView({behavior:"smooth",block:"start"});return;}renderCompare();});
 
 document.querySelector("#loadMoreProperties")?.addEventListener("click",()=>{listingLimit+=6;renderListings();});
 document.addEventListener("click",e=>{
