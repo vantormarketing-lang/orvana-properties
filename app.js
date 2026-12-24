@@ -268,7 +268,7 @@ function renderPropertyGallery(p){
   :'<img src="'+escapeHtml(item.url)+'" alt="'+escapeHtml(item.alt_text||p.title)+'">';
  gallery.innerHTML='<div class="property-gallery-stage">'+visual+
   (media.length>1?'<button class="gallery-arrow gallery-prev" type="button" data-gallery-step="-1" aria-label="'+d.previous+'">‹</button><button class="gallery-arrow gallery-next" type="button" data-gallery-step="1" aria-label="'+d.next+'">›</button><span class="gallery-counter">'+(activeMediaIndex+1)+' / '+media.length+'</span>':'')+
-  (media.length>1&&!localStorage.getItem("orvanaGallerySwipeHintDismissed")?'<div class="gallery-swipe-hint" role="status"><span class="gallery-hint-arrow" aria-hidden="true">←</span><span class="gallery-hint-copy">'+(language==="ar"?"اسحب لليسار للتنقل بين الصور":"Swipe left to browse photos")+'</span><button type="button" data-gallery-hint-dismiss>OK</button></div>':'')+
+  (media.length>1&&!(()=>{try{return localStorage.getItem("orvanaGallerySwipeHintDismissed")==="1"}catch(_){return false}})()?'<div class="gallery-swipe-hint" role="status"><span class="gallery-hint-arrow" aria-hidden="true">←</span><span class="gallery-hint-copy">'+(language==="ar"?"اسحب لليسار للتنقل بين الصور":"Swipe left to browse photos")+'</span><button type="button" data-gallery-hint-dismiss>OK</button></div>':'')+
   '</div>';
 }
 function renderDialogPropertyNav(){
