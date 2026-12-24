@@ -574,3 +574,12 @@
 .admin-test-tools button:disabled{opacity:.55;cursor:wait}
 @media(max-width:760px){.admin-test-tools{grid-template-columns:1fr}.admin-test-actions{display:grid;grid-template-columns:1fr 1fr}.admin-test-tools #propertyFixturesStatus{grid-column:auto}}
 @media(max-width:420px){.admin-test-actions{grid-template-columns:1fr}}
+
+
+/* Desktop layout fix: the current admin markup has no sidebar, so the legacy
+   two-column grid was squeezing the only content column to 245px. Keep the
+   mobile layout untouched and let the dashboard use the full desktop width. */
+@media(min-width:701px){
+ .admin-layout{grid-template-columns:minmax(0,1fr)!important}
+ .admin-content{width:100%;max-width:1600px;margin-inline:auto;min-width:0}
+}
