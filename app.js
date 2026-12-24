@@ -99,6 +99,14 @@ function applyLanguage(next){
   const type=form.querySelector('select[name="propertyType"]');if(type){const value=type.value;type.innerHTML='<option value="">'+d.choose+'</option>'+propertyTypes.map(t=>'<option value="'+t+'">'+d[t]+'</option>').join("");type.value=value;}
   const deal=form.querySelector('select[name="dealType"]');if(deal){const value=deal.value;deal.innerHTML='<option value="">'+d.choose+'</option><option value="sale">'+d.sale+'</option><option value="rent">'+d.rent+'</option>';deal.value=value;}
  }
+
+ put("#serviceChoiceTitle",language==="ar"?"اختار الخدمة المناسبة":"Choose a service");
+ put("#serviceChoiceIntro",language==="ar"?"ابدأ طلبك من خلال إحدى الخدمتين.":"Choose the service that fits your needs.");
+ put("#leadCardTitle",language==="ar"?"استفسر عن عقار":"Ask about a property");
+ put("#leadCardIntro",language==="ar"?"اكتب لنا العقار اللي مهتم بيه، وفريقنا هيساعدك في معرفة التفاصيل.":"Tell us which property interests you and our team will help with the details.");
+ put("#ownerCardTitle",language==="ar"?"عندك عقار؟":"Own a property?");
+ put("#ownerCardIntro",language==="ar"?"خلّي فريقنا يتولى عرضه. ابعت بيانات العقار وهنراجعها ونتواصل معاك.":"Let our team present it. Send the property details and we’ll review them and contact you.");
+ document.querySelectorAll(".service-open-button").forEach(button=>{button.innerHTML='OPEN <span aria-hidden="true">↙</span>';});
  const inquiryTitle=document.querySelector("#leadPage h2");if(inquiryTitle)inquiryTitle.textContent=d.leadTitle;
  const inquiryForm=document.querySelector("#leadForm");if(inquiryForm){
   const labels=inquiryForm.querySelectorAll("[data-lead-label]");
@@ -217,7 +225,7 @@ function openServicePage(pageId){
  document.querySelectorAll(".service-form-page").forEach(item=>{item.hidden=item!==page;});
  document.body.classList.add("form-page-open");
  history.pushState({orvanaService:pageId},"","#"+pageId);
- window.scrollTo({top:0,behavior:"instant"});
+ window.scrollTo({top:0,behavior:"auto"});
  const firstInput=page.querySelector("input:not([tabindex='-1']),select,textarea");
  firstInput?.focus({preventScroll:true});
 }
@@ -234,7 +242,7 @@ document.addEventListener("click",event=>{
 });
 window.addEventListener("popstate",()=>{
  const pageId=location.hash.slice(1);
- if(pageId==="leadPage"||pageId==="ownerPage")openServicePage(pageId);
+ if(pageId==="leadPage"||pageId==="ownerPage"){const page=document.getElementById(pageId);document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=item!==page);document.body.classList.add("form-page-open");}
  else{document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=true);document.body.classList.remove("form-page-open");}
 });
 if(location.hash==="#leadPage"||location.hash==="#ownerPage")openServicePage(location.hash.slice(1));
