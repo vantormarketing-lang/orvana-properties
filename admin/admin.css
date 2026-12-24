@@ -562,3 +562,15 @@
   .module-grid button{min-height:105px;padding:9px}
   .auth-card{padding:16px 12px}
 }
+
+
+.admin-test-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center;margin:0 0 18px;padding:18px;border:1px solid rgba(255,157,75,.32);border-radius:16px;background:linear-gradient(120deg,rgba(255,121,0,.11),rgba(255,255,255,.025))}
+.admin-test-tools h3{margin:4px 0 6px;color:#f4e5d7;font:700 15px Cairo,sans-serif}
+.admin-test-tools p:not(.eyebrow){margin:0;color:#bba998;font-size:11px;line-height:1.9}
+.admin-test-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-test-actions button{white-space:nowrap}
+.admin-test-tools #deletePropertyFixtures{border-color:rgba(255,120,90,.35);background:rgba(160,48,30,.13);color:#ffb7a5}
+.admin-test-tools #propertyFixturesStatus{grid-column:1/-1;min-height:18px;margin:0;color:#ffc18f}
+.admin-test-tools button:disabled{opacity:.55;cursor:wait}
+@media(max-width:760px){.admin-test-tools{grid-template-columns:1fr}.admin-test-actions{display:grid;grid-template-columns:1fr 1fr}.admin-test-tools #propertyFixturesStatus{grid-column:auto}}
+@media(max-width:420px){.admin-test-actions{grid-template-columns:1fr}}
