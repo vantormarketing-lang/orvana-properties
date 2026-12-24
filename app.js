@@ -143,6 +143,8 @@ function applyLanguage(next){
  put("#leadCardIntro",language==="ar"?"اكتب لنا العقار اللي مهتم بيه، وفريقنا هيساعدك في معرفة التفاصيل.":"Tell us which property interests you and our team will help with the details.");
  put("#ownerCardTitle",language==="ar"?"عندك عقار؟":"Own a property?");
  put("#ownerCardIntro",language==="ar"?"خلّي فريقنا يتولى عرضه. ابعت بيانات العقار وهنراجعها ونتواصل معاك.":"Let our team present it. Send the property details and we’ll review them and contact you.");
+ put("#compareCardTitle",language==="ar"?"قارن العقارات":"Compare properties");
+ put("#compareCardIntro",language==="ar"?"قارن السعر والمساحة والتفاصيل في مكان واحد.":"Compare prices, sizes and key details side by side.");
  document.querySelectorAll(".service-open-button").forEach(button=>{button.innerHTML='OPEN <span aria-hidden="true">↙</span>';});
  const inquiryTitle=document.querySelector("#leadPage h2");if(inquiryTitle)inquiryTitle.textContent=d.leadTitle;
  const inquiryForm=document.querySelector("#leadForm");if(inquiryForm){
@@ -271,7 +273,7 @@ function updateClientTools(){
  const dock=document.querySelector("#compareDock"),open=document.querySelector("#openCompare"),compareCount=document.querySelector("#compareServiceCount");
  if(dock)dock.hidden=true;
  if(open){open.disabled=false;open.setAttribute("aria-disabled","false");}
- if(compareCount)compareCount.textContent=compareIds.length?("تم اختيار "+compareIds.length+" من 3 عقارات"):"اختار عقارين على الأقل من قائمة العقارات";
+ if(compareCount)compareCount.textContent=language==="ar"?(compareIds.length?("تم اختيار "+compareIds.length+" من 3 عقارات"):"اختار عقارين على الأقل"):(compareIds.length?(compareIds.length+" of 3 selected"):"Select at least 2 properties");
 }
 function toggleFavorite(id){
  if(favorites.has(id))favorites.delete(id);else favorites.add(id);
