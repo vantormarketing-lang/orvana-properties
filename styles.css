@@ -873,3 +873,15 @@ body.form-page-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Contact heading: tall orange ORVANA lettering with a continuous falling cascade */
+.contact-section #contactTitle{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:.22em}
+.contact-brand-word{display:inline-flex;direction:ltr;align-items:baseline;gap:.015em;white-space:nowrap;font-family:'Oswald','Barlow Condensed',sans-serif!important;font-size:1.22em;font-weight:600;letter-spacing:.075em;line-height:1.15;color:#ff8a18;text-shadow:0 0 18px rgba(255,121,0,.22)}
+.contact-brand-letter{display:inline-block;animation:orvanaLetterFall 2.4s cubic-bezier(.2,.72,.25,1) infinite;animation-delay:calc(var(--letter-index)*.13s);will-change:transform,opacity}
+@keyframes orvanaLetterFall{
+  0%{transform:translateY(-15px);opacity:.25}
+  38%{transform:translateY(3px);opacity:1}
+  55%{transform:translateY(-2px);opacity:1}
+  72%,100%{transform:translateY(0);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){.contact-brand-letter{animation:none!important;transform:none!important;opacity:1!important}}
