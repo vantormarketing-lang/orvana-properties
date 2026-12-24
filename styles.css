@@ -746,3 +746,27 @@ body.form-page-open{overflow:hidden}
 .property-map-card:hover{background:rgba(255,145,70,.16);border-color:#ffad72}
 .property-card-tools button{font-family:Cairo}
 @media(max-width:520px){.property-map-card{width:calc(100% - 18px);margin:0 9px 9px;padding:8px}}
+
+
+/* ORVANA property cards: information is integrated into the photo */
+.property-card{position:relative;overflow:hidden;border:1px solid rgba(255,177,91,.2);border-radius:22px;background:transparent;box-shadow:0 16px 38px rgba(0,0,0,.22);transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+.property-card-open{display:block;position:relative;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:inherit;cursor:pointer;overflow:hidden;border-radius:inherit}
+.property-art{height:clamp(270px,30vw,390px);position:relative;overflow:hidden;background:linear-gradient(145deg,#29221c,#100d0b)}
+.property-art:before,.property-art:after{display:none}
+.property-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1);z-index:0}
+.property-art:after{content:"";display:block;position:absolute;inset:28% 0 0;background:linear-gradient(180deg,rgba(13,10,8,0) 0%,rgba(13,10,8,.35) 35%,rgba(13,10,8,.94) 100%);pointer-events:none;z-index:1}
+.property-art .property-deal-badge{position:absolute;top:16px;right:16px;z-index:3;background:rgba(15,12,10,.78);backdrop-filter:blur(12px);border:1px solid rgba(255,177,91,.42);color:#ffd09a;padding:7px 13px;border-radius:999px;font-size:11px}
+.property-card-overlay{position:absolute;z-index:2;inset:auto 0 0;padding:22px 20px 19px;color:#fff3e5;background:linear-gradient(180deg,transparent,rgba(13,10,8,.16));text-align:right}
+.property-card-overlay h3{margin:0 0 5px;color:#fff5e9;font-size:clamp(17px,1.5vw,21px);font-weight:800;line-height:1.5}
+.property-card-location{margin:0 0 13px;color:rgba(255,239,220,.78);font-size:12px}
+.property-card-highlights{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 15px}
+.property-card-highlights span{display:inline-flex;align-items:center;min-height:30px;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,183,105,.43);background:rgba(255,154,57,.15);color:#ffe0b8;font-size:11px;font-weight:700;backdrop-filter:blur(10px)}
+.property-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:13px;border-top:1px solid rgba(255,228,199,.2)}
+.property-card-bottom .property-price{color:#ffc17a;font-size:14px;font-weight:800}
+.property-card-bottom .property-inquiry-link{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;background:linear-gradient(135deg,#ffb45e,#f07820);color:#24140b;font-size:11px;font-weight:900;box-shadow:0 6px 18px rgba(239,119,31,.24)}
+.property-card-tools{z-index:4}
+.property-card:hover{transform:translateY(-7px);border-color:rgba(255,177,91,.58);box-shadow:0 22px 48px rgba(0,0,0,.38),0 0 0 1px rgba(255,177,91,.12)}
+.property-card:hover .property-art>img,.property-card-open:focus-visible .property-art>img{transform:scale(1.055)}
+.property-map-card{margin:0;width:100%;border:0;border-top:1px solid rgba(255,177,91,.15);border-radius:0 0 22px 22px;background:rgba(13,10,8,.9);color:#ffc17a;padding:11px;font:600 11px Cairo;cursor:pointer}
+@media(max-width:800px){.property-art{height:clamp(250px,55vw,340px)}.property-card-overlay{padding:17px 14px 15px}.property-card-overlay h3{font-size:16px}.property-card-location{font-size:11px}.property-card-highlights{gap:6px}.property-card-highlights span{font-size:10px;padding:4px 9px;min-height:27px}.property-card-bottom .property-price{font-size:12px}.property-card-bottom .property-inquiry-link{padding:8px 11px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.property-card,.property-art>img{transition:none!important}}
