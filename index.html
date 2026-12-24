@@ -91,7 +91,7 @@
       </div>
       <div id="mapPanel" class="property-map-panel" hidden><div class="map-panel-head"><strong id="mapPropertyTitle">موقع العقار</strong><button id="closeMapPanel" type="button" aria-label="إغلاق الخريطة">×</button></div><iframe id="propertyMapFrame" title="خريطة موقع العقار" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
       <div id="listingGrid" class="listing-grid"></div>
-      <div id="compareDock" class="compare-dock" hidden><div><strong>مقارنة العقارات</strong><span id="compareSelectionCount">0 / 3</span></div><div id="compareSelected" class="compare-selected"></div><button id="openCompare" class="button button-small" type="button" disabled>قارن العقارات</button><button id="clearCompare" class="tool-chip" type="button">مسح</button></div>
+      <div id="compareDock" class="compare-dock" hidden aria-hidden="true"></div>
       <section id="comparePanel" class="compare-panel" hidden aria-live="polite"><div class="compare-panel-head"><h3>مقارنة العقارات</h3><button id="closeCompare" type="button" aria-label="إغلاق المقارنة">×</button></div><div id="compareTable"></div></section>
       <p id="emptyState" class="empty-state" hidden>لا توجد عقارات مطابقة حاليًا. تواصل معنا وسنساعدك في العثور على المناسب.</p>
       <div id="listingPagination" class="listing-pagination" hidden><button id="loadMoreProperties" class="button button-small" type="button">عرض المزيد من العقارات</button><span id="listingCount" class="listing-count" aria-live="polite"></span></div>
@@ -108,6 +108,19 @@
           <div><p class="eyebrow">LIST WITH ORVANA</p><h2 id="ownerCardTitle">عندك عقار؟</h2><p id="ownerCardIntro">خلّي فريقنا يتولى عرضه. ابعت بيانات العقار وهنراجعها ونتواصل معاك.</p></div>
           <button class="service-open-button" type="button" data-open-service="ownerPage">OPEN <span aria-hidden="true">↙</span></button>
         </article>
+        <article class="service-choice-card compare-service-card">
+          <div><p class="eyebrow">PROPERTY COMPARISON</p><h2>قارن العقارات</h2><p>اختار عقارين أو ثلاثة من القائمة وقارن السعر والمساحة والغرف والموقع في صفحة واحدة.</p><p class="compare-service-count" id="compareServiceCount">لم يتم اختيار عقارات للمقارنة بعد</p></div>
+          <button class="service-open-button" id="openCompare" type="button" disabled>قارن الآن <span aria-hidden="true">↙</span></button>
+        </article>
+      </div>
+    </section>
+
+    <section class="service-form-page comparison-page" id="comparisonPage" hidden aria-labelledby="comparisonPageTitle">
+      <div class="service-form-topbar"><button type="button" class="service-back-button" data-close-comparison>← رجوع</button><span>ORVANA · PROPERTY COMPARISON</span></div>
+      <div class="comparison-page-content">
+        <div class="service-form-heading"><p class="eyebrow">PROPERTY COMPARISON</p><h2 id="comparisonPageTitle">مقارنة العقارات</h2><p>قارن تفاصيل العقارات التي اخترتها جنباً إلى جنب لتسهيل قرارك.</p></div>
+        <div id="comparisonPageTable" class="comparison-page-table"></div>
+        <button type="button" class="service-back-button comparison-back-bottom" data-close-comparison>← الرجوع للعقارات</button>
       </div>
     </section>
 
