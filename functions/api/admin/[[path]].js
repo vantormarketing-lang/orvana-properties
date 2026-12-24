@@ -46,6 +46,7 @@ export async function onRequest({request,env}){
    team:()=>sql`SELECT id,full_name,email,role,is_active,created_at FROM team_members ORDER BY created_at`,
    followups:()=>user.role==="sales_agent" ? sql`SELECT f.*,l.customer_name,l.customer_phone,m.full_name AS assigned_name FROM follow_ups f JOIN leads l ON l.id=f.lead_id LEFT JOIN team_members m ON m.id=f.assigned_to WHERE f.assigned_to=${user.id} ORDER BY f.due_at LIMIT 300` : sql`SELECT f.*,l.customer_name,l.customer_phone,m.full_name AS assigned_name FROM follow_ups f JOIN leads l ON l.id=f.lead_id LEFT JOIN team_members m ON m.id=f.assigned_to ORDER BY f.due_at LIMIT 300`,
    deals:()=>user.role==="sales_agent" ? sql`SELECT d.*,p.title AS property_title,l.customer_name,l.customer_phone,m.full_name AS responsible_name FROM deals d JOIN properties p ON p.id=d.property_id JOIN leads l ON l.id=d.lead_id LEFT JOIN team_members m ON m.id=d.responsible_id WHERE d.responsible_id=${user.id} ORDER BY d.updated_at DESC LIMIT 300` : sql`SELECT d.*,p.title AS property_title,l.customer_name,l.customer_phone,m.full_name AS responsible_name FROM deals d JOIN properties p ON p.id=d.property_id JOIN leads l ON l.id=d.lead_id LEFT JOIN team_members m ON m.id=d.responsible_id ORDER BY d.updated_at DESC LIMIT 300`,
+   offers:()=>sql`SELECT o.*,p.title AS property_title FROM property_offers o JOIN properties p ON p.id=o.property_id ORDER BY o.created_at DESC LIMIT 300`,
    audit:()=>sql`SELECT a.id,a.action,a.entity_type,a.entity_id,a.details,a.created_at,m.full_name AS actor_name FROM audit_logs a LEFT JOIN team_members m ON m.id=a.actor_id ORDER BY a.created_at DESC LIMIT 300`
   };
   if(resource==="reminders"){
@@ -142,6 +143,18 @@ export async function onRequest({request,env}){
   if(!["reviewer","sales_agent"].includes(b.role)||typeof b.is_active!=="boolean")return fail("invalid_team_update");
   const rows=await sql`UPDATE team_members SET role=${b.role},is_active=${b.is_active},updated_at=now() WHERE id=${id} AND role<>'owner_admin' RETURNING id,full_name,email,role,is_active`;
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"team_member_updated","team_member",id,{role:b.role,is_active:b.is_active});return json({member:rows[0]});
+ }
+ if(resource==="offers"&&request.method==="PATCH"&&id){
+  if(user.role!=="owner_admin")return fail("permission_denied",403);
+  const statuses=["pending","accepted","rejected","countered"];
+  if(!statuses.includes(b.status))return fail("invalid_status",400);
+  const counter=b.status==="countered"?Number(b.counter_amount):null;
+  if(b.status==="countered"&&(!Number.isFinite(counter)||counter<=0||counter>999999999999.99))return fail("invalid_counter_amount",400);
+  const adminNote=asText(b.admin_note,1000)||null;
+  const rows=await sql`UPDATE property_offers SET status=${b.status},counter_amount=${counter},admin_note=${adminNote},reviewed_by=${user.id},reviewed_at=now(),updated_at=now() WHERE id=${id} RETURNING *`;
+  if(!rows.length)return fail("not_found",404);
+  await audit(sql,user,"offer_reviewed","property_offer",id,{status:b.status,counter_amount:counter});
+  return json({offer:rows[0]});
  }
  if(resource==="leads"&&request.method==="POST"){
   const name=asText(b.customer_name,100),phone=asText(b.customer_phone,30),message=asText(b.message,1500),email=asText(b.customer_email,180);
