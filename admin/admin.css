@@ -496,3 +496,69 @@
 .notification-card.notification-unread{background:rgba(216,121,56,.09);border-color:rgba(216,121,56,.55)}
 .notification-card.notification-read{opacity:.78}
 .notification-card small{display:block;color:#b9a18b;margin-top:6px}
+
+
+/* Mobile refinement — compact admin inputs, forms, cards and navigation. */
+@media(max-width:650px){
+  .admin-layout{width:100%;min-width:0}
+  .admin-content{padding:18px 13px 22px;min-width:0}
+  .admin-header.site-header{height:60px;min-height:60px;padding-inline:14px}
+  .admin-content .admin-panel-head{align-items:flex-start;gap:9px;flex-wrap:wrap}
+  .admin-panel-head h2{font-size:19px}
+  .admin-panel-head>span,.admin-panel-head .section-description{font-size:10px;line-height:1.7}
+  .admin-stats{gap:7px;margin-bottom:18px}
+  .admin-stats article{padding:10px;border-radius:12px}
+  .admin-stats span,.admin-stats small{font-size:9px;line-height:1.5}
+  .admin-stats strong{font-size:23px;margin:5px 0}
+  .module-grid{gap:8px}
+  .module-grid button{min-height:112px;padding:11px;border-radius:13px}
+  .module-grid button>span{font-size:18px;margin-bottom:7px}
+  .module-grid button b{font-size:11px}
+  .module-grid button small{font-size:9px;line-height:1.6}
+  .auth-shell{min-height:calc(100dvh - 60px);padding:18px 13px}
+  .auth-card{padding:19px 15px;border-radius:16px}
+  .auth-card h1{font-size:23px}
+  .auth-card>p:not(.eyebrow){font-size:11px}
+  .auth-card form,.admin-create-form{gap:9px;margin-top:13px}
+  .auth-card label,.admin-create-form label{font-size:10px;gap:4px}
+  .auth-card input,.admin-create-form input,.admin-create-form select,
+  .admin-create-form textarea,.card-actions select,
+  .admin-modal-panel input,.admin-modal-panel select,.admin-modal-panel textarea,
+  .lead-filters input,.lead-filters select,.audit-filters input,.audit-filters select{
+    min-width:0;min-height:39px;padding:8px 10px!important;border-radius:9px;
+    font:500 14px/1.4 'Cairo',sans-serif;
+  }
+  .admin-create-form{grid-template-columns:repeat(2,minmax(0,1fr));padding:11px;gap:8px}
+  .admin-create-form textarea,.admin-create-form button{grid-column:1/-1}
+  .admin-create-form textarea{min-height:76px;resize:vertical}
+  .admin-create-form .button,.auth-card .button{min-height:41px;padding:9px 12px;font-size:12px}
+  .admin-check{font-size:10px;gap:7px}
+  .admin-check input{width:16px;height:16px}
+  .data-list{gap:9px}
+  .data-card{gap:10px;padding:11px;border-radius:12px}
+  .data-card b{font-size:11px;overflow-wrap:anywhere}
+  .data-card p{font-size:10px;line-height:1.65;overflow-wrap:anywhere}
+  .data-card small{font-size:9px}
+  .card-actions{gap:5px}
+  .card-actions button{min-height:32px;padding:6px 8px;font-size:9px}
+  .admin-modal{padding:8px}
+  .admin-modal-panel{width:100%;max-height:94dvh;padding:18px 13px;gap:9px;border-radius:15px}
+  .admin-modal-panel h3{font-size:20px}
+  .admin-media-grid{gap:7px}
+  .admin-media-item img,.admin-media-item video{height:92px}
+  .lead-filters,.audit-filters{padding:9px;gap:7px;margin:12px 0;border-radius:11px}
+  .lead-filters input,.audit-filters input{grid-column:1/-1}
+  .lead-results-count{font-size:9px}
+  .admin-footer{gap:8px;flex-wrap:wrap;padding-top:18px;margin-top:24px;font-size:9px}
+  .notification-actions{display:flex;flex-wrap:wrap;gap:7px}
+  .notification-actions .button{min-height:34px;padding:7px 9px;font-size:10px}
+}
+@media(max-width:380px){
+  .admin-content{padding-inline:10px}
+  .admin-create-form{grid-template-columns:1fr;padding:10px}
+  .admin-create-form textarea,.admin-create-form button{grid-column:auto}
+  .admin-stats article{padding:8px}
+  .admin-stats strong{font-size:21px}
+  .module-grid button{min-height:105px;padding:9px}
+  .auth-card{padding:16px 12px}
+}
