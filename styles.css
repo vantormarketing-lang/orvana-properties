@@ -1064,6 +1064,9 @@ body.form-page-open{overflow:hidden}
 }
 
 
+/* Discovery tools live only inside their dedicated standalone pages, never inline on the homepage. */
+.experience-section:not(.is-standalone-page){display:none!important}
+
 /* Full-screen standalone pages for every discovery tool. */
 .experience-section.is-standalone-page{position:fixed;inset:0;z-index:150;display:block!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 clamp(14px,5vw,64px) 42px;background:#0d0a08;color:#f4eee5;scrollbar-width:none}
 .experience-section.is-standalone-page::-webkit-scrollbar{display:none}
