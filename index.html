@@ -38,7 +38,7 @@
       </svg>
       <span class="wordmark-name">ORVANA</span>
     </a>
-    <nav class="public-nav" aria-label="التنقل الرئيسي"><a href="#listings">العقارات</a><a href="#how">كيف نعمل</a><a href="#owner">اعرض عقارك</a></nav>
+    <nav class="public-nav" aria-label="التنقل الرئيسي"><a href="#listings">العقارات</a><a href="#how">كيف نعمل</a><a href="#inquiry">اعرض عقارك</a></nav>
     <div class="admin-header-center"><span class="admin-live-dot"></span><span id="headerLabel">REAL ESTATE · REFINED</span></div>
     <div class="header-actions">
       <button class="language-toggle" id="languageToggle" type="button" aria-label="Switch language">EN</button>
@@ -100,11 +100,11 @@
       <div class="service-form-layout">
         <div class="service-form-heading"><p class="eyebrow">CLIENT SERVICES</p><h2 id="leadPageTitle">استفسر عن عقار</h2><p>سيب بياناتك والعقار اللي مهتم بيه، وفريق ORVANA هيتواصل معاك.</p></div>
         <form id="leadForm" class="owner-form">
-          <label data-lead-label>اسمك<input name="customer_name" required maxlength="100" placeholder="الاسم بالكامل"></label>
-          <label data-lead-label>رقم الهاتف<input name="customer_phone" required inputmode="tel" maxlength="30" placeholder="رقم الهاتف"></label>
-          <label data-lead-label>البريد الإلكتروني (اختياري)<input name="customer_email" type="email" maxlength="180" placeholder="Email"></label>
+          <label data-lead-label>اسمك</label><input name="customer_name" required maxlength="100" placeholder="الاسم بالكامل">
+          <label data-lead-label>رقم الهاتف</label><input name="customer_phone" required inputmode="tel" maxlength="30" placeholder="رقم الهاتف">
+          <label data-lead-label>البريد الإلكتروني (اختياري)</label><input name="customer_email" type="email" maxlength="180" placeholder="Email">
           <label>العقار<select id="leadProperty" name="property_id"><option value="">اختر العقار</option></select></label>
-          <label data-lead-label>تحب تعرف إيه عن العقار؟<textarea name="message" rows="3" maxlength="1500"></textarea></label>
+          <label data-lead-label>تحب تعرف إيه عن العقار؟</label><textarea name="message" rows="3" maxlength="1500"></textarea>
           <label class="consent lead-consent"><input name="consent" type="checkbox" required> <span id="leadConsentText">أوافق على استخدام بياناتي للتواصل معي بخصوص استفساري وفق</span> <a id="leadConsentLink" href="/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.</label>
           <button class="button" type="submit">إرسال الاستفسار</button><p class="form-message" role="status"></p>
         </form>
