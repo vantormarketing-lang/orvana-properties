@@ -833,3 +833,7 @@ body.form-page-open{overflow:hidden}
 #listingGrid .property-card .property-card-open .property-card-overlay .property-inquiry-link,
 #listingGrid .property-card .property-card-open .property-card-overlay .property-card-bottom{display:none!important}
 @media(max-width:800px){#listingGrid .property-card .property-card-open .property-art{height:clamp(300px,72vw,400px)!important;min-height:300px!important}#listingGrid .property-card .property-card-open .property-card-overlay{gap:8px!important;padding:19px 13px 13px!important}#listingGrid .property-card .property-card-open .property-card-overlay>.property-price{font-size:16px!important}#listingGrid .property-card .property-card-open .property-card-highlights{gap:7px!important}#listingGrid .property-card .property-card-open .property-card-highlights>span{min-height:54px!important;padding:7px 9px!important}}
+
+/* Lift the favorite and compare controls closer to the card's top edge */
+#listingGrid .property-card .property-card-tools{top:5px!important;left:10px!important;right:auto!important;gap:6px!important}
+@media(max-width:800px){#listingGrid .property-card .property-card-tools{top:5px!important;left:9px!important}}
