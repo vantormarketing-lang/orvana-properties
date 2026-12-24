@@ -195,15 +195,17 @@ function updateSimulatorControls(){
 function openLivingSimulator(property){
  if(!property)return;simulatorPropertyId=property.id;simulatorRoom="living";simulatorPalette="sand";
  const scene=document.querySelector("#livingSimulatorScene");if(scene)scene.querySelectorAll("[data-furniture]").forEach(el=>{el.hidden=false;});
+ applyFeatureLanguage();
  const context=document.querySelector("#livingSimulatorProperty");if(context)context.textContent=(language==="ar"?"تصور افتراضي لعقار: ":"Virtual concept for: ")+(property.title||"")+" · "+(property.location_text||"");
- updateSimulatorControls();applyFeatureLanguage();openServicePage("livingSimulatorPage");
+ updateSimulatorControls();openServicePage("livingSimulatorPage");
 }
 function openSmartOffer(property){
  if(!property)return;offerPropertyId=property.id;
  const form=document.querySelector("#smartOfferForm");if(form){form.reset();form.elements.property_id.value=property.id;form.elements.deal_type.value=property.deal_type;}
+ applyFeatureLanguage();
  const context=document.querySelector("#smartOfferProperty");if(context)context.textContent=(property.title||"")+(property.location_text?" · "+property.location_text:"")+" · "+formatPrice(property.price,property.currency,property.deal_type);
  const message=document.querySelector("#smartOfferMessage");if(message)message.textContent="";
- applyFeatureLanguage();openServicePage("smartOfferPage");
+ openServicePage("smartOfferPage");
 }
 function closeFeaturePage(propertyId){
  document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=true);
@@ -571,7 +573,7 @@ document.addEventListener("click",event=>{
 });
 window.addEventListener("popstate",()=>{
  const pageId=location.hash.slice(1);
- if(["leadPage","ownerPage","comparisonPage"].includes(pageId)){const page=document.getElementById(pageId);document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=item!==page);document.body.classList.add("form-page-open");}
+ if(["leadPage","ownerPage","comparisonPage","livingSimulatorPage","smartOfferPage"].includes(pageId)){const page=document.getElementById(pageId);document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=item!==page);document.body.classList.add("form-page-open");}
  else{document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=true);document.body.classList.remove("form-page-open");}
 });
 if(["#leadPage","#ownerPage","#comparisonPage"].includes(location.hash)){const page=document.getElementById(location.hash.slice(1));document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=item!==page);document.body.classList.add("form-page-open");}
