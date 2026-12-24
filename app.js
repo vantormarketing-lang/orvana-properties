@@ -388,7 +388,7 @@ function setEmbeddedAreaMap(point,location){
  const latDelta=point?0.055:9.2,lonDelta=point?0.075:12.5;
  const bbox=[lon-lonDelta,lat-latDelta,lon+lonDelta,lat+latDelta].map(n=>n.toFixed(5)).join(",");
  const marker=point?"&marker="+encodeURIComponent(lat.toFixed(5)+","+lon.toFixed(5)):"";
- frame.src="https://www.openstreetmap.org/export/embed.html?bbox="+encodeURIComponent(bbox)+"&layer=mapnik"+marker;
+ frame.src="https://maps.google.com/maps?q="+encodeURIComponent(lat+","+lon)+"&z="+(point?14:6)+"&hl="+(language==="ar"?"ar":"en")+"&output=embed";
  frame.title=location?(language==="ar"?"خريطة "+location:"Map of "+location):(language==="ar"?"خريطة مصر":"Map of Egypt");
 }
 async function showAreaExplorerLocation(location){
