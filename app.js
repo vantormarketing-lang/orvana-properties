@@ -342,13 +342,70 @@ function renderDiscover(){
  const p=properties[discoverIndex],next=(discoverIndex+1)%properties.length;
  target.innerHTML='<div class="discover-card"><div class="discover-card-image">'+(p.cover_key?'<img loading="lazy" src="'+escapeHtml(p.cover_key)+'" alt="'+escapeHtml(p.title)+'">':'')+'<span>'+(language==="ar"?"العقار":"PROPERTY")+' '+(discoverIndex+1)+' / '+properties.length+'</span></div><div class="discover-card-info"><p class="eyebrow">ORVANA DISCOVER</p><h3>'+escapeHtml(p.title||"")+'</h3><strong>'+formatPrice(p.price,p.currency,p.deal_type)+'</strong><p>'+escapeHtml(p.location_text||"")+' · '+(p.area_sqm?Number(p.area_sqm)+" "+dictionaries[language].sqm:"—")+'</p><div class="discover-actions"><button type="button" data-discover-action="skip">'+(language==="ar"?"التالي":"Next")+' ↗</button><button type="button" data-discover-action="save">'+(language==="ar"?"احفظ العقار":"Save property")+' '+(favorites.has(p.id)?"♥":"♡")+'</button><button type="button" data-property-details="'+escapeHtml(p.id)+'">'+(language==="ar"?"التفاصيل":"Details")+'</button></div></div></div><div class="discover-next-preview">'+(language==="ar"?"التالي في الاستكشاف: ":"Next to discover: ")+escapeHtml(properties[next].title||"")+'</div>';
 }
+let areaExplorerMapInstance=null,areaExplorerMarker=null,areaExplorerGeocodeRequest=0,areaExplorerCurrentLocation="";
+let areaExplorerLeafletPromise=null;
+function loadAreaExplorerLeaflet(){
+ if(window.L)return Promise.resolve(window.L);
+ if(areaExplorerLeafletPromise)return areaExplorerLeafletPromise;
+ areaExplorerLeafletPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+  script.integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";
+  script.crossOrigin="";
+  script.onload=()=>window.L?resolve(window.L):reject(new Error("Leaflet did not initialize"));
+  script.onerror=()=>reject(new Error("تعذر تحميل مكتبة الخريطة"));
+  document.head.appendChild(script);
+ });
+ return areaExplorerLeafletPromise;
+}
+function setAreaExplorerMapStatus(message){
+ const status=document.querySelector("#areaExplorerMapStatus");
+ if(status)status.textContent=message;
+}
+async function showAreaExplorerLocation(location){
+ const mapElement=document.querySelector("#areaExplorerMap");
+ const external=document.querySelector("#areaExplorerMapExternal");
+ if(!mapElement||!location)return;
+ areaExplorerCurrentLocation=location;
+ const request=++areaExplorerGeocodeRequest;
+ setAreaExplorerMapStatus(language==="ar"?"جارٍ تحديد موقع "+location+"...":"Finding "+location+"...");
+ if(external)external.href="https://www.openstreetmap.org/search?query="+encodeURIComponent(location+", Egypt");
+ try{
+  const L=await loadAreaExplorerLeaflet();
+  if(!areaExplorerMapInstance){
+   areaExplorerMapInstance=L.map(mapElement,{scrollWheelZoom:false}).setView([26.8206,30.8025],6);
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(areaExplorerMapInstance);
+  }
+  requestAnimationFrame(()=>areaExplorerMapInstance?.invalidateSize());
+  const response=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(location+", Egypt"),{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("تعذر البحث عن المنطقة");
+  const results=await response.json();
+  if(request!==areaExplorerGeocodeRequest)return;
+  if(!results.length){
+   areaExplorerMapInstance.setView([26.8206,30.8025],6);
+   if(areaExplorerMarker){areaExplorerMapInstance.removeLayer(areaExplorerMarker);areaExplorerMarker=null;}
+   setAreaExplorerMapStatus(language==="ar"?"لم نحدد إحداثيات دقيقة لهذه المنطقة. استخدم رابط فتح الخريطة للبحث عنها.":"Exact coordinates were not found. Use the external map link to search.");
+   return;
+  }
+  const point=[Number(results[0].lat),Number(results[0].lon)];
+  areaExplorerMapInstance.setView(point,13);
+  if(areaExplorerMarker)areaExplorerMarker.setLatLng(point);
+  else areaExplorerMarker=L.marker(point).addTo(areaExplorerMapInstance);
+  areaExplorerMarker.bindPopup(location).openPopup();
+  setAreaExplorerMapStatus(language==="ar"?"الموقع المحدد: "+location:"Selected area: "+location);
+ }catch(error){
+  if(request!==areaExplorerGeocodeRequest)return;
+  setAreaExplorerMapStatus(language==="ar"?"تعذر تحميل الخريطة الآن. يمكنك فتح المنطقة مباشرة من الرابط أسفلها.":"The map could not load. Open the area directly using the link below.");
+ }
+}
 function renderAreaExplorer(){
  const choices=document.querySelector("#areaExplorerChoices"),map=document.querySelector("#areaExplorerMap"),select=document.querySelector("#assistantLocation");
  if(!choices||!map)return;
  const locations=[...new Set(properties.map(p=>(p.location_text||"").trim()).filter(Boolean))];
  if(select){const old=select.value;select.innerHTML='<option value="">'+(language==="ar"?"كل المناطق":"All areas")+'</option>'+locations.map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join("");if(locations.includes(old))select.value=old;}
  choices.innerHTML=locations.length?locations.map((location,i)=>'<button type="button" class="area-choice" data-area-location="'+escapeHtml(location)+'">'+escapeHtml(location)+'<span>'+(language==="ar"?"استكشف ←":"Explore →")+'</span></button>').join(""):'<p class="saved-empty">'+(language==="ar"?"ستظهر المناطق عند نشر العقارات.":"Areas will appear when properties are published.")+'</p>';
- if(!map.dataset.ready&&locations.length){map.src="https://maps.google.com/maps?output=embed&q="+encodeURIComponent(locations[0])+"&output=embed";map.dataset.ready="1";}
+ if(locations.length&&(!areaExplorerCurrentLocation||!locations.includes(areaExplorerCurrentLocation)))showAreaExplorerLocation(locations[0]);
+ if(areaExplorerMapInstance)requestAnimationFrame(()=>areaExplorerMapInstance.invalidateSize());
 }
 function renderSavedProperties(){
  const target=document.querySelector("#savedPropertiesGrid"),empty=document.querySelector("#savedEmpty");if(!target)return;
@@ -411,7 +468,7 @@ document.addEventListener("click",event=>{
  const collection=event.target.closest("[data-collection-kind]");
  if(collection){const kind=collection.dataset.collectionKind,value=collection.dataset.collectionValue;if(kind==="deal"){dealFilter.value=value;typeFilter.value="";}else{typeFilter.value=value;dealFilter.value="";}favoritesOnly=false;listingLimit=6;updateClientTools();renderListings();document.querySelector("#listings")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
  const area=event.target.closest("[data-area-location]");
- if(area){const location=area.dataset.areaLocation;const map=document.querySelector("#areaExplorerMap");if(map)map.src="https://maps.google.com/maps?output=embed&q="+encodeURIComponent(location)+"&output=embed";const q=document.querySelector("#searchInput");if(q)q.value=location;favoritesOnly=false;listingLimit=6;renderListings();document.querySelector("#listings")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
+ if(area){const location=area.dataset.areaLocation;showAreaExplorerLocation(location);const q=document.querySelector("#searchInput");if(q)q.value=location;favoritesOnly=false;listingLimit=6;renderListings();document.querySelector("#listings")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
  const discover=event.target.closest("[data-discover-action]");
  if(discover){const current=properties[discoverIndex];if(discover.dataset.discoverAction==="save"&&current&&!favorites.has(current.id)){favorites.add(current.id);persistFavorites();updateClientTools();}discoverIndex=(discoverIndex+1)%Math.max(properties.length,1);renderExperienceSections();return;}
 });
@@ -577,10 +634,12 @@ function openExperiencePage(pageId){
  document.body.classList.add("form-page-open");
  history.pushState({orvanaExperience:pageId},"","#"+pageId);
  window.scrollTo({top:0,behavior:"auto"});
+ if(pageId==="areaExplorer"){renderAreaExplorer();setTimeout(()=>areaExplorerMapInstance?.invalidateSize(),120);}
 }
 function closeExperiencePage(){
  document.querySelectorAll(".experience-section").forEach(item=>item.classList.remove("is-standalone-page"));
  document.body.classList.remove("form-page-open");
+ if(areaExplorerMapInstance)setTimeout(()=>areaExplorerMapInstance.invalidateSize(),120);
  if(["#discover","#areaExplorer","#smartAssistant","#collections","#saved"].includes(location.hash))history.replaceState(null,"",location.pathname+location.search);
  document.querySelector("#inquiry")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
