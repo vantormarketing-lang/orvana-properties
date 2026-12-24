@@ -473,31 +473,31 @@ body.dialog-open{overflow:hidden}
 /* Paired service cards and focused, page-like inquiry forms. */
 .service-choice-section{
   padding:72px clamp(18px,8vw,120px);
-  background:linear-gradient(145deg,rgba(16,43,36,.96),rgba(10,27,22,.98));
-  color:#f4eee5;
+  background:transparent;
+  color:var(--ink);
 }
 .service-choice-heading{max-width:620px;margin:0 auto 28px;text-align:center}
-.service-choice-heading h2{font:600 clamp(25px,3vw,36px)/1.35 'Playfair Display','Cairo',serif;margin:8px 0;color:#f4eee5}
-.service-choice-heading>p:last-child{font-size:12px;color:#c9b9a8;line-height:1.8;margin:0}
+.service-choice-heading h2{font:600 clamp(25px,3vw,36px)/1.35 'Playfair Display','Cairo',serif;margin:8px 0;color:var(--ink)}
+.service-choice-heading>p:last-child{font-size:12px;color:var(--muted);line-height:1.8;margin:0}
 .service-choice-grid{max-width:1080px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .service-choice-card{
   min-width:0;min-height:220px;padding:25px 26px 20px;
   display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:22px;
-  border:1px solid rgba(232,196,151,.24);border-radius:18px;
-  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
-  box-shadow:0 18px 50px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.06);
+  border:1px solid var(--line);border-radius:0;
+  background:#fffdf8;
+  box-shadow:0 8px 24px rgba(23,36,31,.045);
 }
 .service-choice-card .eyebrow{margin:0 0 10px;font-size:9px}
-.service-choice-card h2{font:600 clamp(20px,2.4vw,27px)/1.4 'Playfair Display','Cairo',serif;color:#f4eee5;margin:0 0 9px}
-.service-choice-card p:not(.eyebrow){font-size:12px;line-height:1.9;color:#c9b9a8;margin:0;max-width:440px}
+.service-choice-card h2{font:600 clamp(20px,2.4vw,27px)/1.4 'Playfair Display','Cairo',serif;color:var(--ink);margin:0 0 9px}
+.service-choice-card p:not(.eyebrow){font-size:12px;line-height:1.9;color:var(--muted);margin:0;max-width:440px}
 .service-open-button{
   align-self:flex-start;display:inline-flex;align-items:center;gap:14px;justify-content:center;
-  min-width:112px;min-height:39px;padding:8px 13px;border:1px solid rgba(232,196,151,.42);
-  border-radius:9px;background:rgba(198,173,122,.13);color:#e7c995;
+  min-width:112px;min-height:39px;padding:8px 13px;border:0;
+  border-radius:0;background:var(--gold);color:var(--green);
   font:700 10px/1 Manrope,'Cairo',sans-serif;letter-spacing:.12em;cursor:pointer;transition:.2s;
 }
 .service-open-button span{font-size:16px;line-height:1}
-.service-open-button:hover{background:#c6ad7a;color:#102b24;transform:translateY(-2px)}
+.service-open-button:hover{background:#d8c69f;color:var(--green);transform:translateY(-2px)}
 .service-form-page[hidden]{display:none!important}
 .service-form-page{
   position:fixed;inset:0;z-index:150;overflow-y:auto;overscroll-behavior:contain;
@@ -546,7 +546,7 @@ body.form-page-open{overflow:hidden}
   .service-choice-section{padding:44px 14px}
   .service-choice-heading{margin-bottom:18px}
   .service-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .service-choice-card{min-height:190px;padding:14px 12px 12px;gap:14px;border-radius:13px}
+  .service-choice-card{min-height:190px;padding:14px 12px 12px;gap:14px;border-radius:0}
   .service-choice-card .eyebrow{font-size:7px;letter-spacing:.1em;margin-bottom:7px}
   .service-choice-card h2{font-size:clamp(14px,3.8vw,19px);line-height:1.5;margin-bottom:6px}
   .service-choice-card p:not(.eyebrow){font-size:10px;line-height:1.7}
@@ -568,7 +568,7 @@ body.form-page-open{overflow:hidden}
   .service-form-page .owner-form .button{min-height:40px;font-size:11px}
 }
 @media(max-width:360px){
-  .service-choice-card{min-height:184px;padding:12px 10px}
+  .service-choice-card{min-height:184px;padding:12px 10px;border-radius:0}
   .service-choice-card h2{font-size:14px}
   .service-choice-card p:not(.eyebrow){font-size:9px}
   .service-form-page .owner-form .form-row{grid-template-columns:1fr}
