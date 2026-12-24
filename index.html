@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Lato:wght@300;400;700;900&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261224-service-cards">
+  <link rel="stylesheet" href="/styles.css?v=20261224-orvana-features">
 </head>
 <body>
   <header class="site-header admin-header">
@@ -77,7 +77,22 @@
         <select id="typeFilter" aria-label="نوع العقار"><option value="">كل الأنواع</option><option>شقة</option><option>فيلا</option><option>محل تجاري</option><option>أرض</option></select>
         <select id="dealFilter" aria-label="نوع العملية"><option value="">بيع وإيجار</option><option value="بيع">بيع</option><option value="إيجار">إيجار</option></select>
       </div>
+      <div class="advanced-filters" aria-label="فلاتر إضافية">
+        <input id="minPriceFilter" type="number" min="0" inputmode="numeric" placeholder="أقل سعر">
+        <input id="maxPriceFilter" type="number" min="0" inputmode="numeric" placeholder="أعلى سعر">
+        <input id="minAreaFilter" type="number" min="0" inputmode="numeric" placeholder="أقل مساحة م²">
+        <input id="maxAreaFilter" type="number" min="0" inputmode="numeric" placeholder="أعلى مساحة م²">
+        <select id="bedroomsFilter" aria-label="عدد الغرف"><option value="">كل أعداد الغرف</option><option value="1">غرفة واحدة على الأقل</option><option value="2">غرفتان على الأقل</option><option value="3">3 غرف أو أكثر</option><option value="4">4 غرف أو أكثر</option></select>
+      </div>
+      <div class="listing-tools">
+        <button id="favoritesToggle" class="tool-chip" type="button" aria-pressed="false">عرض المفضلة <span id="favoritesCount">0</span></button>
+        <button id="clearFilters" class="tool-chip" type="button">مسح الفلاتر</button>
+        <span id="compareHint">اختر حتى 3 عقارات للمقارنة</span>
+      </div>
+      <div id="mapPanel" class="property-map-panel" hidden><div class="map-panel-head"><strong id="mapPropertyTitle">موقع العقار</strong><button id="closeMapPanel" type="button" aria-label="إغلاق الخريطة">×</button></div><iframe id="propertyMapFrame" title="خريطة موقع العقار" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
       <div id="listingGrid" class="listing-grid"></div>
+      <div id="compareDock" class="compare-dock" hidden><div><strong>مقارنة العقارات</strong><span id="compareSelectionCount">0 / 3</span></div><div id="compareSelected" class="compare-selected"></div><button id="openCompare" class="button button-small" type="button" disabled>قارن العقارات</button><button id="clearCompare" class="tool-chip" type="button">مسح</button></div>
+      <section id="comparePanel" class="compare-panel" hidden aria-live="polite"><div class="compare-panel-head"><h3>مقارنة العقارات</h3><button id="closeCompare" type="button" aria-label="إغلاق المقارنة">×</button></div><div id="compareTable"></div></section>
       <p id="emptyState" class="empty-state" hidden>لا توجد عقارات مطابقة حاليًا. تواصل معنا وسنساعدك في العثور على المناسب.</p>
       <div id="listingPagination" class="listing-pagination" hidden><button id="loadMoreProperties" class="button button-small" type="button">عرض المزيد من العقارات</button><span id="listingCount" class="listing-count" aria-live="polite"></span></div>
     </section>
@@ -141,7 +156,20 @@
     <section class="property-dialog-panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
       <button class="property-dialog-close" type="button" data-close-property aria-label="إغلاق">×</button>
       <div id="dialogGallery" class="property-dialog-gallery"></div>
-      <div class="property-dialog-content"><div id="dialogPropertyNav" class="dialog-property-nav"></div><p class="eyebrow" id="dialogDeal"></p><h2 id="dialogTitle"></h2><p id="dialogLocation"></p><div id="dialogMeta" class="property-dialog-meta"></div><p id="dialogDescription"></p><a id="dialogInquiry" class="button" href="#inquiry">استفسر عن العقار</a></div>
+      <div class="property-dialog-content">
+        <div id="dialogPropertyNav" class="dialog-property-nav"></div><p class="eyebrow" id="dialogDeal"></p><h2 id="dialogTitle"></h2><p id="dialogLocation"></p>
+        <div id="dialogMeta" class="property-dialog-meta"></div>
+        <div id="dialogMapAction" class="dialog-map-action"></div>
+        <div id="dialogTour" class="dialog-tour" hidden></div>
+        <p id="dialogDescription"></p>
+        <div class="dialog-actions"><a id="dialogInquiry" class="button" href="#inquiry">استفسر عن العقار</a><button id="dialogFavorite" class="tool-chip" type="button">أضف للمفضلة</button><button id="dialogCompare" class="tool-chip" type="button">أضف للمقارنة</button></div>
+        <form id="viewingBookingForm" class="viewing-booking-form">
+          <h3>احجز معاينة للعقار</h3><p>اختار الموعد المناسب وسيقوم فريق ORVANA بتأكيده معك.</p>
+          <div class="booking-form-grid"><input name="customer_name" required maxlength="100" placeholder="الاسم بالكامل"><input name="customer_phone" required inputmode="tel" maxlength="30" placeholder="رقم الهاتف"><input name="customer_email" type="email" maxlength="180" placeholder="البريد الإلكتروني (اختياري)"><input name="scheduled_at" type="datetime-local" required></div>
+          <label class="booking-consent"><input name="consent" type="checkbox" required><span>أوافق على استخدام بياناتي للتواصل معي بخصوص موعد المعاينة.</span></label>
+          <button class="button" type="submit">إرسال طلب المعاينة</button><p class="booking-message" role="status"></p>
+        </form>
+      </div>
     </section>
   </div>
   <footer><a class="brand orvana-wordmark" href="/" aria-label="ORVANA">
