@@ -241,6 +241,9 @@ document.querySelector("#clearCompare")?.addEventListener("click",()=>{compareId
 document.querySelector("#openCompare")?.addEventListener("click",()=>{if(compareIds.length<2){const status=document.querySelector("#compareServiceCount");if(status)status.textContent="اختار عقارين على الأقل من قائمة العقارات أولاً";document.querySelector("#listings")?.scrollIntoView({behavior:"smooth",block:"start"});return;}renderCompare();});
 
 document.querySelector("#loadMoreProperties")?.addEventListener("click",()=>{listingLimit+=6;renderListings();});
+ document.querySelector("#listingCarouselPrev")?.addEventListener("click",()=>{const direction=document.documentElement.dir==="rtl"?-1:1;grid.scrollBy({left:direction*-Math.max(260,grid.clientWidth*.82),behavior:"smooth"});});
+ document.querySelector("#listingCarouselNext")?.addEventListener("click",()=>{const direction=document.documentElement.dir==="rtl"?-1:1;grid.scrollBy({left:direction*Math.max(260,grid.clientWidth*.82),behavior:"smooth"});});
+ grid?.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();const direction=e.key==="ArrowRight"?1:-1;const rtl=document.documentElement.dir==="rtl";grid.scrollBy({left:direction*(rtl?-1:1)*Math.max(260,grid.clientWidth*.82),behavior:"smooth"});}});
 document.addEventListener("click",e=>{
  const link=e.target.closest("[data-inquiry-property]");if(link){const select=document.querySelector("#leadProperty");if(select)select.value=link.dataset.inquiryProperty;}
  const fav=e.target.closest("[data-favorite]");if(fav){e.preventDefault();e.stopPropagation();toggleFavorite(fav.dataset.favorite);return;}
