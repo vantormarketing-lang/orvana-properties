@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Lato:wght@300;400;700;900&family=Oswald:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261225-featured-card-relocated-1">
+  <link rel="stylesheet" href="/styles.css?v=20261225-standalone-service-pages-1">
 </head>
 <body>
   <header class="site-header admin-header">
@@ -72,7 +72,7 @@
     </section>
 
     <section class="experience-section collections-section" id="collections">
-      <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · ORVANA COLLECTIONS</span></div><div class="experience-page-heading"><p class="eyebrow">ORVANA COLLECTIONS</p><h2>اكتشف حسب اختيارك</h2></div>
+      <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience id="experiencePageBack">← رجوع</button><span>ORVANA · ORVANA COLLECTIONS</span></div><div class="experience-page-heading"><p class="eyebrow">ORVANA COLLECTIONS</p><h2 id="collectionsPageTitle">اكتشف حسب اختيارك</h2></div>
       <div class="experience-heading"><div><p class="eyebrow">ORVANA COLLECTIONS</p><h2>اكتشف حسب اختيارك</h2></div><p>مجموعات مبنية على العقارات المنشورة فعليًا، وتتحدث تلقائيًا مع كل إضافة جديدة.</p></div>
       <div id="orvanaCollections" class="collections-grid"></div>
     </section>
@@ -105,19 +105,19 @@
     </section>
 
     <section class="experience-section discover-section" id="discover">
-      <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · ORVANA DISCOVER</span></div><div class="experience-page-heading"><p class="eyebrow">ORVANA DISCOVER</p><h2>اكتشف عقارك بالسحب</h2></div>
+      <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · ORVANA DISCOVER</span></div><div class="experience-page-heading"><p class="eyebrow">ORVANA DISCOVER</p><h2 id="discoverPageTitle">اكتشف عقارك بالسحب</h2></div>
       <div class="experience-heading"><div><p class="eyebrow">ORVANA DISCOVER</p><h2>اكتشف عقارك بالسحب</h2></div><p>استكشف العقارات واحدة تلو الأخرى، واحفظ اللي يعجبك أو انتقل للي بعده.</p></div>
       <div id="discoverStage" class="discover-stage" aria-live="polite"></div>
     </section>
 
     <section class="experience-section area-explorer-section" id="areaExplorer">
-      <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · AREA EXPLORER</span></div><div class="experience-page-heading"><p class="eyebrow">AREA EXPLORER</p><h2>خريطة المناطق</h2></div>
+      <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · AREA EXPLORER</span></div><div class="experience-page-heading"><p class="eyebrow">AREA EXPLORER</p><h2 id="areaExplorerPageTitle">خريطة المناطق</h2></div>
       <div class="experience-heading"><div><p class="eyebrow">EXPLORE THE AREAS</p><h2>خريطة المناطق</h2></div><p>اختار منطقة من العقارات المتاحة وشوف موقعها على الخريطة، ثم اعرض العقارات الموجودة فيها.</p></div>
       <div class="area-explorer-layout"><div id="areaExplorerChoices" class="area-explorer-choices"></div><div class="area-explorer-map-wrap"><iframe id="areaExplorerMap" title="خريطة مناطق العقارات" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>
     </section>
 
     <section class="experience-section assistant-section" id="smartAssistant">
-      <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · SMART MATCH</span></div><div class="experience-page-heading"><p class="eyebrow">SMART MATCH</p><h2>مساعد ORVANA الذكي</h2></div>
+      <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · SMART MATCH</span></div><div class="experience-page-heading"><p class="eyebrow">SMART MATCH</p><h2 id="smartAssistantPageTitle">مساعد ORVANA الذكي</h2></div>
       <div class="experience-heading"><div><p class="eyebrow">ORVANA SMART MATCH</p><h2>مساعد ORVANA الذكي</h2></div><p>حدد تفضيلاتك، وسنطابقها مع العقارات المنشورة ونوضح لك الاختيارات الأقرب لطلبك.</p></div>
       <div class="assistant-panel"><div class="assistant-controls">
         <label><span id="assistantLocationLabel">المنطقة</span><select id="assistantLocation"><option value="">كل المناطق</option></select></label>
@@ -128,7 +128,7 @@
     </section>
 
     <section class="experience-section saved-section" id="saved">
-      <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · YOUR SHORTLIST</span></div><div class="experience-page-heading"><p class="eyebrow">YOUR SHORTLIST</p><h2>عقاراتك المحفوظة</h2></div>
+      <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · YOUR SHORTLIST</span></div><div class="experience-page-heading"><p class="eyebrow">YOUR SHORTLIST</p><h2 id="savedPageTitle">عقاراتك المحفوظة</h2></div>
       <div class="experience-heading"><div><p class="eyebrow">YOUR SHORTLIST</p><h2>عقاراتك المحفوظة</h2></div><p>كل العقارات التي حفظتها من زر القلب، مجمعة هنا للرجوع إليها بسهولة على هذا الجهاز.</p></div>
       <div id="savedPropertiesGrid" class="saved-properties-grid"></div>
       <p id="savedEmpty" class="saved-empty">لسه ما حفظتش عقارات. اضغط على القلب في أي عقار عجبك وهيظهر هنا.</p>
@@ -150,10 +150,10 @@
           <button class="service-open-button" id="openCompare" type="button" aria-label="فتح مقارنة العقارات">OPEN <span aria-hidden="true">↙</span></button>
         </article>
 <article class="service-choice-card"><div><p class="eyebrow">ORVANA DISCOVER</p><h2>اكتشف عقارك بالسحب</h2><p>تصفح العقارات واحدة تلو الأخرى بطريقة تفاعلية.</p></div><button class="service-open-button" type="button" data-open-experience="discover">OPEN <span aria-hidden="true">↙</span></button></article>
-<article class="service-choice-card"><div><p class="eyebrow">AREA EXPLORER</p><h2>خريطة المناطق</h2><p>استكشف المناطق والعقارات المتاحة على الخريطة.</p></div><button class="service-open-button" type="button" data-open-experience="areaExplorer">OPEN <span aria-hidden="true">↙</span></button></article>
-<article class="service-choice-card"><div><p class="eyebrow">SMART MATCH</p><h2>مساعد ORVANA الذكي</h2><p>حدد تفضيلاتك واعثر على العقارات الأقرب لطلبك.</p></div><button class="service-open-button" type="button" data-open-experience="smartAssistant">OPEN <span aria-hidden="true">↙</span></button></article>
-<article class="service-choice-card"><div><p class="eyebrow">ORVANA COLLECTIONS</p><h2>مجموعات العقارات</h2><p>تصفح العقارات حسب البيع والإيجار والنوع.</p></div><button class="service-open-button" type="button" data-open-experience="collections">OPEN <span aria-hidden="true">↙</span></button></article>
-<article class="service-choice-card"><div><p class="eyebrow">YOUR SHORTLIST</p><h2>عقاراتك المحفوظة</h2><p>ارجع لكل العقارات التي حفظتها.</p></div><button class="service-open-button" type="button" data-open-experience="saved">OPEN <span aria-hidden="true">↙</span></button></article>
+<article class="service-choice-card"><div><p class="eyebrow">AREA EXPLORER</p><h2 id="areaExplorerTileTitle">خريطة المناطق</h2><p id="areaExplorerTileIntro">استكشف المناطق والعقارات المتاحة على الخريطة.</p></div><button class="service-open-button" type="button" data-open-experience="areaExplorer">OPEN <span aria-hidden="true">↙</span></button></article>
+<article class="service-choice-card"><div><p class="eyebrow">SMART MATCH</p><h2 id="smartAssistantTileTitle">مساعد ORVANA الذكي</h2><p id="smartAssistantTileIntro">حدد تفضيلاتك واعثر على العقارات الأقرب لطلبك.</p></div><button class="service-open-button" type="button" data-open-experience="smartAssistant">OPEN <span aria-hidden="true">↙</span></button></article>
+<article class="service-choice-card"><div><p class="eyebrow">ORVANA COLLECTIONS</p><h2 id="collectionsTileTitle">مجموعات العقارات</h2><p id="collectionsTileIntro">تصفح العقارات حسب البيع والإيجار والنوع.</p></div><button class="service-open-button" type="button" data-open-experience="collections">OPEN <span aria-hidden="true">↙</span></button></article>
+<article class="service-choice-card"><div><p class="eyebrow">YOUR SHORTLIST</p><h2 id="savedTileTitle">عقاراتك المحفوظة</h2><p id="savedTileIntro">ارجع لكل العقارات التي حفظتها.</p></div><button class="service-open-button" type="button" data-open-experience="saved">OPEN <span aria-hidden="true">↙</span></button></article>
         <article id="featuredPropertySpotlight" class="service-choice-card featured-property-spotlight" hidden></article>
       </div>
     </section>
