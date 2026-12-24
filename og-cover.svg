@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#090d0a" stop-opacity=".94"/>
+      <stop offset=".48" stop-color="#10150f" stop-opacity=".70"/>
+      <stop offset="1" stop-color="#10150f" stop-opacity=".10"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f3c27a"/>
+      <stop offset="1" stop-color="#d77a28"/>
+    </linearGradient>
+  </defs>
+  <image x="0" y="0" width="1200" height="630" preserveAspectRatio="xMidYMid slice"
+    xlink:href="https://images.pexels.com/photos/13752348/pexels-photo-13752348.jpeg?auto=compress&amp;dpr=1&amp;h=750&amp;w=1260"/>
+  <rect width="1200" height="630" fill="url(#shade)"/>
+  <rect x="76" y="76" width="5" height="478" rx="2.5" fill="url(#gold)"/>
+  <text x="120" y="190" fill="#f1bd78" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="7">REAL ESTATE · REFINED</text>
+  <text x="120" y="300" fill="#fffaf1" font-family="Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="3">ORVANA PRO</text>
+  <text x="120" y="380" fill="#fffaf1" font-family="Arial, sans-serif" font-size="39" font-weight="700">عقارك يبدأ من هنا</text>
+  <text x="120" y="445" fill="#f5eee3" font-family="Arial, sans-serif" font-size="25">اكتشف عقارك المناسب أو اعرض عقارك للبيع والإيجار</text>
+  <text x="120" y="490" fill="#f5eee3" font-family="Arial, sans-serif" font-size="25">مع فريق ORVANA.</text>
+  <path d="M120 535H430" stroke="#e5aa62" stroke-width="2" opacity=".9"/>
+  <text x="120" y="575" fill="#e8c18f" font-family="Arial, sans-serif" font-size="19" letter-spacing="4">SALES · RENTALS · CONSULTATION</text>
+</svg>
