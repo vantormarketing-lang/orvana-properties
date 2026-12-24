@@ -81,22 +81,52 @@
       <p id="emptyState" class="empty-state" hidden>لا توجد عقارات مطابقة حاليًا. تواصل معنا وسنساعدك في العثور على المناسب.</p>
     </section>
 
-    <section class="owner-section" id="inquiry"><div class="owner-copy"><p class="eyebrow">CLIENT SERVICES</p><h2>استفسر عن عقار</h2><p>اترك بياناتك والعقار الذي تهتم به، وسيتواصل معك فريق ORVANA.</p></div><form id="leadForm" class="owner-form"><label data-lead-label>اسمك</label><input name="customer_name" required maxlength="100" placeholder="الاسم بالكامل"><label data-lead-label>رقم الهاتف</label><input name="customer_phone" required inputmode="tel" maxlength="30" placeholder="رقم الهاتف"><label data-lead-label>البريد الإلكتروني (اختياري)</label><input name="customer_email" type="email" maxlength="180" placeholder="Email"><label>العقار<select id="leadProperty" name="property_id"><option value="">اختر العقار</option></select></label><label data-lead-label>تحب تعرف إيه عن العقار؟</label><textarea name="message" rows="3" maxlength="1500"></textarea><label class="consent lead-consent"><input name="consent" type="checkbox" required> <span id="leadConsentText">أوافق على استخدام بياناتي للتواصل معي بخصوص استفساري وفق</span> <a id="leadConsentLink" href="/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.</label><button class="button" type="submit">إرسال الاستفسار</button><p class="form-message" role="status"></p></form></section>
+    <section class="service-choice-section" id="inquiry" aria-label="خدمات ORVANA">
+      <div class="service-choice-heading"><p class="eyebrow">HOW CAN WE HELP?</p><h2>اختار الخدمة المناسبة</h2><p>ابدأ طلبك من خلال إحدى الخدمتين.</p></div>
+      <div class="service-choice-grid">
+        <article class="service-choice-card">
+          <div><p class="eyebrow">PROPERTY INQUIRY</p><h2>استفسر عن عقار</h2><p>اكتب لنا العقار اللي مهتم بيه، وفريقنا هيساعدك في معرفة التفاصيل.</p></div>
+          <button class="service-open-button" type="button" data-open-service="leadPage">OPEN <span aria-hidden="true">↙</span></button>
+        </article>
+        <article class="service-choice-card">
+          <div><p class="eyebrow">LIST WITH ORVANA</p><h2>عندك عقار؟</h2><p>خلّي فريقنا يتولى عرضه. ابعت بيانات العقار وهنراجعها ونتواصل معاك.</p></div>
+          <button class="service-open-button" type="button" data-open-service="ownerPage">OPEN <span aria-hidden="true">↙</span></button>
+        </article>
+      </div>
+    </section>
 
-    <section class="owner-section" id="owner">
-      <div class="owner-copy"><p class="eyebrow">LIST WITH ORVANA</p><h2>عندك عقار؟<br><em>خلّي فريقنا يتولى عرضه.</em></h2><p>ابعت بيانات العقار، وفريق ORVANA يراجع التفاصيل ويتواصل معاك قبل نشر أي إعلان.</p><div class="owner-benefits"><article><span>01</span><div><b>مراجعة دقيقة</b><small>مراجعة تفاصيل العقار قبل اعتماده.</small></div></article><article><span>02</span><div><b>عرض منظم</b><small>تجهيز بيانات واضحة تساعد العميل يفهم العرض.</small></div></article><article><span>03</span><div><b>متابعة مستمرة</b><small>تنظيم الاستفسارات والتواصل بشأن المعاينات.</small></div></article></div></div>
-      <form id="ownerForm" class="owner-form"><input name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px">
-        <label>اسم المالك<input name="ownerName" required maxlength="100" placeholder="الاسم بالكامل"></label>
-        <label>رقم التواصل<input name="phone" required inputmode="tel" maxlength="30" placeholder="رقم الهاتف"></label>
-        <label>البريد الإلكتروني (اختياري)<input name="email" type="email" maxlength="180" placeholder="Email"></label>
-        <label>المنطقة<input name="location" required maxlength="120" placeholder="مثال: الإسماعيلية - حي ..."></label>
-        <div class="form-row"><label>نوع العقار<select name="propertyType" required><option value="">اختر</option><option>شقة</option><option>فيلا</option><option>محل تجاري</option><option>أرض</option><option>مكتب</option><option>أخرى</option></select></label><label>الغرض<select name="dealType" required><option value="">اختر</option><option>بيع</option><option>إيجار</option></select></label></div>
-        <label>السعر المطلوب (اختياري)<input name="price" inputmode="numeric" placeholder="السعر بالجنيه المصري"></label>
-        <label>تفاصيل العقار<textarea name="details" rows="3" maxlength="1200" placeholder="المساحة، عدد الغرف، التشطيب وأي تفاصيل مهمة"></textarea></label>
-        <label class="consent"><input name="authorization" type="checkbox" required> أؤكد أن لدي الحق في تقديم بيانات هذا العقار، وأوافق على تواصل فريق ORVANA معي لمراجعتها. لا يعني الإرسال نشر العقار تلقائيًا.</label>
-        <button class="button" type="submit">إرسال العقار للمراجعة</button>
-        <p id="formMessage" class="form-message" role="status"></p>
-      </form>
+    <section class="service-form-page" id="leadPage" hidden aria-labelledby="leadPageTitle">
+      <div class="service-form-topbar"><button type="button" class="service-back-button" data-close-service>← رجوع</button><span>ORVANA · CLIENT SERVICES</span></div>
+      <div class="service-form-layout">
+        <div class="service-form-heading"><p class="eyebrow">CLIENT SERVICES</p><h2 id="leadPageTitle">استفسر عن عقار</h2><p>سيب بياناتك والعقار اللي مهتم بيه، وفريق ORVANA هيتواصل معاك.</p></div>
+        <form id="leadForm" class="owner-form">
+          <label data-lead-label>اسمك<input name="customer_name" required maxlength="100" placeholder="الاسم بالكامل"></label>
+          <label data-lead-label>رقم الهاتف<input name="customer_phone" required inputmode="tel" maxlength="30" placeholder="رقم الهاتف"></label>
+          <label data-lead-label>البريد الإلكتروني (اختياري)<input name="customer_email" type="email" maxlength="180" placeholder="Email"></label>
+          <label>العقار<select id="leadProperty" name="property_id"><option value="">اختر العقار</option></select></label>
+          <label data-lead-label>تحب تعرف إيه عن العقار؟<textarea name="message" rows="3" maxlength="1500"></textarea></label>
+          <label class="consent lead-consent"><input name="consent" type="checkbox" required> <span id="leadConsentText">أوافق على استخدام بياناتي للتواصل معي بخصوص استفساري وفق</span> <a id="leadConsentLink" href="/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.</label>
+          <button class="button" type="submit">إرسال الاستفسار</button><p class="form-message" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="service-form-page" id="ownerPage" hidden aria-labelledby="ownerPageTitle">
+      <div class="service-form-topbar"><button type="button" class="service-back-button" data-close-service>← رجوع</button><span>ORVANA · LIST WITH ORVANA</span></div>
+      <div class="service-form-layout">
+        <div class="service-form-heading"><p class="eyebrow">LIST WITH ORVANA</p><h2 id="ownerPageTitle">عندك عقار؟<br><em>خلّي فريقنا يتولى عرضه.</em></h2><p>ابعت بيانات العقار، وفريق ORVANA يراجع التفاصيل ويتواصل معاك قبل نشر أي إعلان.</p></div>
+        <form id="ownerForm" class="owner-form"><input name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px">
+          <label>اسم المالك<input name="ownerName" required maxlength="100" placeholder="الاسم بالكامل"></label>
+          <label>رقم التواصل<input name="phone" required inputmode="tel" maxlength="30" placeholder="رقم الهاتف"></label>
+          <label>البريد الإلكتروني (اختياري)<input name="email" type="email" maxlength="180" placeholder="Email"></label>
+          <label>المنطقة<input name="location" required maxlength="120" placeholder="مثال: الإسماعيلية - حي ..."></label>
+          <div class="form-row"><label>نوع العقار<select name="propertyType" required><option value="">اختر</option><option>شقة</option><option>فيلا</option><option>محل تجاري</option><option>أرض</option><option>مكتب</option><option>أخرى</option></select></label><label>الغرض<select name="dealType" required><option value="">اختر</option><option>بيع</option><option>إيجار</option></select></label></div>
+          <label>السعر المطلوب (اختياري)<input name="price" inputmode="numeric" placeholder="السعر بالجنيه المصري"></label>
+          <label>تفاصيل العقار<textarea name="details" rows="3" maxlength="1200" placeholder="المساحة، عدد الغرف، التشطيب وأي تفاصيل مهمة"></textarea></label>
+          <label class="consent"><input name="authorization" type="checkbox" required> أؤكد أن لدي الحق في تقديم بيانات هذا العقار، وأوافق على تواصل فريق ORVANA معي لمراجعتها. لا يعني الإرسال نشر العقار تلقائيًا.</label>
+          <button class="button" type="submit">إرسال العقار للمراجعة</button><p id="formMessage" class="form-message" role="status"></p>
+        </form>
+      </div>
     </section>
     <section class="how-section" id="how"><p class="eyebrow">A CLEARER PROCESS</p><h2>خطوات واضحة. متابعة مستمرة.</h2><div class="steps"><article><b>01</b><h3>استلام البيانات</h3><p>نستقبل تفاصيل العقار ووسائل التواصل.</p></article><article><b>02</b><h3>مراجعة وتحقق</h3><p>نراجع المعلومات ونتواصل مع المالك قبل اعتماد الإعلان.</p></article><article><b>03</b><h3>تسويق ومتابعة</h3><p>ننشر العقار وندير استفسارات العملاء والمعاينات.</p></article></div></section>
 
