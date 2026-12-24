@@ -842,3 +842,34 @@ body.form-page-open{overflow:hidden}
 /* Lift the favorite and compare controls closer to the card's top edge */
 #listingGrid .property-card .property-card-tools{top:5px!important;left:10px!important;right:auto!important;gap:6px!important}
 @media(max-width:800px){#listingGrid .property-card .property-card-tools{top:5px!important;left:9px!important}}
+
+/* Site-wide subtle hover motion: lift and scale interactive elements consistently */
+@media (hover:hover) and (pointer:fine){
+  :where(a,button,[role="button"],.property-card,.service-choice-card,.steps article,.comparison-page-table,.owner-form,.hero-art,.property-dialog,.property-meta-tile,.property-gallery-stage){
+    transform-origin:center;
+    transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,border-color .28s ease,filter .28s ease;
+  }
+  :where(a,button,[role="button"]):not(:disabled):hover{
+    transform:translateY(-3px) scale(1.035);
+    filter:brightness(1.07);
+  }
+  :where(.property-card,.service-choice-card,.steps article,.comparison-page-table,.owner-form,.hero-art,.property-dialog,.property-meta-tile,.property-gallery-stage):hover{
+    transform:translateY(-4px) scale(1.015);
+    box-shadow:0 16px 38px rgba(0,0,0,.28);
+  }
+  #listingGrid .property-card:hover{transform:translateY(-5px) scale(1.018)!important}
+  .property-art>img{transition:transform .55s cubic-bezier(.2,.75,.25,1),filter .4s ease}
+  .property-card:hover .property-art>img{transform:scale(1.065);filter:saturate(1.06)}
+  .site-header nav a,.text-link,footer a{transition:color .22s ease,transform .22s ease}
+  .site-header nav a:hover,.text-link:hover,footer a:hover{transform:translateY(-2px)}
+}
+:where(a,button,[role="button"]):focus-visible{
+  outline:2px solid #ffad32;
+  outline-offset:4px;
+}
+@media (hover:none), (pointer:coarse){
+  :where(a,button,[role="button"]):active:not(:disabled){transform:scale(.975);transition:transform .12s ease}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
