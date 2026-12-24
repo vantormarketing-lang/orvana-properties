@@ -582,3 +582,25 @@ body.form-page-open{overflow:hidden}
   .service-choice-card p:not(.eyebrow){font-size:9px}
   .service-form-page .owner-form .form-row{grid-template-columns:1fr}
 }
+
+
+/* ORVANA property browsing: paginated cards + per-property image carousel */
+.listing-pagination{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:30px auto 0}
+.listing-pagination[hidden]{display:none}
+.listing-count{font-size:12px;color:#c9b9a8}
+.property-dialog-gallery{display:block;min-width:0;min-height:0;padding:14px}
+.property-gallery-stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:280px;height:clamp(280px,58vh,620px);overflow:hidden;border-radius:16px;background:#090807}
+.property-gallery-stage img,.property-gallery-stage video{display:block;width:100%;height:100%;max-height:100%;object-fit:contain;border-radius:0;background:#090807}
+.gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(10,8,7,.72);color:#fff;font-size:30px;line-height:1;cursor:pointer;z-index:2}
+.gallery-prev{inset-inline-start:12px}.gallery-next{inset-inline-end:12px}
+.gallery-counter{position:absolute;bottom:12px;inset-inline-start:50%;transform:translateX(-50%);padding:6px 12px;border:1px solid rgba(255,255,255,.18);border-radius:20px;background:rgba(10,8,7,.78);color:#fff;font:12px Lato,sans-serif;direction:ltr}
+.dialog-property-nav{display:flex;gap:8px;margin-bottom:18px}
+.dialog-property-nav:empty{display:none}
+.dialog-property-nav button{flex:1;min-width:0;padding:10px 12px;border:1px solid rgba(232,166,111,.28);border-radius:12px;background:rgba(255,255,255,.045);color:#f4eee5;font:600 12px Cairo;cursor:pointer}
+.dialog-property-nav button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:700px){
+ .property-dialog-gallery{padding:8px}
+ .property-gallery-stage{height:clamp(220px,42vh,380px);min-height:220px}
+ .gallery-arrow{width:36px;height:36px;font-size:26px}
+ .dialog-property-nav button{font-size:11px;padding:9px 6px}
+}
