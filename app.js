@@ -421,7 +421,6 @@ function renderAreaExplorer(){
  if(select){const old=select.value;select.innerHTML='<option value="">'+(language==="ar"?"كل المناطق":"All areas")+'</option>'+locations.map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join("");if(locations.includes(old))select.value=old;}
  choices.innerHTML=locations.length?locations.map((location,i)=>'<button type="button" class="area-choice" data-area-location="'+escapeHtml(location)+'">'+escapeHtml(location)+'<span>'+(language==="ar"?"استكشف ←":"Explore →")+'</span></button>').join(""):'<p class="saved-empty">'+(language==="ar"?"ستظهر المناطق عند نشر العقارات.":"Areas will appear when properties are published.")+'</p>';
  if(locations.length&&(!areaExplorerCurrentLocation||!locations.includes(areaExplorerCurrentLocation)))showAreaExplorerLocation(locations[0]);
- if(areaExplorerMapInstance)requestAnimationFrame(()=>areaExplorerMapInstance.invalidateSize());
 }
 function renderSavedProperties(){
  const target=document.querySelector("#savedPropertiesGrid"),empty=document.querySelector("#savedEmpty");if(!target)return;
@@ -650,12 +649,11 @@ function openExperiencePage(pageId){
  document.body.classList.add("form-page-open");
  history.pushState({orvanaExperience:pageId},"","#"+pageId);
  window.scrollTo({top:0,behavior:"auto"});
- if(pageId==="areaExplorer"){renderAreaExplorer();setTimeout(()=>areaExplorerMapInstance?.invalidateSize(),120);}
+ if(pageId==="areaExplorer"){renderAreaExplorer();}
 }
 function closeExperiencePage(){
  document.querySelectorAll(".experience-section").forEach(item=>item.classList.remove("is-standalone-page"));
  document.body.classList.remove("form-page-open");
- if(areaExplorerMapInstance)setTimeout(()=>areaExplorerMapInstance.invalidateSize(),120);
  if(["#discover","#areaExplorer","#smartAssistant","#collections","#saved"].includes(location.hash))history.replaceState(null,"",location.pathname+location.search);
  document.querySelector("#inquiry")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
