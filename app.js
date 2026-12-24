@@ -268,6 +268,7 @@ function renderPropertyGallery(p){
   :'<img src="'+escapeHtml(item.url)+'" alt="'+escapeHtml(item.alt_text||p.title)+'">';
  gallery.innerHTML='<div class="property-gallery-stage">'+visual+
   (media.length>1?'<button class="gallery-arrow gallery-prev" type="button" data-gallery-step="-1" aria-label="'+d.previous+'">‹</button><button class="gallery-arrow gallery-next" type="button" data-gallery-step="1" aria-label="'+d.next+'">›</button><span class="gallery-counter">'+(activeMediaIndex+1)+' / '+media.length+'</span>':'')+
+  (media.length>1&&!localStorage.getItem("orvanaGallerySwipeHintDismissed")?'<div class="gallery-swipe-hint" role="status"><span class="gallery-hint-arrow" aria-hidden="true">←</span><span class="gallery-hint-copy">'+(language==="ar"?"اسحب لليسار للتنقل بين الصور":"Swipe left to browse photos")+'</span><button type="button" data-gallery-hint-dismiss>OK</button></div>':'')+
   '</div>';
 }
 function renderDialogPropertyNav(){
@@ -312,6 +313,7 @@ function stepProperty(direction){
 function closePropertyDialog(){const dialog=document.querySelector("#propertyDialog");if(!dialog)return;dialog.classList.remove("open");dialog.setAttribute("aria-hidden","true");document.body.classList.remove("dialog-open");dialog.querySelectorAll("video").forEach(video=>video.pause());activePropertyId=null;}
 document.addEventListener("click",e=>{
  const open=e.target.closest("[data-property-details]");if(open){openPropertyDialog(open.dataset.propertyDetails);return;}
+ const hintDismiss=e.target.closest("[data-gallery-hint-dismiss]");if(hintDismiss){try{localStorage.setItem("orvanaGallerySwipeHintDismissed","1");}catch(_){}hintDismiss.closest(".gallery-swipe-hint")?.remove();return;}
  const galleryStep=e.target.closest("[data-gallery-step]");if(galleryStep){stepGallery(Number(galleryStep.dataset.galleryStep));return;}
  const propertyStep=e.target.closest("[data-property-step]");if(propertyStep&&!propertyStep.disabled){stepProperty(Number(propertyStep.dataset.propertyStep));return;}
  if(e.target.closest("[data-close-property]"))closePropertyDialog();
