@@ -59,10 +59,9 @@ export async function onRequest({request,env}){
   const row=rows[0];if(!row||!row.is_active)return fail("invalid_credentials",401);
   const candidate=await passwordHash(password,row.password_salt,Number(row.password_iterations));
   if(!constantTimeEqual(candidate,row.password_hash))return fail("invalid_credentials",401);
-  if(Number(row.password_iterations)<PASSWORD_ITERATIONS){
-   const upgradedSalt=randomHex(16),upgradedHash=await passwordHash(password,upgradedSalt,PASSWORD_ITERATIONS);
-   await sql`UPDATE admin_credentials SET password_hash=${upgradedHash},password_salt=${upgradedSalt},password_iterations=${PASSWORD_ITERATIONS},password_changed_at=now() WHERE member_id=${row.id}`;
-  }
+  // Do not re-hash legacy credentials during sign-in. The extra PBKDF2
+  // operation can exceed a Pages Function CPU budget and turn a valid login
+  // into a 500. New credentials are still created with PASSWORD_ITERATIONS.
   const token=randomHex(32),tokenHash=await digest(token);
   await sql`INSERT INTO admin_sessions(member_id,token_hash,expires_at) VALUES(${row.id},${tokenHash},now()+interval '12 hours')`;
   return json({ok:true},200,{"Set-Cookie":secureCookie("orvana_admin",token,43200)});
