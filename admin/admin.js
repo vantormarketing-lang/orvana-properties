@@ -72,6 +72,22 @@ async function uploadPropertyMedia(propertyId,files,makeFirstCover=true){
   if(!response.ok)throw new Error((result.error||"media_upload_failed")+" · "+files[i].name);
  }
 }
+const fixtureCreate=$("#createPropertyFixtures"),fixtureDelete=$("#deletePropertyFixtures"),fixtureStatus=$("#propertyFixturesStatus");
+function setFixtureBusy(busy){fixtureCreate.disabled=busy;fixtureDelete.disabled=busy;}
+fixtureCreate?.addEventListener("click",async()=>{
+ if(!confirm("سيتم إنشاء 3 عقارات اختبار منشورة مؤقتًا على الموقع العام، مع صورتين لكل عقار. هل تريد المتابعة؟"))return;
+ setFixtureBusy(true);fixtureStatus.textContent="جارٍ تجهيز العقارات والصور...";
+ try{const result=await api("admin/test-fixtures",{method:"POST",body:"{}"});fixtureStatus.textContent=result.already_exists?"نماذج الاختبار موجودة بالفعل.":"تم إنشاء "+(result.fixtures||[]).length+" عقارات اختبار، مع صورها. افتح الموقع العام لاختبار العرض والكروسول.";await loadResource("properties");}
+ catch(error){fixtureStatus.textContent="تعذر إنشاء النماذج: "+error.message;}
+ finally{setFixtureBusy(false);}
+});
+fixtureDelete?.addEventListener("click",async()=>{
+ if(!confirm("سيتم حذف جميع العقارات التي أنشأتها أداة الاختبار فقط وصورها من التخزين. لن تتأثر العقارات الحقيقية. هل تؤكد الحذف؟"))return;
+ setFixtureBusy(true);fixtureStatus.textContent="جارٍ حذف نماذج الاختبار وصورها...";
+ try{const result=await api("admin/test-fixtures",{method:"DELETE",body:"{}"});fixtureStatus.textContent="تم حذف "+(result.deleted||0)+" من نماذج الاختبار.";await loadResource("properties");}
+ catch(error){fixtureStatus.textContent="تعذر حذف النماذج: "+error.message;}
+ finally{setFixtureBusy(false);}
+});
 $("#propertyForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,fd=new FormData(form),files=[...(fd.getAll("media")||[])].filter(f=>f&&f.size);fd.delete("media");const payload=Object.fromEntries(fd.entries());payload.is_featured=!!form.elements.is_featured?.checked;try{const created=await api("admin/properties",{method:"POST",body:JSON.stringify(payload)});await uploadPropertyMedia(created.property.id,files,true);form.reset();await loadResource("properties")}catch(err){alert(err.message)}});
 $("#propertyEditForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,fd=new FormData(form),files=[...fd.getAll("media")].filter(file=>file&&file.size);fd.delete("media");const payload=Object.fromEntries(fd.entries());payload.is_featured=!!form.elements.is_featured.checked;for(const key of ["price","area_sqm","bedrooms","bathrooms"])if(payload[key]==="")delete payload[key];const button=form.querySelector("button[type=submit]");button.disabled=true;try{await api("admin/properties/"+form.dataset.id,{method:"PATCH",body:JSON.stringify(payload)});const existing=(cache.properties||[]).find(item=>item.id===form.dataset.id),hasCover=(existing?.media||[]).some(item=>item.is_cover);await uploadPropertyMedia(form.dataset.id,files,!hasCover);$("#propertyEditDialog").hidden=true;await loadResource("properties");}catch(err){$("#propertyEditMessage").textContent="تم حفظ البيانات إن أمكن، لكن تعذر إكمال العملية: "+err.message;}finally{button.disabled=false;}});document.addEventListener("click",e=>{if(e.target.closest("[data-close-property-edit]"))$("#propertyEditDialog").hidden=true;});
 function resetFollowupForm(){const f=$("#followupForm");f.reset();delete f.dataset.id;f.querySelector("button[type=submit]").textContent="إضافة متابعة";$("#cancelFollowupEdit").hidden=true;}$("#cancelFollowupEdit").addEventListener("click",resetFollowupForm);$("#followupForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,id=f.dataset.id;try{await api("admin/followups"+(id?"/"+id:""),{method:id?"PATCH":"POST",body:JSON.stringify(Object.fromEntries(new FormData(f)))});resetFollowupForm();await loadResource("followups")}catch(err){alert(err.message)}});
