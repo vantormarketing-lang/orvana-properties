@@ -186,11 +186,10 @@ function persistFavorites(){try{localStorage.setItem("orvana-favorites",JSON.str
 function updateClientTools(){
  const count=document.querySelector("#favoritesCount");if(count)count.textContent=String(favorites.size);
  if(favoritesToggle){favoritesToggle.setAttribute("aria-pressed",String(favoritesOnly));favoritesToggle.innerHTML=(language==="ar"?"عرض المفضلة":"Show favorites")+" <span id=\"favoritesCount\">"+favorites.size+"</span>";}
- const dock=document.querySelector("#compareDock"),selected=document.querySelector("#compareSelected"),counter=document.querySelector("#compareSelectionCount"),open=document.querySelector("#openCompare");
- if(dock)dock.hidden=compareIds.length===0;
- if(selected)selected.innerHTML=compareIds.map(id=>{const p=properties.find(x=>x.id===id);return p?'<span>'+escapeHtml(p.title)+'</span>':''}).join("");
- if(counter)counter.textContent=compareIds.length+" / 3";
+ const dock=document.querySelector("#compareDock"),open=document.querySelector("#openCompare"),count=document.querySelector("#compareServiceCount");
+ if(dock)dock.hidden=true;
  if(open)open.disabled=compareIds.length<2;
+ if(count)count.textContent=compareIds.length?("تم اختيار "+compareIds.length+" من 3 عقارات"):"اختار عقارين على الأقل من قائمة العقارات";
 }
 function toggleFavorite(id){
  if(favorites.has(id))favorites.delete(id);else favorites.add(id);
@@ -214,7 +213,8 @@ function renderCompare(){
  const chosen=compareIds.map(id=>properties.find(p=>p.id===id)).filter(Boolean);if(chosen.length<2)return;
  const rows=[["الموقع",p=>p.location_text||"—"],["نوع العقار",p=>dictionaries[language][p.property_type]||p.property_type||"—"],["نوع العملية",p=>dictionaries[language][p.deal_type]||p.deal_type||"—"],["السعر",p=>formatPrice(p.price,p.currency,p.deal_type)],["المساحة",p=>p.area_sqm?Number(p.area_sqm)+" "+dictionaries[language].sqm:"—"],["الغرف",p=>p.bedrooms!==null&&p.bedrooms!==undefined?Number(p.bedrooms)+" "+dictionaries[language].rooms:"—"],["الحمامات",p=>p.bathrooms??"—"]];
  const table='<div class="compare-table-wrap"><table class="compare-table"><thead><tr><th>البيان</th>'+chosen.map(p=>'<th>'+escapeHtml(p.title)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(([label,get])=>'<tr><th>'+label+'</th>'+chosen.map(p=>'<td>'+escapeHtml(get(p))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
- document.querySelector("#compareTable").innerHTML=table;document.querySelector("#comparePanel").hidden=false;document.querySelector("#comparePanel").scrollIntoView({behavior:"smooth",block:"center"});
+ const target=document.querySelector("#comparisonPageTable");if(target)target.innerHTML=table;
+ openComparisonPage();
 }
 
 function renderListings(){
@@ -239,7 +239,6 @@ document.querySelector("#clearFilters")?.addEventListener("click",()=>{[search,t
 document.querySelector("#closeMapPanel")?.addEventListener("click",()=>{const p=document.querySelector("#mapPanel");p.hidden=true;document.querySelector("#propertyMapFrame").src="about:blank";});
 document.querySelector("#clearCompare")?.addEventListener("click",()=>{compareIds=[];updateClientTools();renderListings();});
 document.querySelector("#openCompare")?.addEventListener("click",renderCompare);
-document.querySelector("#closeCompare")?.addEventListener("click",()=>{document.querySelector("#comparePanel").hidden=true;});
 
 document.querySelector("#loadMoreProperties")?.addEventListener("click",()=>{listingLimit+=6;renderListings();});
 document.addEventListener("click",e=>{
@@ -355,6 +354,20 @@ let initialLanguage="ar";try{const saved=localStorage.getItem("orvana-pro-langua
 applyLanguage(initialLanguage);updateClientTools();loadProperties();
 
 
+function openComparisonPage(){
+ const page=document.getElementById("comparisonPage");if(!page)return;
+ document.querySelectorAll(".service-form-page").forEach(item=>{item.hidden=item!==page;});
+ document.body.classList.add("form-page-open");
+ history.pushState({orvanaService:"comparisonPage"},"","#comparisonPage");
+ window.scrollTo({top:0,behavior:"auto"});
+}
+function closeComparisonPage(){
+ document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=true);
+ document.body.classList.remove("form-page-open");
+ if(location.hash==="#comparisonPage")history.replaceState(null,"",location.pathname+location.search);
+ document.querySelector("#inquiry")?.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.addEventListener("click",event=>{if(event.target.closest("[data-close-comparison]"))closeComparisonPage();});
 function openServicePage(pageId){
  const page=document.getElementById(pageId);
  if(!page)return;
@@ -378,7 +391,7 @@ document.addEventListener("click",event=>{
 });
 window.addEventListener("popstate",()=>{
  const pageId=location.hash.slice(1);
- if(pageId==="leadPage"||pageId==="ownerPage"){const page=document.getElementById(pageId);document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=item!==page);document.body.classList.add("form-page-open");}
+ if(["leadPage","ownerPage","comparisonPage"].includes(pageId)){const page=document.getElementById(pageId);document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=item!==page);document.body.classList.add("form-page-open");}
  else{document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=true);document.body.classList.remove("form-page-open");}
 });
-if(location.hash==="#leadPage"||location.hash==="#ownerPage"){const page=document.getElementById(location.hash.slice(1));document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=item!==page);document.body.classList.add("form-page-open");}
+if(["#leadPage","#ownerPage","#comparisonPage"].includes(location.hash)){const page=document.getElementById(location.hash.slice(1));document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=item!==page);document.body.classList.add("form-page-open");}
