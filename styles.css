@@ -604,3 +604,97 @@ body.form-page-open{overflow:hidden}
  .gallery-arrow{width:36px;height:36px;font-size:26px}
  .dialog-property-nav button{font-size:11px;padding:9px 6px}
 }
+
+
+/* ORVANA motion language: gentle lift, depth and responsive touch feedback */
+.listing-grid{perspective:1100px}
+.property-card{
+ position:relative;
+ border:1px solid rgba(232,166,111,.18);
+ border-radius:18px;
+ overflow:hidden;
+ background:linear-gradient(150deg,rgba(43,32,24,.94),rgba(15,12,10,.98));
+ box-shadow:0 10px 28px rgba(0,0,0,.16);
+ transform:translate3d(0,0,0) scale(1);
+ transform-origin:center;
+ transition:transform .38s cubic-bezier(.2,.75,.25,1),box-shadow .38s ease,border-color .3s ease;
+ animation:orvana-card-arrive .65s cubic-bezier(.2,.75,.25,1) both;
+}
+.property-card:nth-child(2){animation-delay:55ms}
+.property-card:nth-child(3){animation-delay:110ms}
+.property-card:nth-child(4){animation-delay:165ms}
+.property-card:nth-child(5){animation-delay:220ms}
+.property-card:nth-child(6){animation-delay:275ms}
+.property-card-open{
+ display:block;width:100%;height:100%;padding:0;text-align:inherit;
+ border:0;border-radius:inherit;background:transparent;color:inherit;
+ cursor:pointer;overflow:hidden;
+}
+.property-card-open:focus-visible{outline:2px solid #ffad72;outline-offset:-4px;border-radius:18px}
+.property-card .property-art{height:210px;background:linear-gradient(135deg,#29231d,#17120e 58%,#302015)}
+.property-card .property-art:before,.property-card .property-art:after{display:none}
+.property-card .property-art img{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ transition:transform .75s cubic-bezier(.2,.75,.25,1),filter .5s ease;
+}
+.property-card .property-art:after{
+ content:"";display:block;position:absolute;inset:35% 0 0;width:auto;height:auto;
+ border:0;border-radius:0;background:linear-gradient(180deg,transparent,rgba(8,6,5,.38));
+ pointer-events:none;
+}
+.property-card .property-art span{
+ z-index:1;top:13px;inset-inline-start:13px;inset-inline-end:auto;
+ border:1px solid rgba(255,255,255,.18);border-radius:30px;
+ background:rgba(13,10,8,.76);backdrop-filter:blur(10px);
+ color:#f4eee5;padding:6px 12px;
+}
+.property-card .property-info{padding:18px;background:linear-gradient(180deg,rgba(35,26,20,.96),rgba(15,12,10,.98))}
+.property-card .property-info h3{color:#f4eee5;transition:color .3s ease}
+.property-card .property-info p{color:#b9ad9d}
+.property-card .property-meta{border-color:rgba(244,238,229,.13);color:#d5c8b8;gap:10px;flex-wrap:wrap}
+.property-card .property-price{color:#f1c49b}
+.property-card .property-inquiry-link{transition:letter-spacing .3s ease,color .3s ease}
+@media (hover:hover) and (pointer:fine){
+ .property-card:hover,.property-card:focus-within{
+  z-index:2;transform:translate3d(0,-9px,0) scale(1.035);
+  border-color:rgba(255,173,114,.58);
+  box-shadow:0 24px 55px rgba(0,0,0,.38),0 0 0 1px rgba(255,173,114,.08);
+ }
+ .property-card:hover .property-art img,.property-card:focus-within .property-art img{transform:scale(1.075);filter:saturate(1.08)}
+ .property-card:hover .property-info h3,.property-card:focus-within .property-info h3{color:#ffd3ad}
+ .property-card:hover .property-inquiry-link,.property-card:focus-within .property-inquiry-link{letter-spacing:.3px;color:#ffd3ad}
+}
+@media (hover:none), (pointer:coarse){
+ .property-card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+ .property-card-open:active{
+  transform:scale(.975);
+  transition:transform .12s ease;
+ }
+ .property-card-open:active .property-art img{transform:scale(1.045)}
+}
+.property-dialog-panel{animation:orvana-dialog-enter .38s cubic-bezier(.2,.75,.25,1) both}
+.property-gallery-stage img,.property-gallery-stage video{animation:orvana-gallery-enter .35s ease both}
+.gallery-arrow,.dialog-property-nav button,.listing-pagination .button{
+ transition:transform .22s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.gallery-arrow:hover,.dialog-property-nav button:not(:disabled):hover,.listing-pagination .button:hover{
+ transform:translateY(-2px);border-color:rgba(255,173,114,.6);
+ box-shadow:0 8px 22px rgba(0,0,0,.24);
+}
+@keyframes orvana-card-arrive{
+ from{opacity:0;transform:translate3d(0,18px,0) scale(.985)}
+ to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes orvana-dialog-enter{
+ from{opacity:0;transform:translate3d(0,16px,0) scale(.985)}
+ to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes orvana-gallery-enter{
+ from{opacity:0;transform:scale(.985)}
+ to{opacity:1;transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .property-card,.property-card-open,.property-card .property-art img,.property-dialog-panel,
+ .property-gallery-stage img,.property-gallery-stage video,.gallery-arrow,.dialog-property-nav button,
+ .listing-pagination .button{animation:none!important;transition:none!important}
+}
