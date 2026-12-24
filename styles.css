@@ -770,3 +770,18 @@ body.form-page-open{overflow:hidden}
 .property-map-card{margin:0;width:100%;border:0;border-top:1px solid rgba(255,177,91,.15);border-radius:0 0 22px 22px;background:rgba(13,10,8,.9);color:#ffc17a;padding:11px;font:600 11px Cairo;cursor:pointer}
 @media(max-width:800px){.property-art{height:clamp(250px,55vw,340px)}.property-card-overlay{padding:17px 14px 15px}.property-card-overlay h3{font-size:16px}.property-card-location{font-size:11px}.property-card-highlights{gap:6px}.property-card-highlights span{font-size:10px;padding:4px 9px;min-height:27px}.property-card-bottom .property-price{font-size:12px}.property-card-bottom .property-inquiry-link{padding:8px 11px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.property-card,.property-art>img{transition:none!important}}
+
+
+/* Three equal ORVANA service tiles, including comparison */
+.service-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.service-choice-card{height:100%;min-height:172px}
+.compare-service-card .compare-service-count{margin-top:12px;color:#ffbd88;font-size:10px}
+.compare-service-card .service-open-button:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.45)}
+.comparison-page{min-height:100vh;padding-bottom:50px}
+.comparison-page-content{width:min(1120px,90vw);margin:0 auto;padding:clamp(28px,6vw,70px) 0}
+.comparison-page-table{margin:30px 0;padding:clamp(12px,2.5vw,24px);border:1px solid rgba(255,173,114,.2);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));box-shadow:0 20px 55px rgba(0,0,0,.22)}
+.comparison-page-table .compare-table{min-width:560px}
+.comparison-page-table .compare-table th,.comparison-page-table .compare-table td{padding:16px 14px}
+.comparison-back-bottom{display:inline-flex;align-items:center;gap:8px}
+@media(max-width:800px){.service-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.service-choice-card{min-height:160px;padding:15px}}
+@media(max-width:520px){.service-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.service-choice-card{min-height:156px;padding:12px;border-radius:14px}.service-choice-card h2{font-size:16px}.service-choice-card p:not(.eyebrow){font-size:10px;line-height:1.7}.service-choice-card .eyebrow{font-size:8px}.service-open-button{min-width:0;min-height:35px;padding:7px 10px;font-size:9px}.compare-service-card .compare-service-count{font-size:9px}.comparison-page-content{width:92vw}.comparison-page-table{margin:20px 0;padding:10px;border-radius:15px}.comparison-page-table .compare-table{min-width:520px}.comparison-page-table .compare-table th,.comparison-page-table .compare-table td{padding:12px 10px;font-size:11px}}
