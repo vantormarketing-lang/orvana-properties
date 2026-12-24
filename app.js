@@ -94,6 +94,11 @@ function applyLanguage(next){
  put("#smartAssistant .experience-heading>p",language==="ar"?"حدد تفضيلاتك، وسنطابقها مع العقارات المنشورة ونوضح لك الاختيارات الأقرب لطلبك.":"Set your preferences and match them against currently published properties.");
  put("#assistantLocationLabel",language==="ar"?"المنطقة":"Area");put("#assistantTypeLabel",language==="ar"?"نوع العقار":"Property type");put("#assistantDealLabel",language==="ar"?"الغرض":"Purpose");
  put("#assistantFind",language==="ar"?"اعثر على عقاري":"Find my property");
+ const assistantType=document.querySelector("#assistantType");
+ if(assistantType){const selected=assistantType.value;assistantType.innerHTML='<option value="">'+(language==="ar"?"كل الأنواع":"All types")+'</option>'+[['apartment',language==="ar"?"شقة":"Apartment"],['villa',language==="ar"?"فيلا":"Villa"],['commercial',language==="ar"?"محل تجاري":"Commercial"],['land',language==="ar"?"أرض":"Land"],['office',language==="ar"?"مكتب":"Office"]].map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join("");assistantType.value=selected;}
+ const assistantDeal=document.querySelector("#assistantDeal");
+ if(assistantDeal){const selected=assistantDeal.value;assistantDeal.innerHTML='<option value="">'+(language==="ar"?"بيع أو إيجار":"Buy or rent")+'</option><option value="sale">'+(language==="ar"?"شراء":"Buy")+'</option><option value="rent">'+(language==="ar"?"إيجار":"Rent")+'</option>';assistantDeal.value=selected;}
+
  put("#assistantStatus",language==="ar"?"اختار تفضيلاتك لعرض العقارات الأقرب لطلبك.":"Choose your preferences to see matching properties.");
  put("#saved .experience-heading h2",language==="ar"?"عقاراتك المحفوظة":"Your saved properties");
  put("#saved .experience-heading>p",language==="ar"?"كل العقارات التي حفظتها من زر القلب، مجمعة هنا للرجوع إليها بسهولة على هذا الجهاز.":"Properties saved with the heart button are collected here on this device.");
