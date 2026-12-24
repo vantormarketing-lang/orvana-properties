@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Lato:wght@300;400;700;900&family=Oswald:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261225-orvana-experience-2">
+  <link rel="stylesheet" href="/styles.css?v=20261225-living-simulator-offers-1">
 </head>
 <body>
   <header class="site-header admin-header">
@@ -172,7 +172,45 @@
       </div>
     </section>
 
-    <section class="service-form-page" id="ownerPage" hidden aria-labelledby="ownerPageTitle">
+    <section class="service-form-page living-simulator-page" id="livingSimulatorPage" hidden aria-labelledby="livingSimulatorTitle">
+      <div class="service-form-topbar"><button type="button" class="service-back-button" data-close-simulator>← رجوع للعقار</button><span>ORVANA · LIVING SIMULATOR</span></div>
+      <div class="living-simulator-layout">
+        <div class="service-form-heading"><p class="eyebrow">ORVANA LIVING SIMULATOR</p><h2 id="livingSimulatorTitle">صمّم المساحة بطريقتك.</h2><p id="livingSimulatorProperty">تجربة تصميم افتراضية لمساحة العقار.</p><p class="simulator-disclaimer">التصميم المعروض تصوّر تفاعلي توضيحي، وليس مخططًا هندسيًا أو صورة فعلية للعقار.</p></div>
+        <div class="living-simulator-workspace">
+          <div id="livingSimulatorScene" class="living-simulator-scene" data-room="living" data-palette="sand" aria-label="تصور افتراضي لغرفة معيشة">
+            <div class="sim-ceiling-light"></div><div class="sim-window"><span></span><span></span><span></span></div><div class="sim-wall-art"></div><div class="sim-floor"></div>
+            <div class="sim-rug" data-furniture="rug"></div><div class="sim-sofa" data-furniture="sofa"><i></i><i></i><b></b></div><div class="sim-chair" data-furniture="chair"></div><div class="sim-table" data-furniture="table"></div><div class="sim-plant" data-furniture="plant"><i></i><i></i><i></i><b></b></div><div class="sim-lamp" data-furniture="lamp"><i></i><b></b></div>
+            <div class="sim-bedroom-bed" data-furniture="bed"><i></i><b></b></div><div class="sim-bedroom-side" data-furniture="side"></div>
+            <span class="sim-scene-caption">ORVANA · DESIGN STUDIO</span>
+          </div>
+          <div class="simulator-controls">
+            <div class="sim-control-group"><strong id="simRoomLabel">نوع المساحة</strong><div><button type="button" data-sim-room="living" aria-pressed="true">غرفة معيشة</button><button type="button" data-sim-room="bedroom" aria-pressed="false">غرفة نوم</button></div></div>
+            <div class="sim-control-group"><strong id="simPaletteLabel">اختار الطابع اللوني</strong><div><button type="button" data-sim-palette="sand" aria-pressed="true">رملي</button><button type="button" data-sim-palette="sage" aria-pressed="false">هادئ</button><button type="button" data-sim-palette="clay" aria-pressed="false">دافئ</button><button type="button" data-sim-palette="dark" aria-pressed="false">داكن</button></div></div>
+            <div class="sim-control-group"><strong id="simFurnitureLabel">إظهار عناصر الغرفة</strong><div class="sim-furniture-options"><button type="button" data-sim-furniture="sofa" aria-pressed="true">كنبة</button><button type="button" data-sim-furniture="chair" aria-pressed="true">كرسي</button><button type="button" data-sim-furniture="table" aria-pressed="true">طاولة</button><button type="button" data-sim-furniture="plant" aria-pressed="true">نبات</button><button type="button" data-sim-furniture="lamp" aria-pressed="true">إضاءة</button><button type="button" data-sim-furniture="rug" aria-pressed="true">سجادة</button></div></div>
+            <p id="simulatorStatus" class="simulator-status" aria-live="polite">غيّر الألوان والعناصر وشوف تصورك للمساحة.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="service-form-page smart-offer-page" id="smartOfferPage" hidden aria-labelledby="smartOfferTitle">
+      <div class="service-form-topbar"><button type="button" class="service-back-button" data-close-smart-offer>← رجوع للعقار</button><span>ORVANA · SMART OFFER</span></div>
+      <div class="service-form-layout">
+        <div class="service-form-heading"><p class="eyebrow">ORVANA SMART OFFER</p><h2 id="smartOfferTitle">قدّم عرضك على العقار.</h2><p id="smartOfferProperty">أرسل عرضك مباشرة إلى فريق ORVANA لمراجعته والتواصل معك.</p><p class="simulator-disclaimer">إرسال العرض لا يعني قبوله أو إتمام صفقة. سيقوم فريق ORVANA بمراجعته والتواصل معك.</p></div>
+        <form id="smartOfferForm" class="owner-form">
+          <input type="hidden" name="property_id"><input type="hidden" name="deal_type">
+          <label>الاسم بالكامل<input name="customer_name" required maxlength="100" placeholder="اسمك"></label>
+          <label>رقم الهاتف<input name="customer_phone" required inputmode="tel" maxlength="30" placeholder="رقم الهاتف"></label>
+          <label>البريد الإلكتروني (اختياري)<input name="customer_email" type="email" maxlength="180" placeholder="Email"></label>
+          <label id="smartOfferAmountLabel">قيمة العرض بالجنيه المصري<input name="offer_amount" type="number" min="1" max="999999999999" step="0.01" required placeholder="اكتب قيمة العرض"></label>
+          <label>تفاصيل إضافية (اختياري)<textarea name="note" rows="3" maxlength="1200" placeholder="أي تفاصيل تحب توضحها للفريق"></textarea></label>
+          <label class="consent lead-consent"><input name="consent" type="checkbox" required><span id="smartOfferConsent">أوافق على استخدام بياناتي للتواصل معي بخصوص العرض.</span></label>
+          <button class="button" type="submit" id="smartOfferSubmit">إرسال العرض للمراجعة</button><p class="form-message" id="smartOfferMessage" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+<section class="service-form-page" id="ownerPage" hidden aria-labelledby="ownerPageTitle">
       <div class="service-form-topbar"><button type="button" class="service-back-button" data-close-service>← رجوع</button><span>ORVANA · LIST WITH ORVANA</span></div>
       <div class="service-form-layout">
         <div class="service-form-heading"><p class="eyebrow">LIST WITH ORVANA</p><h2 id="ownerPageTitle">عندك عقار؟<br><em>خلّي فريقنا يتولى عرضه.</em></h2><p>ابعت بيانات العقار، وفريق ORVANA يراجع التفاصيل ويتواصل معاك قبل نشر أي إعلان.</p></div>
@@ -207,7 +245,7 @@
         <div id="dialogMapAction" class="dialog-map-action"></div>
         <div id="dialogTour" class="dialog-tour" hidden></div>
         <p id="dialogDescription"></p>
-        <div class="dialog-actions"><a id="dialogInquiry" class="button" href="#inquiry">استفسر عن العقار</a><button id="dialogFavorite" class="tool-chip" type="button">أضف للمفضلة</button><button id="dialogCompare" class="tool-chip" type="button">أضف للمقارنة</button></div>
+        <div class="dialog-actions"><a id="dialogInquiry" class="button" href="#inquiry">استفسر عن العقار</a><button id="dialogSimulator" class="tool-chip" type="button">جرّب تصميم المساحة</button><button id="dialogSmartOffer" class="tool-chip" type="button">قدّم عرضك</button><button id="dialogFavorite" class="tool-chip" type="button">أضف للمفضلة</button><button id="dialogCompare" class="tool-chip" type="button">أضف للمقارنة</button></div>
         <form id="viewingBookingForm" class="viewing-booking-form">
           <h3>احجز معاينة للعقار</h3><p>اختار الموعد المناسب وسيقوم فريق ORVANA بتأكيده معك.</p>
           <div class="booking-form-grid"><input name="customer_name" required maxlength="100" placeholder="الاسم بالكامل"><input name="customer_phone" required inputmode="tel" maxlength="30" placeholder="رقم الهاتف"><input name="customer_email" type="email" maxlength="180" placeholder="البريد الإلكتروني (اختياري)"><input name="scheduled_at" type="datetime-local" required></div>
@@ -222,6 +260,6 @@
    <defs><linearGradient id="orvanaMarkGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffad32"/><stop offset=".55" stop-color="#ff7900"/><stop offset="1" stop-color="#b94b0c"/></linearGradient></defs>
    <path d="M5 78 43 10 55 10 68 33 56 49 47 33 24 78Z" fill="url(#orvanaMarkGradient)"/><path d="M53 10 96 78H58L47 60H68L54 37 64 21Z" fill="url(#orvanaMarkGradient)"/><path d="M29 68H49L56 78H22Z" fill="#d95e0d"/>
   </svg><span class="wordmark-name">ORVANA</span></a><span>© <span id="year"></span> ORVANA</span><a class="privacy-footer-link" href="/privacy.html">سياسة الخصوصية</a><a class="privacy-footer-link" href="#contact">تواصل معنا</a></footer>
-  <script src="/app.js?v=20261225-orvana-experience-2"></script>
+  <script src="/app.js?v=20261225-living-simulator-offers-1"></script>
 </body>
 </html>
