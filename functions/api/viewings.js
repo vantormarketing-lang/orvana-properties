@@ -17,7 +17,7 @@ export async function onRequestPost({request,env}){
   return Response.json({error:"missing_required_fields"},{status:400});
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(propertyId))
   return Response.json({error:"invalid_property_id"},{status:400});
- if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))
+ if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
   return Response.json({error:"invalid_email"},{status:400});
  if(scheduledAt.getTime()<=Date.now())return Response.json({error:"viewing_must_be_future"},{status:400});
  try{
