@@ -897,3 +897,12 @@ body.form-page-open{overflow:hidden}
 .listing-carousel-track>.property-card .property-card-open{height:100%}
 @media(max-width:800px){.listing-carousel-controls{margin-bottom:10px}.listing-carousel-track{gap:11px}.listing-carousel-track>.property-card{flex-basis:calc((100% - 11px)/2)}}
 @media(max-width:380px){.listing-carousel-track{gap:8px}.listing-carousel-track>.property-card{flex-basis:calc((100% - 8px)/2)}}
+
+/* One-time swipe guidance inside the property photo viewer */
+.gallery-swipe-hint{position:absolute;z-index:4;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 28px);padding:10px 12px;border:1px solid rgba(255,210,165,.42);border-radius:14px;background:rgba(17,13,10,.88);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.32);color:#fff;direction:rtl;white-space:nowrap;animation:galleryHintIn .35s ease-out}
+.gallery-hint-arrow{display:inline-flex;align-items:center;justify-content:center;font-size:26px;line-height:1;color:#ffd0a1;animation:galleryHintNudge 1s ease-in-out infinite}
+.gallery-hint-copy{font:600 12px Cairo,sans-serif;color:#f7eee5}
+.gallery-swipe-hint button{border:0;border-radius:8px;padding:7px 12px;background:#e8a66f;color:#21160f;font:700 11px Lato,sans-serif;cursor:pointer}
+@keyframes galleryHintNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
+@keyframes galleryHintIn{from{opacity:0;translate:0 -6px}to{opacity:1;translate:0 0}}
+@media(max-width:700px){.gallery-swipe-hint{top:10px;gap:7px;padding:8px 9px}.gallery-hint-copy{font-size:11px}}
