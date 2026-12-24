@@ -19,6 +19,8 @@ let discoverIndex=0;
 let discoverSwipeStart=null;
 let discoverSwipeMoved=false;
 let language="ar";
+let simulatorPropertyId=null,offerPropertyId=null;
+let simulatorRoom="living",simulatorPalette="sand";
 const dictionaries={
  ar:{
   navListings:"العقارات",navHow:"كيف نعمل",navOwner:"اعرض عقارك",contactEyebrow:"تواصل معنا",contactTitle:"تواصل مع ORVANA",contactIntro:"للاستفسارات وطلبات عرض العقارات، تواصل مع فريقنا عبر القنوات التالية.",contactEmailLabel:"البريد الإلكتروني",contactWhatsappLabel:"واتساب",
@@ -81,6 +83,7 @@ function applyLanguage(next){
  }
  put(".header-actions .button",d.navOwner);put(".hero .eyebrow",d.eyebrowHero);put(".hero-text",d.heroText);
  put(".hero-actions .button",d.discover);put(".hero-actions .text-link",d.ownerCta);put(".art-caption b",d.caption);
+ put("#dialogSimulator",language==="ar"?"جرّب تصميم المساحة":"Try the room simulator");put("#dialogSmartOffer",language==="ar"?"قدّم عرضك":"Make an offer");
  const art=document.querySelector(".hero-art");if(art)art.setAttribute("aria-label",d.artLabel);
  const foot=document.querySelectorAll(".hero-foot span");if(foot[0])foot[0].textContent=d.curated;if(foot[1])foot[1].textContent=d.services;
  put("#listings .section-heading .eyebrow",d.collection);put("#listings .section-heading h2",d.listTitle);put("#listings .section-heading>p",d.listIntro);
@@ -153,8 +156,61 @@ function applyLanguage(next){
  const formMessage=document.querySelector("#formMessage");
  if(formMessage?.dataset.messageKey&&d[formMessage.dataset.messageKey])formMessage.textContent=d[formMessage.dataset.messageKey];
  const year=document.querySelector("#year");if(year)year.textContent=new Date().getFullYear();
+ applyFeatureLanguage();
  renderListings();
  animateHeadingWords();
+}
+
+function applyFeatureLanguage(){
+ const en=language==="en";
+ const put=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
+ put("#livingSimulatorTitle",en?"Design the space your way.":"صمّم المساحة بطريقتك.");
+ put("#livingSimulatorProperty",en?"An interactive concept for this property's space.":"تجربة تصميم افتراضية لمساحة العقار.");
+ put("#simRoomLabel",en?"ROOM TYPE":"نوع المساحة");
+ put("#simPaletteLabel",en?"CHOOSE A COLOR MOOD":"اختار الطابع اللوني");
+ put("#simFurnitureLabel",en?"SHOW ROOM ELEMENTS":"إظهار عناصر الغرفة");
+ put("#simulatorStatus",en?"Change the palette and furniture to explore a concept.":"غيّر الألوان والعناصر وشوف تصورك للمساحة.");
+ put("#smartOfferTitle",en?"Make an offer on this property.":"قدّم عرضك على العقار.");
+ put("#smartOfferProperty",en?"Send your offer to the ORVANA team for review.":"أرسل عرضك مباشرة إلى فريق ORVANA لمراجعته والتواصل معك.");
+ put("#smartOfferConsent",en?"I agree to be contacted about this offer.":"أوافق على استخدام بياناتي للتواصل معي بخصوص العرض.");
+ put("#smartOfferSubmit",en?"Send offer for review":"إرسال العرض للمراجعة");
+ put("#dialogSimulator",en?"Try the room simulator":"جرّب تصميم المساحة");
+ put("#dialogSmartOffer",en?"Make an offer":"قدّم عرضك");
+ const amountLabel=document.querySelector("#smartOfferAmountLabel");if(amountLabel)setLabel(amountLabel,en?"Offer amount (EGP)":"قيمة العرض بالجنيه المصري");
+ const roomButtons=document.querySelectorAll("[data-sim-room]");roomButtons.forEach(b=>b.textContent=en?(b.dataset.simRoom==="living"?"Living room":"Bedroom"):(b.dataset.simRoom==="living"?"غرفة معيشة":"غرفة نوم"));
+ const paletteNames=en?{sand:"Sand",sage:"Sage",clay:"Warm",dark:"Dark"}:{sand:"رملي",sage:"هادئ",clay:"دافئ",dark:"داكن"};
+ document.querySelectorAll("[data-sim-palette]").forEach(b=>b.textContent=paletteNames[b.dataset.simPalette]||b.dataset.simPalette);
+ const furnitureNames=en?{sofa:"Sofa",chair:"Chair",table:"Table",plant:"Plant",lamp:"Lighting",rug:"Rug",bed:"Bed",side:"Side table"}:{sofa:"كنبة",chair:"كرسي",table:"طاولة",plant:"نبات",lamp:"إضاءة",rug:"سجادة",bed:"سرير",side:"كومود"};
+ document.querySelectorAll("[data-sim-furniture]").forEach(b=>b.textContent=furnitureNames[b.dataset.simFurniture]||b.dataset.simFurniture);
+ const offerForm=document.querySelector("#smartOfferForm");if(offerForm){const p=offerForm.elements; if(p.customer_name)p.customer_name.placeholder=en?"Full name":"اسمك";if(p.customer_phone)p.customer_phone.placeholder=en?"Phone number":"رقم الهاتف";if(p.customer_email)p.customer_email.placeholder=en?"Email (optional)":"Email";if(p.offer_amount)p.offer_amount.placeholder=en?"Enter your offer":"اكتب قيمة العرض";if(p.note)p.note.placeholder=en?"Any details for the team":"أي تفاصيل تحب توضحها للفريق";}
+}
+function updateSimulatorControls(){
+ const scene=document.querySelector("#livingSimulatorScene");if(!scene)return;
+ scene.dataset.room=simulatorRoom;scene.dataset.palette=simulatorPalette;
+ document.querySelectorAll("[data-sim-room]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.simRoom===simulatorRoom)));
+ document.querySelectorAll("[data-sim-palette]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.simPalette===simulatorPalette)));
+ document.querySelectorAll("[data-sim-room-scope]").forEach(el=>{el.hidden=el.dataset.simRoomScope!==simulatorRoom;});
+ document.querySelectorAll("[data-sim-furniture]").forEach(b=>{const item=scene.querySelector('[data-furniture="'+b.dataset.simFurniture+'"]');b.setAttribute("aria-pressed",String(!!item&&!item.hidden));});
+}
+function openLivingSimulator(property){
+ if(!property)return;simulatorPropertyId=property.id;simulatorRoom="living";simulatorPalette="sand";
+ const scene=document.querySelector("#livingSimulatorScene");if(scene)scene.querySelectorAll("[data-furniture]").forEach(el=>{el.hidden=false;});
+ const context=document.querySelector("#livingSimulatorProperty");if(context)context.textContent=(language==="ar"?"تصور افتراضي لعقار: ":"Virtual concept for: ")+(property.title||"")+" · "+(property.location_text||"");
+ updateSimulatorControls();applyFeatureLanguage();openServicePage("livingSimulatorPage");
+}
+function openSmartOffer(property){
+ if(!property)return;offerPropertyId=property.id;
+ const form=document.querySelector("#smartOfferForm");if(form){form.reset();form.elements.property_id.value=property.id;form.elements.deal_type.value=property.deal_type;}
+ const context=document.querySelector("#smartOfferProperty");if(context)context.textContent=(property.title||"")+(property.location_text?" · "+property.location_text:"")+" · "+formatPrice(property.price,property.currency,property.deal_type);
+ const message=document.querySelector("#smartOfferMessage");if(message)message.textContent="";
+ applyFeatureLanguage();openServicePage("smartOfferPage");
+}
+function closeFeaturePage(propertyId){
+ document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=true);
+ document.body.classList.remove("form-page-open");
+ if(location.hash==="#livingSimulatorPage"||location.hash==="#smartOfferPage")history.replaceState(null,"",location.pathname+location.search);
+ if(propertyId)openPropertyDialog(propertyId);
+ else document.querySelector("#listings")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function animateHeadingWords(){
@@ -325,6 +381,8 @@ document.addEventListener("click",e=>{
  const dialogMap=e.target.closest("[data-dialog-map]");if(dialogMap){const property=properties.find(p=>p.id===dialogMap.dataset.dialogMap);closePropertyDialog();showPropertyMap(property);return;}
  if(e.target.closest("#dialogFavorite")&&activePropertyId){toggleFavorite(activePropertyId);return;}
  if(e.target.closest("#dialogCompare")&&activePropertyId){toggleCompare(activePropertyId);return;}
+ if(e.target.closest("#dialogSimulator")&&activePropertyId){const p=properties.find(item=>item.id===activePropertyId);openLivingSimulator(p);closePropertyDialog();return;}
+ if(e.target.closest("#dialogSmartOffer")&&activePropertyId){const p=properties.find(item=>item.id===activePropertyId);openSmartOffer(p);closePropertyDialog();return;}
 });
 
 document.addEventListener("click",event=>{
@@ -440,6 +498,21 @@ document.querySelector("#leadForm")?.addEventListener("submit",async event=>{
  catch{message.textContent=dictionaries[language].leadError;}
  finally{button.disabled=false;button.textContent=dictionaries[language].leadSubmit;}
 });
+document.querySelector("#smartOfferForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]'),message=document.querySelector("#smartOfferMessage");
+ const payload=Object.fromEntries(new FormData(form).entries());payload.consent=form.elements.consent.checked;
+ button.disabled=true;button.textContent=language==="ar"?"جارٍ إرسال العرض...":"Sending offer...";
+ if(message)message.textContent="";
+ try{
+  const response=await fetch("/api/offers",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});
+  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"offer_submission_failed");
+  if(message)message.textContent=language==="ar"?"تم إرسال عرضك بنجاح. فريق ORVANA هيراجعه ويتواصل معاك.":"Your offer was sent. The ORVANA team will review it and contact you.";
+  form.reset();form.elements.property_id.value=offerPropertyId||"";const p=properties.find(item=>item.id===offerPropertyId);form.elements.deal_type.value=p?.deal_type||"";
+ }catch(error){
+  const errors={rate_limited:language==="ar"?"تم إرسال طلبات كتير. حاول مرة أخرى بعد قليل.":"Too many attempts. Please try again later.",property_unavailable:language==="ar"?"العقار لم يعد متاحًا لاستقبال العروض.":"This property is no longer accepting offers.",deal_type_mismatch:language==="ar"?"نوع العرض لا يتوافق مع العقار.":"Offer type does not match this property."};
+  if(message)message.textContent=errors[error.message]||(language==="ar"?"تعذر إرسال العرض. حاول مرة أخرى.":"Could not send the offer. Please try again.");
+ }finally{button.disabled=false;button.textContent=language==="ar"?"إرسال العرض للمراجعة":"Send offer for review";}
+});
 document.querySelector("#ownerForm")?.addEventListener("submit",async event=>{
  event.preventDefault();const form=event.currentTarget,message=document.querySelector("#formMessage"),submit=form.querySelector('button[type="submit"]');
  const data=Object.fromEntries(new FormData(form).entries());data.authorization=form.elements.authorization.checked;
@@ -468,6 +541,13 @@ function closeComparisonPage(){
  document.querySelector("#inquiry")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.addEventListener("click",event=>{if(event.target.closest("[data-close-comparison]"))closeComparisonPage();});
+document.addEventListener("click",event=>{
+ if(event.target.closest("[data-close-simulator]")){closeFeaturePage(simulatorPropertyId);return;}
+ if(event.target.closest("[data-close-smart-offer]")){closeFeaturePage(offerPropertyId);return;}
+ const room=event.target.closest("[data-sim-room]");if(room){simulatorRoom=room.dataset.simRoom;updateSimulatorControls();return;}
+ const palette=event.target.closest("[data-sim-palette]");if(palette){simulatorPalette=palette.dataset.simPalette;updateSimulatorControls();return;}
+ const furniture=event.target.closest("[data-sim-furniture]");if(furniture){const scene=document.querySelector("#livingSimulatorScene"),item=scene?.querySelector('[data-furniture="'+furniture.dataset.simFurniture+'"]');if(item)item.hidden=!item.hidden;updateSimulatorControls();return;}
+});
 function openServicePage(pageId){
  const page=document.getElementById(pageId);
  if(!page)return;
