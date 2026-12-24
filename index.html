@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d0a08">
@@ -113,7 +114,7 @@
     <section class="experience-section area-explorer-section" id="areaExplorer">
       <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · AREA EXPLORER</span></div><div class="experience-page-heading"><p class="eyebrow">AREA EXPLORER</p><h2 id="areaExplorerPageTitle">خريطة المناطق</h2></div>
       <div class="experience-heading"><div><p class="eyebrow">EXPLORE THE AREAS</p><h2>خريطة المناطق</h2></div><p>اختار منطقة من العقارات المتاحة وشوف موقعها على الخريطة، ثم اعرض العقارات الموجودة فيها.</p></div>
-      <div class="area-explorer-layout"><div id="areaExplorerChoices" class="area-explorer-choices"></div><div class="area-explorer-map-wrap"><iframe id="areaExplorerMap" title="خريطة مناطق العقارات" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>
+      <div class="area-explorer-layout"><div id="areaExplorerChoices" class="area-explorer-choices"></div><div class="area-explorer-map-wrap"><div id="areaExplorerMap" class="area-explorer-map" role="region" aria-label="خريطة تفاعلية للمناطق"></div><div id="areaExplorerMapStatus" class="area-explorer-map-status" role="status" aria-live="polite">جارٍ تجهيز الخريطة...</div><a id="areaExplorerMapExternal" class="area-explorer-map-external" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">فتح الخريطة خارج الموقع ↗</a></div></div>
     </section>
 
     <section class="experience-section assistant-section" id="smartAssistant">
