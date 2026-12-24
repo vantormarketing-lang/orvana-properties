@@ -906,3 +906,16 @@ body.form-page-open{overflow:hidden}
 @keyframes galleryHintNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
 @keyframes galleryHintIn{from{opacity:0;translate:0 -6px}to{opacity:1;translate:0 0}}
 @media(max-width:700px){.gallery-swipe-hint{top:10px;gap:7px;padding:8px 9px}.gallery-hint-copy{font-size:11px}}
+
+/* Property card photo controls: favorite only on the left, sale/rent badge on the right */
+.property-card-tools{left:12px;right:auto;top:12px}
+.property-card-tools button{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center}
+.property-card-deal-badge{position:absolute;top:12px;right:12px;left:auto;z-index:3}
+.dialog-actions #dialogCompare{display:inline-flex}
+@media(max-width:700px){
+ .property-card-tools{top:9px;left:9px}
+ .property-card-tools button{width:32px;height:32px}
+ .property-card-deal-badge{top:9px;right:9px;left:auto}
+ .dialog-actions{display:flex;flex-wrap:wrap;gap:8px}
+ .dialog-actions #dialogCompare{min-height:42px;align-items:center;justify-content:center}
+}
