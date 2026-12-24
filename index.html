@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Lato:wght@300;400;700;900&family=Oswald:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261225-orvana-experience-1">
+  <link rel="stylesheet" href="/styles.css?v=20261225-orvana-experience-2">
 </head>
 <body>
   <header class="site-header admin-header">
@@ -116,9 +116,9 @@
     <section class="experience-section assistant-section" id="smartAssistant">
       <div class="experience-heading"><div><p class="eyebrow">ORVANA SMART MATCH</p><h2>مساعد ORVANA الذكي</h2></div><p>حدد تفضيلاتك، وسنطابقها مع العقارات المنشورة ونوضح لك الاختيارات الأقرب لطلبك.</p></div>
       <div class="assistant-panel"><div class="assistant-controls">
-        <label>المنطقة<select id="assistantLocation"><option value="">كل المناطق</option></select></label>
-        <label>نوع العقار<select id="assistantType"><option value="">كل الأنواع</option><option value="apartment">شقة</option><option value="villa">فيلا</option><option value="commercial">محل تجاري</option><option value="land">أرض</option><option value="office">مكتب</option></select></label>
-        <label>الغرض<select id="assistantDeal"><option value="">بيع أو إيجار</option><option value="sale">شراء</option><option value="rent">إيجار</option></select></label>
+        <label><span id="assistantLocationLabel">المنطقة</span><select id="assistantLocation"><option value="">كل المناطق</option></select></label>
+        <label><span id="assistantTypeLabel">نوع العقار</span><select id="assistantType"><option value="">كل الأنواع</option><option value="apartment">شقة</option><option value="villa">فيلا</option><option value="commercial">محل تجاري</option><option value="land">أرض</option><option value="office">مكتب</option></select></label>
+        <label><span id="assistantDealLabel">الغرض</span><select id="assistantDeal"><option value="">بيع أو إيجار</option><option value="sale">شراء</option><option value="rent">إيجار</option></select></label>
         <button id="assistantFind" class="button" type="button">اعثر على عقاري</button>
       </div><p id="assistantStatus" class="assistant-status" aria-live="polite">اختار تفضيلاتك لعرض العقارات الأقرب لها.</p><div id="assistantResults" class="assistant-results"></div></div>
     </section>
@@ -222,6 +222,6 @@
    <defs><linearGradient id="orvanaMarkGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffad32"/><stop offset=".55" stop-color="#ff7900"/><stop offset="1" stop-color="#b94b0c"/></linearGradient></defs>
    <path d="M5 78 43 10 55 10 68 33 56 49 47 33 24 78Z" fill="url(#orvanaMarkGradient)"/><path d="M53 10 96 78H58L47 60H68L54 37 64 21Z" fill="url(#orvanaMarkGradient)"/><path d="M29 68H49L56 78H22Z" fill="#d95e0d"/>
   </svg><span class="wordmark-name">ORVANA</span></a><span>© <span id="year"></span> ORVANA</span><a class="privacy-footer-link" href="/privacy.html">سياسة الخصوصية</a><a class="privacy-footer-link" href="#contact">تواصل معنا</a></footer>
-  <script src="/app.js?v=20261225-orvana-experience-1"></script>
+  <script src="/app.js?v=20261225-orvana-experience-2"></script>
 </body>
 </html>
