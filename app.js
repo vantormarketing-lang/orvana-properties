@@ -16,6 +16,8 @@ let listingLimit=6;
 let activePropertyId=null;
 let activeMediaIndex=0;
 let discoverIndex=0;
+let discoverSwipeStart=null;
+let discoverSwipeMoved=false;
 let language="ar";
 const dictionaries={
  ar:{
@@ -83,10 +85,19 @@ function applyLanguage(next){
  const foot=document.querySelectorAll(".hero-foot span");if(foot[0])foot[0].textContent=d.curated;if(foot[1])foot[1].textContent=d.services;
  put("#listings .section-heading .eyebrow",d.collection);put("#listings .section-heading h2",d.listTitle);put("#listings .section-heading>p",d.listIntro);
  put("#collections .experience-heading h2",language==="ar"?"اكتشف حسب اختيارك":"Explore by collection");
+ put("#collections .experience-heading>p",language==="ar"?"مجموعات مبنية على العقارات المنشورة فعليًا، وتتحدث تلقائيًا مع كل إضافة جديدة.":"Collections built from live published listings and updated whenever new properties are added.");
  put("#discover .experience-heading h2",language==="ar"?"اكتشف عقارك بالسحب":"Discover properties");
+ put("#discover .experience-heading>p",language==="ar"?"استكشف العقارات واحدة تلو الأخرى، واحفظ اللي يعجبك أو انتقل للي بعده.":"Swipe through properties one by one, save the ones you like, or move to the next.");
  put("#areaExplorer .experience-heading h2",language==="ar"?"خريطة المناطق":"Explore areas");
+ put("#areaExplorer .experience-heading>p",language==="ar"?"اختار منطقة من العقارات المتاحة وشوف موقعها على الخريطة، ثم اعرض العقارات الموجودة فيها.":"Choose an area from live listings, view it on the map, and browse properties there.");
  put("#smartAssistant .experience-heading h2",language==="ar"?"مساعد ORVANA الذكي":"ORVANA Smart Match");
+ put("#smartAssistant .experience-heading>p",language==="ar"?"حدد تفضيلاتك، وسنطابقها مع العقارات المنشورة ونوضح لك الاختيارات الأقرب لطلبك.":"Set your preferences and match them against currently published properties.");
+ put("#assistantLocationLabel",language==="ar"?"المنطقة":"Area");put("#assistantTypeLabel",language==="ar"?"نوع العقار":"Property type");put("#assistantDealLabel",language==="ar"?"الغرض":"Purpose");
+ put("#assistantFind",language==="ar"?"اعثر على عقاري":"Find my property");
+ put("#assistantStatus",language==="ar"?"اختار تفضيلاتك لعرض العقارات الأقرب لطلبك.":"Choose your preferences to see matching properties.");
  put("#saved .experience-heading h2",language==="ar"?"عقاراتك المحفوظة":"Your saved properties");
+ put("#saved .experience-heading>p",language==="ar"?"كل العقارات التي حفظتها من زر القلب، مجمعة هنا للرجوع إليها بسهولة على هذا الجهاز.":"Properties saved with the heart button are collected here on this device.");
+ put("#savedEmpty",language==="ar"?"لسه ما حفظتش عقارات. اضغط على القلب في أي عقار عجبك وهيظهر هنا.":"You have not saved any properties yet. Tap the heart on a property to add it here.");
  put("#ownerPage .eyebrow",d.listWith);put("#ownerPage h2",d.ownerHeading);
  const ownerHeading=document.querySelector("#ownerPage h2");if(ownerHeading)ownerHeading.innerHTML=language==="ar"?'عندك عقار؟<br><em>خلّي فريقنا يتولى عرضه.</em>':'Own a property?<br><em>Let our team present it.</em>';
  put("#ownerPage .service-form-heading>p:not(.eyebrow)",d.ownerIntro);
@@ -320,6 +331,18 @@ document.addEventListener("click",event=>{
  if(discover){const current=properties[discoverIndex];if(discover.dataset.discoverAction==="save"&&current&&!favorites.has(current.id)){favorites.add(current.id);persistFavorites();updateClientTools();}discoverIndex=(discoverIndex+1)%Math.max(properties.length,1);renderExperienceSections();return;}
 });
 document.querySelector("#assistantFind")?.addEventListener("click",renderAssistantResults);
+
+const discoverStage=document.querySelector("#discoverStage");
+discoverStage?.addEventListener("touchstart",event=>{discoverSwipeStart=event.touches?.[0]?.clientX??null;},{passive:true});
+discoverStage?.addEventListener("touchend",event=>{
+ if(discoverSwipeStart===null)return;
+ const end=event.changedTouches?.[0]?.clientX??discoverSwipeStart,delta=end-discoverSwipeStart;discoverSwipeStart=null;
+ if(Math.abs(delta)<55)return;
+ discoverSwipeMoved=true;discoverIndex=(discoverIndex+(delta<0?1:-1)+properties.length)%properties.length;renderDiscover();
+ setTimeout(()=>{discoverSwipeMoved=false;},350);
+},{passive:true});
+discoverStage?.addEventListener("click",event=>{if(discoverSwipeMoved){event.preventDefault();event.stopPropagation();discoverSwipeMoved=false;}},true);
+
 
 function getPropertyMedia(p){
  const media=Array.isArray(p.media)?p.media.filter(item=>item&&item.url):[];
