@@ -741,3 +741,8 @@ body.form-page-open{overflow:hidden}
 .booking-message{min-height:18px;margin:0;color:#ffbd88;font-size:11px}
 @media(max-width:760px){.advanced-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.advanced-filters select{grid-column:1/-1}.compare-dock{bottom:7px;gap:7px;padding:10px}.compare-dock .button{padding:8px 11px}.property-map-panel iframe{height:250px}}
 @media(max-width:520px){.property-dialog-meta{grid-template-columns:1fr 1fr;gap:7px}.property-meta-tile{padding:10px 9px}.property-meta-tile span{font-size:10px}.property-meta-tile strong{font-size:11px}.booking-form-grid{grid-template-columns:1fr}.dialog-actions .button{flex:1}.viewing-booking-form{padding:13px}.advanced-filters{gap:7px}.listing-tools{gap:6px}}
+
+.property-map-card{display:block;width:calc(100% - 28px);margin:0 14px 14px;padding:9px 12px;border:1px solid rgba(255,173,114,.2);border-radius:10px;background:rgba(255,145,70,.08);color:#ffbd88;font:600 11px Cairo;cursor:pointer;transition:.2s}
+.property-map-card:hover{background:rgba(255,145,70,.16);border-color:#ffad72}
+.property-card-tools button{font-family:Cairo}
+@media(max-width:520px){.property-map-card{width:calc(100% - 18px);margin:0 9px 9px;padding:8px}}
