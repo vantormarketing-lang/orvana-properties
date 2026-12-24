@@ -1062,3 +1062,18 @@ body.form-page-open{overflow:hidden}
 @media(max-width:700px){
   .service-choice-grid>.featured-property-spotlight{min-height:156px;padding:16px}
 }
+
+
+/* Full-screen standalone pages for every discovery tool. */
+.experience-section.is-standalone-page{position:fixed;inset:0;z-index:150;display:block!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 clamp(14px,5vw,64px) 42px;background:#0d0a08;color:#f4eee5;scrollbar-width:none}
+.experience-section.is-standalone-page::-webkit-scrollbar{display:none}
+.experience-page-topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1120px;margin:0 auto;padding:15px 0;background:rgba(13,10,8,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(232,166,111,.14)}
+.experience-page-topbar>span{color:#bcae9f;font:600 9px Lato,sans-serif;letter-spacing:.14em}
+.experience-page-heading{max-width:1120px;margin:28px auto 22px}
+.experience-page-heading h2{margin:8px 0;color:#f4eee5;font:600 clamp(25px,3vw,36px)/1.35 'Playfair Display','Cairo',serif}
+.experience-section.is-standalone-page>.experience-heading{display:none}
+.experience-section.is-standalone-page>.collections-grid,.experience-section.is-standalone-page>.discover-stage,.experience-section.is-standalone-page>.area-explorer-layout,.experience-section.is-standalone-page>.assistant-panel,.experience-section.is-standalone-page>.saved-properties-grid,.experience-section.is-standalone-page>.saved-empty{max-width:1120px;margin-left:auto;margin-right:auto}
+.experience-section.is-standalone-page>.experience-page-heading{display:block}
+.service-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.listing-hint-arrows{font-size:25px;line-height:1;color:#ffd0a1;letter-spacing:0;animation:listingHintNudge 1s ease-in-out infinite}
+@media(max-width:700px){.experience-section.is-standalone-page{padding-inline:14px}.experience-page-topbar{padding:12px 0}.experience-page-heading{margin-top:22px}.experience-section.is-standalone-page .experience-heading{display:none}}
