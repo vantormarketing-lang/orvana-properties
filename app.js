@@ -358,7 +358,7 @@ function renderListings(){
  const rows=properties.filter(p=>(!q||(p.title+" "+p.location_text).toLowerCase().includes(q))&&(!typeFilter?.value||p.property_type===typeFilter.value)&&(!dealFilter?.value||p.deal_type===dealFilter.value)&&(!minPrice||Number(p.price||0)>=minPrice)&&(!maxPrice||Number(p.price||0)<=maxPrice)&&(!minArea||Number(p.area_sqm||0)>=minArea)&&(!maxArea||Number(p.area_sqm||0)<=maxArea)&&(!minBeds||Number(p.bedrooms||0)>=minBeds)&&(!favoritesOnly||favorites.has(p.id)));
  visibleProperties=rows;
  const shown=rows.slice(0,listingLimit);
- grid.innerHTML=shown.map(p=>'<article class="property-card"><div class="property-card-tools"><button type="button" data-favorite="'+escapeHtml(p.id)+'" class="'+(favorites.has(p.id)?'is-active':'')+'" aria-label="المفضلة" aria-pressed="'+favorites.has(p.id)+'">'+(favorites.has(p.id)?'♥':'♡')+'</button></div><button class="property-card-open" type="button" data-property-details="'+escapeHtml(p.id)+'" aria-label="'+(language==="ar"?"فتح تفاصيل ":"Open property ")+escapeHtml(p.title)+'"><div class="property-art">'+(p.cover_key?'<img loading="lazy" src="'+escapeHtml(p.cover_key)+'" alt="'+escapeHtml(p.title)+'">':'')+'<div class="property-card-deal-badge">'+(language==="ar"?(p.deal_type==="rent"?"إيجار":"بيع"):(p.deal_type==="rent"?"RENT":"SALE"))+'</div><div class="property-card-overlay"><strong class="property-price">'+formatPrice(p.price,p.currency,p.deal_type)+'</strong><div class="property-card-highlights"><span><small>'+(language==="ar"?"الموقع":"Location")+'</small><b>'+escapeHtml(p.location_text||"—")+'</b></span><span><small>'+(language==="ar"?"المساحة":"Area")+'</small><b>'+(p.area_sqm?Number(p.area_sqm)+" "+d.sqm:"—")+'</b></span></div></div></div></button>'+(p.id===shown[0]?.id&&!(()=>{try{return localStorage.getItem("orvanaListingSwipeHintDismissed")==="1"}catch(_){return false}})()?'<div class="listing-swipe-hint" role="status"><span class="listing-hint-arrows" aria-hidden="true">↔</span><span>'+(language==="ar"?"اسحب يمينًا أو يسارًا للتنقل بين العقارات":"Swipe left or right to browse properties")+'</span><button type="button" data-listing-hint-dismiss>OK</button></div>':'')+'</article>').join("");
+ grid.innerHTML=shown.map(p=>'<article class="property-card"><div class="property-card-tools"><button type="button" data-favorite="'+escapeHtml(p.id)+'" class="'+(favorites.has(p.id)?'is-active':'')+'" aria-label="المفضلة" aria-pressed="'+favorites.has(p.id)+'">'+(favorites.has(p.id)?'♥':'♡')+'</button></div><button class="property-card-open" type="button" data-property-details="'+escapeHtml(p.id)+'" aria-label="'+(language==="ar"?"فتح تفاصيل ":"Open property ")+escapeHtml(p.title)+'"><div class="property-art">'+(p.cover_key?'<img loading="lazy" src="'+escapeHtml(p.cover_key)+'" alt="'+escapeHtml(p.title)+'">':'')+'<div class="property-card-deal-badge">'+(language==="ar"?(p.deal_type==="rent"?"إيجار":"بيع"):(p.deal_type==="rent"?"RENT":"SALE"))+'</div><div class="property-card-overlay"><strong class="property-price">'+formatPrice(p.price,p.currency,p.deal_type)+'</strong><div class="property-card-highlights"><span><small>'+(language==="ar"?"الموقع":"Location")+'</small><b>'+escapeHtml(p.location_text||"—")+'</b></span><span><small>'+(language==="ar"?"المساحة":"Area")+'</small><b>'+(p.area_sqm?Number(p.area_sqm)+" "+d.sqm:"—")+'</b></span></div></div></div></button>'+(p.id===shown[0]?.id&&!(()=>{try{return localStorage.getItem("orvanaListingSwipeHintDismissed")==="1"}catch(_){return false}})()?'<div class="listing-swipe-hint" role="status"><span class="listing-hint-arrows" aria-hidden="true">←</span><span>'+(language==="ar"?"اسحب للشمال لاستكشاف العقارات":"Swipe left to explore properties")+'</span><button type="button" data-listing-hint-dismiss>OK</button></div>':'')+'</article>').join("");
  const empty=document.querySelector("#emptyState");if(empty)empty.hidden=rows.length>0;
  const pagination=document.querySelector("#listingPagination"),more=document.querySelector("#loadMoreProperties"),count=document.querySelector("#listingCount");
  if(pagination)pagination.hidden=rows.length<=listingLimit;
@@ -554,6 +554,20 @@ document.addEventListener("click",event=>{
  const palette=event.target.closest("[data-sim-palette]");if(palette){simulatorPalette=palette.dataset.simPalette;updateSimulatorControls();return;}
  const furniture=event.target.closest("[data-sim-furniture]");if(furniture){const scene=document.querySelector("#livingSimulatorScene"),item=scene?.querySelector('[data-furniture="'+furniture.dataset.simFurniture+'"]');if(item)item.hidden=!item.hidden;updateSimulatorControls();return;}
 });
+function openExperiencePage(pageId){
+ const page=document.getElementById(pageId);
+ if(!page)return;
+ document.querySelectorAll(".experience-section").forEach(item=>item.classList.toggle("is-standalone-page",item===page));
+ document.body.classList.add("form-page-open");
+ history.pushState({orvanaExperience:pageId},"","#"+pageId);
+ window.scrollTo({top:0,behavior:"auto"});
+}
+function closeExperiencePage(){
+ document.querySelectorAll(".experience-section").forEach(item=>item.classList.remove("is-standalone-page"));
+ document.body.classList.remove("form-page-open");
+ if(["#discover","#areaExplorer","#smartAssistant","#collections","#saved"].includes(location.hash))history.replaceState(null,"",location.pathname+location.search);
+ document.querySelector("#inquiry")?.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function openServicePage(pageId){
  const page=document.getElementById(pageId);
  if(!page)return;
@@ -571,13 +585,18 @@ function closeServicePage(){
  document.querySelector("#inquiry")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.addEventListener("click",event=>{
+ const experienceOpen=event.target.closest("[data-open-experience]");
+ if(experienceOpen){openExperiencePage(experienceOpen.dataset.openExperience);return;}
+ if(event.target.closest("[data-close-experience]")){closeExperiencePage();return;}
  const open=event.target.closest("[data-open-service]");
  if(open){openServicePage(open.dataset.openService);return;}
  if(event.target.closest("[data-close-service]"))closeServicePage();
 });
 window.addEventListener("popstate",()=>{
  const pageId=location.hash.slice(1);
+ document.querySelectorAll(".experience-section").forEach(item=>item.classList.toggle("is-standalone-page",item.id===pageId));
  if(["leadPage","ownerPage","comparisonPage","livingSimulatorPage","smartOfferPage"].includes(pageId)){const page=document.getElementById(pageId);document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=item!==page);document.body.classList.add("form-page-open");}
- else{document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=true);document.body.classList.remove("form-page-open");}
+ else{document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=true);if(!document.querySelector(".experience-section.is-standalone-page"))document.body.classList.remove("form-page-open");}
 });
+if(["#discover","#areaExplorer","#smartAssistant","#collections","#saved"].includes(location.hash)){const page=document.getElementById(location.hash.slice(1));page?.classList.add("is-standalone-page");document.body.classList.add("form-page-open");}
 if(["#leadPage","#ownerPage","#comparisonPage"].includes(location.hash)){const page=document.getElementById(location.hash.slice(1));document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=item!==page);document.body.classList.add("form-page-open");}
