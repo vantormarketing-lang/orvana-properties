@@ -88,7 +88,7 @@ function applyLanguage(next){
  const benefitKeys=[["benefitReview","benefitReviewText"],["benefitPresentation","benefitPresentationText"],["benefitFollowup","benefitFollowupText"]];
  benefitNodes.forEach((node,i)=>{const b=node.querySelector("b"),small=node.querySelector("small"),keys=benefitKeys[i];if(keys){if(b)b.textContent=d[keys[0]];if(small)small.textContent=d[keys[1]];}});
  put("#how .eyebrow",d.howEyebrow);put("#how h2",d.howTitle);
- put("#contactEyebrow",d.contactEyebrow);const contactTitleNode=document.querySelector("#contactTitle");if(contactTitleNode){contactTitleNode.setAttribute("aria-label",d.contactTitle);contactTitleNode.innerHTML=d.contactTitle.replace(/ORVANA/g,'<span class="contact-brand-word" aria-hidden="true">'+Array.from("ORVANA").map((letter,index)=>'<span class="contact-brand-letter" style="--letter-index:'+index+'">'+letter+'</span>').join("")+'</span>');}put("#contactIntro",d.contactIntro);put("#contactEmailLabel",d.contactEmailLabel);put("#contactWhatsappLabel",d.contactWhatsappLabel);
+ put("#contactEyebrow",d.contactEyebrow);put("#contactTitle",d.contactTitle);put("#contactIntro",d.contactIntro);put("#contactEmailLabel",d.contactEmailLabel);put("#contactWhatsappLabel",d.contactWhatsappLabel);
  const stepTitles=[d.step1,d.step2,d.step3],stepTexts=[d.step1p,d.step2p,d.step3p];
  document.querySelectorAll(".steps article").forEach((el,i)=>{const h=el.querySelector("h3"),p=el.querySelector("p");if(h)h.textContent=stepTitles[i]||"";if(p)p.textContent=stepTexts[i]||"";});
  const toggle=document.querySelector("#languageToggle");if(toggle){toggle.textContent=language==="ar"?"EN":"AR";toggle.setAttribute("aria-label",d.switchLanguage);toggle.setAttribute("title",d.switchLanguage);}
