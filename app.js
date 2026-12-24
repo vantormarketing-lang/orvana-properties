@@ -165,13 +165,13 @@ function applyFeatureLanguage(){
  const en=language==="en";
  const put=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
  put("#livingSimulatorTitle",en?"Design the space your way.":"صمّم المساحة بطريقتك.");
- put("#livingSimulatorProperty",en?"An interactive concept for this property's space.":"تجربة تصميم افتراضية لمساحة العقار.");
+ const simulatorProperty=properties.find(item=>item.id===simulatorPropertyId);put("#livingSimulatorProperty",simulatorProperty?(en?"Virtual concept for: ":"تصور افتراضي لعقار: ")+(simulatorProperty.title||"")+" · "+(simulatorProperty.location_text||""):(en?"An interactive concept for this property's space.":"تجربة تصميم افتراضية لمساحة العقار."));
  put("#simRoomLabel",en?"ROOM TYPE":"نوع المساحة");
  put("#simPaletteLabel",en?"CHOOSE A COLOR MOOD":"اختار الطابع اللوني");
  put("#simFurnitureLabel",en?"SHOW ROOM ELEMENTS":"إظهار عناصر الغرفة");
  put("#simulatorStatus",en?"Change the palette and furniture to explore a concept.":"غيّر الألوان والعناصر وشوف تصورك للمساحة.");
  put("#smartOfferTitle",en?"Make an offer on this property.":"قدّم عرضك على العقار.");
- put("#smartOfferProperty",en?"Send your offer to the ORVANA team for review.":"أرسل عرضك مباشرة إلى فريق ORVANA لمراجعته والتواصل معك.");
+ const offerProperty=properties.find(item=>item.id===offerPropertyId);put("#smartOfferProperty",offerProperty?(offerProperty.title||"")+(offerProperty.location_text?" · "+offerProperty.location_text:"")+" · "+formatPrice(offerProperty.price,offerProperty.currency,offerProperty.deal_type):(en?"Send your offer to the ORVANA team for review.":"أرسل عرضك مباشرة إلى فريق ORVANA لمراجعته والتواصل معك."));
  put("#smartOfferConsent",en?"I agree to be contacted about this offer.":"أوافق على استخدام بياناتي للتواصل معي بخصوص العرض.");
  put("#smartOfferSubmit",en?"Send offer for review":"إرسال العرض للمراجعة");
  put("#dialogSimulator",en?"Try the room simulator":"جرّب تصميم المساحة");
