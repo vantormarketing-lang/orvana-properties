@@ -306,7 +306,7 @@ function showPropertyMap(p){
  const panel=document.querySelector("#mapPanel"),frame=document.querySelector("#propertyMapFrame"),title=document.querySelector("#mapPropertyTitle");
  if(!p||!panel||!frame)return;
  title.textContent=(p.title||"العقار")+" · "+(p.location_text||"");
- frame.src="https://www.google.com/maps?q="+encodeURIComponent((p.title||"")+" "+(p.location_text||""))+"&output=embed";
+ frame.src="https://maps.google.com/maps?output=embed&q="+encodeURIComponent((p.title||"")+" "+(p.location_text||""))+"&output=embed";
  panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"center"});
 }
 function renderCompare(){
@@ -348,7 +348,7 @@ function renderAreaExplorer(){
  const locations=[...new Set(properties.map(p=>(p.location_text||"").trim()).filter(Boolean))];
  if(select){const old=select.value;select.innerHTML='<option value="">'+(language==="ar"?"كل المناطق":"All areas")+'</option>'+locations.map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join("");if(locations.includes(old))select.value=old;}
  choices.innerHTML=locations.length?locations.map((location,i)=>'<button type="button" class="area-choice" data-area-location="'+escapeHtml(location)+'">'+escapeHtml(location)+'<span>'+(language==="ar"?"استكشف ←":"Explore →")+'</span></button>').join(""):'<p class="saved-empty">'+(language==="ar"?"ستظهر المناطق عند نشر العقارات.":"Areas will appear when properties are published.")+'</p>';
- if(!map.dataset.ready&&locations.length){map.src="https://www.google.com/maps?q="+encodeURIComponent(locations[0])+"&output=embed";map.dataset.ready="1";}
+ if(!map.dataset.ready&&locations.length){map.src="https://maps.google.com/maps?output=embed&q="+encodeURIComponent(locations[0])+"&output=embed";map.dataset.ready="1";}
 }
 function renderSavedProperties(){
  const target=document.querySelector("#savedPropertiesGrid"),empty=document.querySelector("#savedEmpty");if(!target)return;
@@ -411,7 +411,7 @@ document.addEventListener("click",event=>{
  const collection=event.target.closest("[data-collection-kind]");
  if(collection){const kind=collection.dataset.collectionKind,value=collection.dataset.collectionValue;if(kind==="deal"){dealFilter.value=value;typeFilter.value="";}else{typeFilter.value=value;dealFilter.value="";}favoritesOnly=false;listingLimit=6;updateClientTools();renderListings();document.querySelector("#listings")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
  const area=event.target.closest("[data-area-location]");
- if(area){const location=area.dataset.areaLocation;const map=document.querySelector("#areaExplorerMap");if(map)map.src="https://www.google.com/maps?q="+encodeURIComponent(location)+"&output=embed";const q=document.querySelector("#searchInput");if(q)q.value=location;favoritesOnly=false;listingLimit=6;renderListings();document.querySelector("#listings")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
+ if(area){const location=area.dataset.areaLocation;const map=document.querySelector("#areaExplorerMap");if(map)map.src="https://maps.google.com/maps?output=embed&q="+encodeURIComponent(location)+"&output=embed";const q=document.querySelector("#searchInput");if(q)q.value=location;favoritesOnly=false;listingLimit=6;renderListings();document.querySelector("#listings")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
  const discover=event.target.closest("[data-discover-action]");
  if(discover){const current=properties[discoverIndex];if(discover.dataset.discoverAction==="save"&&current&&!favorites.has(current.id)){favorites.add(current.id);persistFavorites();updateClientTools();}discoverIndex=(discoverIndex+1)%Math.max(properties.length,1);renderExperienceSections();return;}
 });
