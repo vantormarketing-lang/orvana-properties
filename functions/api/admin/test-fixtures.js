@@ -1,4 +1,3 @@
-import { neon } from "@neondatabase/serverless";
 import { storageClient } from "../../_lib/storage.js";
 import { requireUser, sameOrigin, json, fail, audit } from "../../_lib/admin-auth.js";
 
@@ -80,7 +79,7 @@ export async function onRequestDelete({request,env}) {
  const ids=fixtures.map(x=>x.id);
  const media=await sql`SELECT storage_key FROM property_media WHERE property_id=ANY(${ids}::uuid[])`;
  try {
-  for(const item of media)await storage.deleteObject(item.storage_key);
+  for(const item of media){try{await storage.deleteObject(item.storage_key)}catch(error){if(error?.status!==404)throw error;}}
   for(const item of fixtures)await audit(sql,user,"property_test_fixture_deleted","property",item.id,{fixture:true,slug:item.slug});
   await sql`DELETE FROM properties WHERE id=ANY(${ids}::uuid[]) AND slug LIKE ${PREFIX+"%"}`;
   return json({deleted:fixtures.length});
