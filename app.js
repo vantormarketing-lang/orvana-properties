@@ -201,6 +201,7 @@ function toggleCompare(id){
  if(compareIds.includes(id))compareIds=compareIds.filter(x=>x!==id);
  else if(compareIds.length<3)compareIds.push(id);
  updateClientTools();renderListings();
+ const b=document.querySelector("#dialogCompare");if(b&&activePropertyId===id)b.textContent=compareIds.includes(id)?"إزالة من المقارنة":"أضف للمقارنة";
 }
 function showPropertyMap(p){
  const panel=document.querySelector("#mapPanel"),frame=document.querySelector("#propertyMapFrame"),title=document.querySelector("#mapPropertyTitle");
@@ -216,6 +217,7 @@ function renderCompare(){
  document.querySelector("#compareTable").innerHTML=table;document.querySelector("#comparePanel").hidden=false;document.querySelector("#comparePanel").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
+function renderListings(){
  if(!grid)return;
  const d=dictionaries[language],q=(search?.value||"").trim().toLowerCase();
  const minPrice=Number(minPriceFilter?.value||0),maxPrice=Number(maxPriceFilter?.value||0),minArea=Number(minAreaFilter?.value||0),maxArea=Number(maxAreaFilter?.value||0),minBeds=Number(bedroomsFilter?.value||0);
@@ -240,7 +242,15 @@ document.querySelector("#openCompare")?.addEventListener("click",renderCompare);
 document.querySelector("#closeCompare")?.addEventListener("click",()=>{document.querySelector("#comparePanel").hidden=true;});
 
 document.querySelector("#loadMoreProperties")?.addEventListener("click",()=>{listingLimit+=6;renderListings();});
-document.addEventListener("click",e=>{const link=e.target.closest("[data-inquiry-property]");if(link){const select=document.querySelector("#leadProperty");if(select)select.value=link.dataset.inquiryProperty;}});
+document.addEventListener("click",e=>{
+ const link=e.target.closest("[data-inquiry-property]");if(link){const select=document.querySelector("#leadProperty");if(select)select.value=link.dataset.inquiryProperty;}
+ const fav=e.target.closest("[data-favorite]");if(fav){e.preventDefault();e.stopPropagation();toggleFavorite(fav.dataset.favorite);return;}
+ const cmp=e.target.closest("[data-compare]");if(cmp){e.preventDefault();e.stopPropagation();toggleCompare(cmp.dataset.compare);return;}
+ const map=e.target.closest("[data-map-property]");if(map){e.preventDefault();showPropertyMap(properties.find(p=>p.id===map.dataset.mapProperty));return;}
+ const dialogMap=e.target.closest("[data-dialog-map]");if(dialogMap){showPropertyMap(properties.find(p=>p.id===dialogMap.dataset.dialogMap));return;}
+ if(e.target.closest("#dialogFavorite")&&activePropertyId){toggleFavorite(activePropertyId);return;}
+ if(e.target.closest("#dialogCompare")&&activePropertyId){toggleCompare(activePropertyId);return;}
+});
 function getPropertyMedia(p){
  const media=Array.isArray(p.media)?p.media.filter(item=>item&&item.url):[];
  if(media.length)return media;
@@ -284,9 +294,6 @@ function openPropertyDialog(id){
  renderPropertyGallery(p);renderDialogPropertyNav();
  const inquiry=document.querySelector("#dialogInquiry");inquiry.href="#inquiry";inquiry.textContent=language==="ar"?"استفسر عن العقار":"Ask about this property";
  document.querySelector(".property-dialog-close")?.setAttribute("aria-label",language==="ar"?"إغلاق":"Close");
- document.querySelector("#dialogMapAction")?.querySelector("button")?.addEventListener("click",()=>showPropertyMap(p));
- document.querySelector("#dialogFavorite")?.addEventListener("click",()=>toggleFavorite(p.id));
- document.querySelector("#dialogCompare")?.addEventListener("click",()=>toggleCompare(p.id));
  inquiry.onclick=()=>{const select=document.querySelector("#leadProperty");if(select)select.value=p.id;closePropertyDialog();};
  dialog.classList.add("open");dialog.setAttribute("aria-hidden","false");document.body.classList.add("dialog-open");
 }
@@ -319,7 +326,7 @@ document.addEventListener("keydown",e=>{
 document.querySelector("#languageToggle")?.addEventListener("click",()=>applyLanguage(language==="ar"?"en":"ar"));
 document.querySelector("#viewingBookingForm")?.addEventListener("submit",async event=>{
  event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]'),message=form.querySelector(".booking-message"),data=Object.fromEntries(new FormData(form).entries());
- data.property_id=form.dataset.propertyId;data.consent=form.elements.consent.checked;button.disabled=true;button.textContent=language==="ar"?"جارٍ إرسال طلب المعاينة...":"Sending viewing request...";
+ data.property_id=form.dataset.propertyId;data.consent=form.elements.consent.checked;data.scheduled_at=new Date(data.scheduled_at).toISOString();button.disabled=true;button.textContent=language==="ar"?"جارٍ إرسال طلب المعاينة...":"Sending viewing request...";
  try{
   const response=await fetch("/api/viewings",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(data)});
   const result=await response.json().catch(()=>({}));if(!response.ok){const errors={viewing_must_be_future:"اختار موعدًا في المستقبل.",viewing_slot_conflict:"الموعد ده غير متاح للعقار. اختار وقتًا آخر.",property_not_available:"العقار لم يعد متاحًا للمعاينة.",rate_limited:"تم إرسال طلبات كثيرة. حاول بعد قليل."};throw new Error(errors[result.error]||"تعذر إرسال طلب المعاينة. حاول مرة أخرى.");}
