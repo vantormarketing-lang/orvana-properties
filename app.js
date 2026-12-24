@@ -186,10 +186,10 @@ function persistFavorites(){try{localStorage.setItem("orvana-favorites",JSON.str
 function updateClientTools(){
  const count=document.querySelector("#favoritesCount");if(count)count.textContent=String(favorites.size);
  if(favoritesToggle){favoritesToggle.setAttribute("aria-pressed",String(favoritesOnly));favoritesToggle.innerHTML=(language==="ar"?"عرض المفضلة":"Show favorites")+" <span id=\"favoritesCount\">"+favorites.size+"</span>";}
- const dock=document.querySelector("#compareDock"),open=document.querySelector("#openCompare"),count=document.querySelector("#compareServiceCount");
+ const dock=document.querySelector("#compareDock"),open=document.querySelector("#openCompare"),compareCount=document.querySelector("#compareServiceCount");
  if(dock)dock.hidden=true;
  if(open)open.disabled=compareIds.length<2;
- if(count)count.textContent=compareIds.length?("تم اختيار "+compareIds.length+" من 3 عقارات"):"اختار عقارين على الأقل من قائمة العقارات";
+ if(compareCount)compareCount.textContent=compareIds.length?("تم اختيار "+compareIds.length+" من 3 عقارات"):"اختار عقارين على الأقل من قائمة العقارات";
 }
 function toggleFavorite(id){
  if(favorites.has(id))favorites.delete(id);else favorites.add(id);
