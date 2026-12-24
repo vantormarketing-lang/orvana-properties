@@ -3,6 +3,10 @@ const search=document.querySelector("#searchInput");
 const typeFilter=document.querySelector("#typeFilter");
 const dealFilter=document.querySelector("#dealFilter");
 let properties=[];
+let visibleProperties=[];
+let listingLimit=6;
+let activePropertyId=null;
+let activeMediaIndex=0;
 let language="ar";
 const dictionaries={
  ar:{
@@ -23,7 +27,7 @@ const dictionaries={
   dbMissing:"قاعدة البيانات لم تُربط بالموقع بعد.",submitError:"تعذر إرسال الطلب حاليًا. حاول مرة أخرى لاحقًا.",
   howEyebrow:"A CLEARER PROCESS",howTitle:"خطوات واضحة. متابعة مستمرة.",brandDescriptor:"عقارات مختارة بمعايير واضحة",step1:"استلام البيانات",step1p:"نستقبل تفاصيل العقار ووسائل التواصل.",step2:"مراجعة وتحقق",step2p:"نراجع المعلومات ونتواصل مع المالك قبل اعتماد الإعلان.",step3:"تسويق ومتابعة",step3p:"ننشر العقار وندير استفسارات العملاء والمعاينات.",team:"مساحة الفريق",
   priceContact:"السعر عند التواصل",currency:"جنيه",monthly:" / شهريًا",rooms:"غرف",sqm:"م²",available:"متاح",searchLang:"ابحث بالمنطقة أو اسم العقار",searchAria:"البحث عن عقار",typeAria:"تصفية حسب نوع العقار",dealAria:"تصفية حسب نوع العملية",switchLanguage:"تغيير اللغة إلى الإنجليزية",
-  formRequired:"يرجى استكمال البيانات المطلوبة."
+  formRequired:"يرجى استكمال البيانات المطلوبة.",loadMore:"عرض المزيد من العقارات",showing:"تم عرض",of:"من",photos:"صورة",previous:"السابق",next:"التالي",propertyPrevious:"العقار السابق",propertyNext:"العقار التالي"
  },
  en:{
   navListings:"Properties",navHow:"How it works",navOwner:"List your property",contactEyebrow:"GET IN TOUCH",contactTitle:"Contact ORVANA",contactIntro:"For inquiries and property submissions, reach our team through the channels below.",contactEmailLabel:"Email",contactWhatsappLabel:"WhatsApp",
@@ -43,7 +47,7 @@ const dictionaries={
   dbMissing:"The database is not connected to the website yet.",submitError:"We couldn’t submit your request right now. Please try again later.",
   howEyebrow:"A CLEARER PROCESS",howTitle:"Clear steps. Consistent follow-up.",brandDescriptor:"REAL ESTATE · REFINED",step1:"Receive details",step1p:"We receive the property details and contact information.",step2:"Review & verify",step2p:"We review the information and contact the owner before approving the listing.",step3:"Market & follow up",step3p:"We publish approved properties and manage inquiries and viewings.",team:"Team workspace",
   priceContact:"Price on request",currency:"EGP",monthly:" / month",rooms:"beds",sqm:"sqm",available:"Available",searchLang:"Search by area or property name",searchAria:"Search properties",typeAria:"Filter by property type",dealAria:"Filter by transaction type",switchLanguage:"Switch language to Arabic",
-  formRequired:"Please complete the required fields."
+  formRequired:"Please complete the required fields.",loadMore:"Load more properties",showing:"Showing",of:"of",photos:"photos",previous:"Previous",next:"Next",propertyPrevious:"Previous property",propertyNext:"Next property"
  }
 };
 const propertyTypes=["apartment","villa","commercial","land","office","other"];
@@ -171,32 +175,88 @@ function formatPrice(price,currency="EGP",deal="sale"){
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderListings(){
- if(!grid)return;const d=dictionaries[language],q=(search?.value||"").trim().toLowerCase();
+ if(!grid)return;
+ const d=dictionaries[language],q=(search?.value||"").trim().toLowerCase();
  const rows=properties.filter(p=>(!q||(p.title+" "+p.location_text).toLowerCase().includes(q))&&(!typeFilter?.value||p.property_type===typeFilter.value)&&(!dealFilter?.value||p.deal_type===dealFilter.value));
- grid.innerHTML=rows.map(p=>'<article class="property-card"><button class="property-card-open" type="button" data-property-details="'+escapeHtml(p.id)+'" aria-label="'+(language==="ar"?"عرض تفاصيل ":"View details ")+escapeHtml(p.title)+'"><div class="property-art">'+(p.cover_key?'<img loading="lazy" src="'+escapeHtml(p.cover_key)+'" alt="'+escapeHtml(p.title)+'">':'')+'<span>'+d[p.deal_type]+'</span></div><div class="property-info"><h3>'+escapeHtml(p.title)+'</h3><p>'+escapeHtml(p.location_text)+'</p><div class="property-meta"><span>'+[p.area_sqm?Number(p.area_sqm)+" "+d.sqm:null,p.bedrooms!==null&&p.bedrooms!==undefined?Number(p.bedrooms)+" "+d.rooms:null,p.bathrooms!==null&&p.bathrooms!==undefined?Number(p.bathrooms)+" "+(language==="ar"?"حمام":"baths"):null,d[p.property_type]||""].filter(Boolean).join(" · ")+'</span><span class="property-price">'+formatPrice(p.price,p.currency,p.deal_type)+'</span></div><span class="property-inquiry-link">'+(language==="ar"?"عرض التفاصيل":"View details")+'</span></div></button></article>').join("");
+ visibleProperties=rows;
+ const shown=rows.slice(0,listingLimit);
+ grid.innerHTML=shown.map(p=>'<article class="property-card"><button class="property-card-open" type="button" data-property-details="'+escapeHtml(p.id)+'" aria-label="'+(language==="ar"?"عرض تفاصيل ":"View details ")+escapeHtml(p.title)+'"><div class="property-art">'+(p.cover_key?'<img loading="lazy" src="'+escapeHtml(p.cover_key)+'" alt="'+escapeHtml(p.title)+'">':'')+'<span>'+d[p.deal_type]+'</span></div><div class="property-info"><h3>'+escapeHtml(p.title)+'</h3><p>'+escapeHtml(p.location_text)+'</p><div class="property-meta"><span>'+[p.area_sqm?Number(p.area_sqm)+" "+d.sqm:null,p.bedrooms!==null&&p.bedrooms!==undefined?Number(p.bedrooms)+" "+d.rooms:null,p.bathrooms!==null&&p.bathrooms!==undefined?Number(p.bathrooms)+" "+(language==="ar"?"حمام":"baths"):null,d[p.property_type]||""].filter(Boolean).join(" · ")+'</span><span class="property-price">'+formatPrice(p.price,p.currency,p.deal_type)+'</span></div><span class="property-inquiry-link">'+(language==="ar"?"عرض التفاصيل":"View details")+'</span></div></button></article>').join("");
  const empty=document.querySelector("#emptyState");if(empty)empty.hidden=rows.length>0;
+ const pagination=document.querySelector("#listingPagination"),more=document.querySelector("#loadMoreProperties"),count=document.querySelector("#listingCount");
+ if(pagination)pagination.hidden=rows.length<=listingLimit;
+ if(more)more.textContent=d.loadMore;
+ if(count)count.textContent=d.showing+" "+Math.min(listingLimit,rows.length)+" "+d.of+" "+rows.length;
  const propertySelect=document.querySelector("#leadProperty");if(propertySelect){const selected=propertySelect.value;propertySelect.innerHTML='<option value="">'+(language==="ar"?"اختر العقار":"Choose a property")+'</option>'+properties.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.title)+'</option>').join("");propertySelect.value=selected;}
 }
 async function loadProperties(){try{const response=await fetch("/api/properties",{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("properties_unavailable");const data=await response.json();properties=Array.isArray(data.properties)?data.properties:[];}catch(error){properties=[];console.warn("Property listings could not be loaded.",error);}renderListings();}
-[search,typeFilter,dealFilter].forEach(el=>el?.addEventListener("input",renderListings));
+[search,typeFilter,dealFilter].forEach(el=>el?.addEventListener("input",()=>{listingLimit=6;renderListings();}));
+document.querySelector("#loadMoreProperties")?.addEventListener("click",()=>{listingLimit+=6;renderListings();});
 document.addEventListener("click",e=>{const link=e.target.closest("[data-inquiry-property]");if(link){const select=document.querySelector("#leadProperty");if(select)select.value=link.dataset.inquiryProperty;}});
+function getPropertyMedia(p){
+ const media=Array.isArray(p.media)?p.media.filter(item=>item&&item.url):[];
+ if(media.length)return media;
+ return p.cover_key?[{url:p.cover_key,media_type:"image",alt_text:p.title}]:[];
+}
+function renderPropertyGallery(p){
+ const gallery=document.querySelector("#dialogGallery"),media=getPropertyMedia(p),d=dictionaries[language];
+ if(!gallery)return;
+ if(!media.length){gallery.innerHTML='<div class="property-dialog-placeholder"></div>';return;}
+ const item=media[activeMediaIndex]||media[0];
+ const visual=item.media_type==="video"
+  ?'<video controls playsinline preload="metadata" src="'+escapeHtml(item.url)+'"></video>'
+  :'<img src="'+escapeHtml(item.url)+'" alt="'+escapeHtml(item.alt_text||p.title)+'">';
+ gallery.innerHTML='<div class="property-gallery-stage">'+visual+
+  (media.length>1?'<button class="gallery-arrow gallery-prev" type="button" data-gallery-step="-1" aria-label="'+d.previous+'">‹</button><button class="gallery-arrow gallery-next" type="button" data-gallery-step="1" aria-label="'+d.next+'">›</button><span class="gallery-counter">'+(activeMediaIndex+1)+' / '+media.length+'</span>':'')+
+  '</div>';
+}
+function renderDialogPropertyNav(){
+ const nav=document.querySelector("#dialogPropertyNav"),d=dictionaries[language];
+ if(!nav)return;
+ const index=visibleProperties.findIndex(item=>item.id===activePropertyId);
+ const hasPrev=index>0,hasNext=index>=0&&index<visibleProperties.length-1;
+ nav.innerHTML=(visibleProperties.length>1?'<button type="button" data-property-step="-1" '+(!hasPrev?'disabled':'')+'>'+d.propertyPrevious+'</button><button type="button" data-property-step="1" '+(!hasNext?'disabled':'')+'>'+d.propertyNext+'</button>':'');
+}
 function openPropertyDialog(id){
  const p=properties.find(item=>item.id===id);if(!p)return;
- const dialog=document.querySelector("#propertyDialog"),gallery=document.querySelector("#dialogGallery"),d=dictionaries[language];
+ activePropertyId=p.id;activeMediaIndex=0;
+ const dialog=document.querySelector("#propertyDialog"),d=dictionaries[language];
  document.querySelector("#dialogTitle").textContent=p.title||"";
  document.querySelector("#dialogLocation").textContent=p.location_text||"";
  document.querySelector("#dialogDeal").textContent=d[p.deal_type]||"";
  document.querySelector("#dialogDescription").textContent=p.description||(language==="ar"?"تواصل مع فريق ORVANA لمعرفة المزيد من التفاصيل.":"Contact ORVANA for more details.");
  document.querySelector("#dialogMeta").textContent=[p.area_sqm?Number(p.area_sqm)+" "+d.sqm:null,p.bedrooms!==null&&p.bedrooms!==undefined?Number(p.bedrooms)+" "+d.rooms:null,p.bathrooms!==null&&p.bathrooms!==undefined?Number(p.bathrooms)+" "+(language==="ar"?"حمام":"baths"):null,d[p.property_type]||"",formatPrice(p.price,p.currency,p.deal_type)].filter(Boolean).join(" · ");
- const media=Array.isArray(p.media)?p.media.filter(item=>item&&item.url):[];
- gallery.innerHTML=media.length?media.map(item=>item.media_type==="video"?'<video controls playsinline preload="metadata" src="'+escapeHtml(item.url)+'"></video>':'<img loading="lazy" src="'+escapeHtml(item.url)+'" alt="'+escapeHtml(item.alt_text||p.title)+'">').join(""):(p.cover_key?'<img src="'+escapeHtml(p.cover_key)+'" alt="'+escapeHtml(p.title)+'">':'<div class="property-dialog-placeholder"></div>');
- const inquiry=document.querySelector("#dialogInquiry");inquiry.href="#inquiry";inquiry.textContent=language==="ar"?"استفسر عن العقار":"Ask about this property";document.querySelector(".property-dialog-close")?.setAttribute("aria-label",language==="ar"?"إغلاق":"Close");inquiry.onclick=()=>{const select=document.querySelector("#leadProperty");if(select)select.value=p.id;closePropertyDialog();};
+ renderPropertyGallery(p);renderDialogPropertyNav();
+ const inquiry=document.querySelector("#dialogInquiry");inquiry.href="#inquiry";inquiry.textContent=language==="ar"?"استفسر عن العقار":"Ask about this property";
+ document.querySelector(".property-dialog-close")?.setAttribute("aria-label",language==="ar"?"إغلاق":"Close");
+ inquiry.onclick=()=>{const select=document.querySelector("#leadProperty");if(select)select.value=p.id;closePropertyDialog();};
  dialog.classList.add("open");dialog.setAttribute("aria-hidden","false");document.body.classList.add("dialog-open");
 }
-function closePropertyDialog(){const dialog=document.querySelector("#propertyDialog");if(!dialog)return;dialog.classList.remove("open");dialog.setAttribute("aria-hidden","true");document.body.classList.remove("dialog-open");dialog.querySelectorAll("video").forEach(video=>video.pause());}
-document.addEventListener("click",e=>{const open=e.target.closest("[data-property-details]");if(open)openPropertyDialog(open.dataset.propertyDetails);if(e.target.closest("[data-close-property]"))closePropertyDialog();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closePropertyDialog();});
-
+function stepGallery(direction){
+ const p=properties.find(item=>item.id===activePropertyId);if(!p)return;
+ const media=getPropertyMedia(p);if(media.length<2)return;
+ activeMediaIndex=(activeMediaIndex+direction+media.length)%media.length;
+ renderPropertyGallery(p);
+}
+function stepProperty(direction){
+ const index=visibleProperties.findIndex(item=>item.id===activePropertyId),next=visibleProperties[index+direction];
+ if(next)openPropertyDialog(next.id);
+}
+function closePropertyDialog(){const dialog=document.querySelector("#propertyDialog");if(!dialog)return;dialog.classList.remove("open");dialog.setAttribute("aria-hidden","true");document.body.classList.remove("dialog-open");dialog.querySelectorAll("video").forEach(video=>video.pause());activePropertyId=null;}
+document.addEventListener("click",e=>{
+ const open=e.target.closest("[data-property-details]");if(open){openPropertyDialog(open.dataset.propertyDetails);return;}
+ const galleryStep=e.target.closest("[data-gallery-step]");if(galleryStep){stepGallery(Number(galleryStep.dataset.galleryStep));return;}
+ const propertyStep=e.target.closest("[data-property-step]");if(propertyStep&&!propertyStep.disabled){stepProperty(Number(propertyStep.dataset.propertyStep));return;}
+ if(e.target.closest("[data-close-property]"))closePropertyDialog();
+});
+let galleryTouchStartX=0;
+document.querySelector("#dialogGallery")?.addEventListener("touchstart",e=>{galleryTouchStartX=e.changedTouches[0]?.clientX||0;},{passive:true});
+document.querySelector("#dialogGallery")?.addEventListener("touchend",e=>{const endX=e.changedTouches[0]?.clientX||0,delta=endX-galleryTouchStartX;if(Math.abs(delta)>45)stepGallery(delta>0?-1:1);},{passive:true});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closePropertyDialog();
+ if(!activePropertyId)return;
+ if(e.key==="ArrowRight")stepGallery(1);
+ if(e.key==="ArrowLeft")stepGallery(-1);
+});
 document.querySelector("#languageToggle")?.addEventListener("click",()=>applyLanguage(language==="ar"?"en":"ar"));
 document.querySelector("#leadForm")?.addEventListener("submit",async event=>{
  event.preventDefault();const form=event.currentTarget,button=form.querySelector("button"),message=form.querySelector("[role=status]");
