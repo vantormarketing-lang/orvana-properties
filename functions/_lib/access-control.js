@@ -1,11 +1,11 @@
 export const READ_ACCESS = Object.freeze({
-  owner_admin: Object.freeze(["dashboard","submissions","properties","leads","viewings","followups","deals","team","audit","reminders"]),
+  owner_admin: Object.freeze(["dashboard","submissions","properties","leads","viewings","followups","deals","offers","team","audit","reminders"]),
   reviewer: Object.freeze(["dashboard","submissions","properties"]),
   sales_agent: Object.freeze(["dashboard","properties","leads","viewings","followups","deals","reminders"])
 });
 
 export const WRITE_ACCESS = Object.freeze({
-  owner_admin: Object.freeze(["submissions","properties","team","leads","viewings","followups","deals"]),
+  owner_admin: Object.freeze(["submissions","properties","team","leads","viewings","followups","deals","offers"]),
   reviewer: Object.freeze(["submissions","properties"]),
   sales_agent: Object.freeze(["leads","viewings","followups","deals"])
 });
