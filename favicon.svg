@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#2b1a13"/><stop offset=".55" stop-color="#100d0b"/><stop offset="1" stop-color="#050505"/></linearGradient>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ffb34d"/><stop offset=".55" stop-color="#d65b18"/><stop offset="1" stop-color="#3b1d13"/></linearGradient>
+ <linearGradient id="orange" x2="1" y2="1"><stop stop-color="#ffc15a"/><stop offset=".5" stop-color="#ff7900"/><stop offset="1" stop-color="#b94b0c"/></linearGradient>
+ <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#56382a"/><stop offset=".5" stop-color="#171412"/><stop offset="1" stop-color="#9b5728"/></linearGradient>
+ <clipPath id="round"><rect x="12" y="12" width="488" height="488" rx="82"/></clipPath>
+</defs>
+<g clip-path="url(#round)">
+ <rect width="512" height="512" fill="url(#bg)"/>
+ <rect x="0" y="0" width="512" height="260" fill="url(#sky)"/>
+ <circle cx="88" cy="190" r="38" fill="#ffe3a0" opacity=".85"/>
+ <path d="M0 222 Q100 195 190 220 T512 205 V290 H0Z" fill="#3a2118" opacity=".5"/>
+ <path d="M35 290V185L90 140 146 185V290Z" fill="#241914"/>
+ <path d="M52 202H128V280H52Z" fill="url(#glass)"/>
+ <path d="M168 285V115H448V285Z" fill="#26211e"/>
+ <path d="M190 143H426V278H190Z" fill="url(#glass)"/>
+ <path d="M190 143H426V160H190Z" fill="#d59b61"/>
+ <path d="M304 143V278M190 215H426" stroke="#e3a366" stroke-width="7" opacity=".75"/>
+ <path d="M322 162H405V268H322Z" fill="#ffbb69" opacity=".42"/>
+ <path d="M0 290H512V512H0Z" fill="#080706"/>
+ <path d="M0 308Q150 286 270 312T512 305" fill="none" stroke="#f2a04d" stroke-width="3" opacity=".35"/>
+ <path d="M52 350L160 302 268 350" fill="none" stroke="#6f432a" stroke-width="5"/>
+ <path d="M0 405Q130 380 256 406T512 400" fill="none" stroke="#a95c25" stroke-width="3" opacity=".4"/>
+ <path d="M118 307 206 152 235 152 264 203 236 240 215 204 157 307Z" fill="url(#orange)"/>
+ <path d="M231 152 386 307H293L253 258H304L239 190Z" fill="url(#orange)"/>
+ <text x="256" y="378" text-anchor="middle" font-family="Georgia,serif" font-size="57" letter-spacing="7" fill="#f5e8d5">ORVANA</text>
+ <path d="M90 397H422" stroke="#ff8a16" stroke-width="3"/>
+ <text x="256" y="432" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" letter-spacing="8" fill="#ff922b">PROPERTIES</text>
+ <text x="256" y="468" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#f3e9dc">Founder: Adham</text>
+ <rect x="8" y="8" width="496" height="496" rx="86" fill="none" stroke="#ff8a13" stroke-width="8"/>
+</g></svg>
