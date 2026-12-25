@@ -29,7 +29,7 @@ const dictionaries={
   discover:"اكتشف العقارات",ownerCta:"أنا مالك عقار ←",caption:"مساحة لحياة جديدة",artLabel:"تصميم معماري تجريدي",
   curated:"CURATED PROPERTIES",services:"SALES · RENTALS · CONSULTATION",
   collection:"OUR COLLECTION",listTitle:"عقارات مختارة",listIntro:"تصفح العقارات المتاحة، أو تواصل مع فريقنا لمساعدتك في الاختيار.",
-  searchPlaceholder:"ابحث بالمنطقة أو اسم العقار",allTypes:"كل الأنواع",apartment:"شقة",villa:"فيلا",commercial:"محل تجاري",land:"أرض",office:"مكتب",other:"أخرى",allDeals:"بيع وإيجار",sale:"بيع",rent:"إيجار",
+  searchPlaceholder:"ابحث عن اسم العقار",allTypes:"كل الأنواع",apartment:"شقة",villa:"فيلا",commercial:"محل تجاري",land:"أرض",office:"مكتب",other:"أخرى",allDeals:"بيع وإيجار",sale:"بيع",rent:"إيجار",
   empty:"لا توجد عقارات مطابقة حاليًا. تواصل معنا وسنساعدك في العثور على المناسب.",
   benefitReview:"مراجعة دقيقة",benefitReviewText:"مراجعة تفاصيل العقار قبل اعتماده.",benefitPresentation:"عرض منظم",benefitPresentationText:"تجهيز بيانات واضحة تساعد العميل يفهم العرض.",benefitFollowup:"متابعة مستمرة",benefitFollowupText:"تنظيم الاستفسارات والتواصل بشأن المعاينات.",
   leadTitle:"استفسر عن عقار",leadName:"اسمك",leadPhone:"رقم الهاتف",leadEmail:"البريد الإلكتروني (اختياري)",leadMessage:"تحب تعرف إيه عن العقار؟",leadConsent:"أوافق على استخدام بياناتي للتواصل معي بخصوص استفساري وفق",privacyPolicy:"سياسة الخصوصية",leadSubmit:"إرسال الاستفسار",leadSending:"جارٍ الإرسال...",leadSent:"تم استلام استفسارك، وسيتواصل معك فريقنا.",leadError:"تعذر إرسال الاستفسار. حاول مرة أخرى.",
@@ -39,7 +39,7 @@ const dictionaries={
   submit:"إرسال العقار للمراجعة",sending:"جارٍ الإرسال...",submitted:"تم استلام طلبك بنجاح. سيقوم فريق ORVANA بمراجعة البيانات والتواصل معك.",
   dbMissing:"قاعدة البيانات لم تُربط بالموقع بعد.",submitError:"تعذر إرسال الطلب حاليًا. حاول مرة أخرى لاحقًا.",
   howEyebrow:"A CLEARER PROCESS",howTitle:"خطوات واضحة. متابعة مستمرة.",brandDescriptor:"عقارات مختارة بمعايير واضحة",step1:"استلام البيانات",step1p:"نستقبل تفاصيل العقار ووسائل التواصل.",step2:"مراجعة وتحقق",step2p:"نراجع المعلومات ونتواصل مع المالك قبل اعتماد الإعلان.",step3:"تسويق ومتابعة",step3p:"ننشر العقار وندير استفسارات العملاء والمعاينات.",team:"مساحة الفريق",
-  priceContact:"السعر عند التواصل",currency:"جنيه",monthly:" / شهريًا",rooms:"غرف",sqm:"م²",available:"متاح",searchLang:"ابحث بالمنطقة أو اسم العقار",searchAria:"البحث عن عقار",typeAria:"تصفية حسب نوع العقار",dealAria:"تصفية حسب نوع العملية",switchLanguage:"تغيير اللغة إلى الإنجليزية",
+  priceContact:"السعر عند التواصل",currency:"جنيه",monthly:" / شهريًا",rooms:"غرف",sqm:"م²",available:"متاح",searchLang:"ابحث عن اسم العقار",searchAria:"البحث عن عقار",typeAria:"تصفية حسب نوع العقار",dealAria:"تصفية حسب نوع العملية",switchLanguage:"تغيير اللغة إلى الإنجليزية",
   formRequired:"يرجى استكمال البيانات المطلوبة.",loadMore:"عرض المزيد من العقارات",showing:"تم عرض",of:"من",photos:"صورة",previous:"السابق",next:"التالي",propertyPrevious:"العقار السابق",propertyNext:"العقار التالي"
  },
  en:{
