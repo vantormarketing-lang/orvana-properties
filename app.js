@@ -488,8 +488,20 @@ function renderPropertyRadar(){
  }).join("");
  if(!shown.length)results.innerHTML='<p class="radar-empty">'+(language==="ar"?"العقارات المطابقة هتظهر هنا بمجرد توسيع الفلاتر.":"Matching properties will appear here when you broaden the filters.")+'</p>';
 }
+function renderPropertyRadar(){
+ const locationSelect=document.querySelector("#radarLocation"),typeSelect=document.querySelector("#radarType"),dealSelect=document.querySelector("#radarDeal"),target=document.querySelector("#radarResults"),status=document.querySelector("#radarStatus"),count=document.querySelector("#radarResultCount");
+ if(!target||!locationSelect)return;
+ const oldLocation=locationSelect.value,locations=[...new Set(properties.map(p=>(p.location_text||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,language==="ar"?"ar":"en"));
+ locationSelect.innerHTML='<option value="">'+(language==="ar"?"كل المناطق":"All areas")+'</option>'+locations.map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join("");
+ if(locations.includes(oldLocation))locationSelect.value=oldLocation;
+ const location=locationSelect.value,type=typeSelect?.value||"",deal=dealSelect?.value||"",budget=Number(document.querySelector("#radarBudget")?.value||0),area=Number(document.querySelector("#radarArea")?.value||0);
+ const matches=properties.filter(p=>(!location||p.location_text===location)&&(!type||p.property_type===type)&&(!deal||p.deal_type===deal)&&(!budget||!Number(p.price)||Number(p.price)<=budget)&&(!area||Number(p.area_sqm||0)>=area));
+ if(count)count.textContent=String(matches.length).padStart(2,"0");
+ target.innerHTML=matches.length?matches.map(p=>experiencePropertyCard(p,true)).join(""):'<div class="radar-empty"><span>⌁</span><strong>'+(language==="ar"?"الرادار لم يلتقط نتائج مطابقة":"No matching signals detected")+'</strong><p>'+(language==="ar"?"جرّب تغيير المنطقة أو توسيع الميزانية والمساحة.":"Try another area or broaden your budget and area.")+'</p></div>';
+ if(status)status.textContent=language==="ar"?"تم فحص "+properties.length+" عقار منشور · "+matches.length+" نتيجة مطابقة":"Scanned "+properties.length+" published properties · "+matches.length+" matching results";
+}
 function renderExperienceSections(){
- renderFeaturedSpotlight();renderCollections();renderDiscover();renderAreaExplorer();renderSavedProperties();renderPropertyRadar();
+ renderFeaturedSpotlight();renderCollections();renderDiscover();renderAreaExplorer();renderSavedProperties();renderPropertyRadar();renderPropertyRadar();
 }
 
 function renderListings(){
@@ -519,7 +531,9 @@ document.querySelector("#closeMapPanel")?.addEventListener("click",()=>{const p=
 document.querySelector("#clearCompare")?.addEventListener("click",()=>{compareIds=[];updateClientTools();renderListings();});
 document.querySelector("#openCompare")?.addEventListener("click",()=>{if(compareIds.length<2){const status=document.querySelector("#compareServiceCount");if(status)status.textContent="اختار عقارين على الأقل من قائمة العقارات أولاً";document.querySelector("#listings")?.scrollIntoView({behavior:"smooth",block:"start"});return;}renderCompare();});
 
-document.querySelector("#loadMoreProperties")?.addEventListener("click",()=>{listingLimit+=6;renderListings();});
+["#radarLocation","#radarType","#radarDeal","#radarBudget","#radarArea"].forEach(selector=>document.querySelector(selector)?.addEventListener("input",renderPropertyRadar));
+ document.querySelector("#radarReset")?.addEventListener("click",()=>{["#radarLocation","#radarType","#radarDeal","#radarBudget","#radarArea"].forEach(selector=>{const el=document.querySelector(selector);if(el)el.value="";});renderPropertyRadar();});
+ document.querySelector("#loadMoreProperties")?.addEventListener("click",()=>{listingLimit+=6;renderListings();});
  document.querySelector("#listingCarouselPrev")?.addEventListener("click",()=>{const direction=document.documentElement.dir==="rtl"?-1:1;grid.scrollBy({left:direction*-Math.max(260,grid.clientWidth*.82),behavior:"smooth"});});
  document.querySelector("#listingCarouselNext")?.addEventListener("click",()=>{const direction=document.documentElement.dir==="rtl"?-1:1;grid.scrollBy({left:direction*Math.max(260,grid.clientWidth*.82),behavior:"smooth"});});
  grid?.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();const direction=e.key==="ArrowRight"?1:-1;const rtl=document.documentElement.dir==="rtl";grid.scrollBy({left:direction*(rtl?-1:1)*Math.max(260,grid.clientWidth*.82),behavior:"smooth"});}});
@@ -747,7 +761,7 @@ function openExperiencePage(pageId){
  document.body.classList.add("form-page-open");
  history.pushState({orvanaExperience:pageId},"","#"+pageId);
  window.scrollTo({top:0,behavior:"auto"});
- if(pageId==="areaExplorer"){renderAreaExplorer();}
+ if(pageId==="areaExplorer"){renderAreaExplorer();}if(pageId==="propertyRadar"){renderPropertyRadar();}
  if(pageId==="propertyRadar"){renderPropertyRadar();}
 }
 function closeExperiencePage(){
