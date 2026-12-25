@@ -141,7 +141,7 @@ button:not(.button):not(.language-toggle),.property-art span{outline:0}
 }
 .hero-brand-caption{
  margin-top:1px;font:700 8px/1.4 'Lato',Arial,sans-serif;
- letter-spacing:.34em;padding-left:.34em;color:#f2c59e;
+ letter-spacing:.34em;padding-left:.34em;color:#5a1622;
  opacity:0;transform:translateY(7px);
  animation:orvana-caption-reveal 7.5s ease-in-out infinite;
 }
