@@ -30,16 +30,25 @@ function setLanguage(next){
 function showAuth(mode){$("#authShell").hidden=false;$("#adminLayout").hidden=true;$("#logoutButton").hidden=true;$("#notificationsBell").hidden=true;$("#loginForm").hidden=mode==="setup";$("#setupForm").hidden=mode!=="setup";$("#authTitle").textContent=mode==="setup"?"إنشاء حساب المالك":"تسجيل دخول الإدارة";$("#authDescription").textContent=mode==="setup"?"أدخل رمز الإعداد الذي تم حفظه كمتغير سري في Cloudflare.":"الدخول مخصص لأعضاء فريق ORVANA المصرح لهم."}
 function showApp(user){currentUser=user;$("#teamForm").hidden=user.role!=="owner_admin";document.querySelectorAll("[data-owner-only]").forEach(el=>el.hidden=user.role!=="owner_admin");document.querySelectorAll("[data-not-sales]").forEach(el=>el.hidden=user.role==="sales_agent");document.querySelectorAll("[data-reviewer-hide]").forEach(el=>el.hidden=user.role==="reviewer");$("#authShell").hidden=true;$("#adminLayout").hidden=false;$("#logoutButton").hidden=false;$("#notificationsBell").hidden=false;setLanguage(language);showView("overview");loadDashboard();refreshNotificationCount();if(!window.__orvanaNotificationPolling)window.__orvanaNotificationPolling=setInterval(refreshNotificationCount,60000)}
 function showView(name){
- // Dashboard navigation always opens the selected section itself, never an editor overlay.
+ // Always show exactly one requested admin section; explicit display state also
+ // prevents stale CSS/hidden states from leaving the previous section visible.
  document.querySelectorAll(".admin-modal").forEach(dialog=>{dialog.hidden=true;});
  const isHome=name==="overview";
- document.querySelectorAll(".admin-view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
+ const target=document.getElementById("view-"+name);
+ document.querySelectorAll(".admin-view").forEach(view=>{
+  const active=view===target;
+  view.classList.toggle("active",active);
+  view.hidden=!active;
+  view.style.display=active?"block":"none";
+  view.setAttribute("aria-hidden",active?"false":"true");
+ });
+ if(!target)console.error("ORVANA admin section not found:",name);
  document.querySelectorAll("[data-home-only]").forEach(el=>el.hidden=!isHome);
  $("#adminHomeButton").hidden=isHome;
  $("#languageToggle").hidden=!isHome;
  $("#logoutButton").hidden=!isHome;
  $("#adminLayout").classList.toggle("admin-section-open",!isHome);
- if(!isHome)loadResource(name);
+ if(!isHome&&target)loadResource(name);
 }
 async function refreshNotificationCount(){try{const d=await api("admin/notifications");const badge=$("#notificationCount");badge.textContent=String(d.unread_count||0);badge.hidden=!(d.unread_count>0);const unread=(d.notifications||[]).filter(x=>!x.read_at);const current=new Set(unread.map(x=>x.id));if(knownNotificationIds!==null&&typeof Notification!=="undefined"&&Notification.permission==="granted"&&navigator.serviceWorker){const registration=notificationRegistration||await navigator.serviceWorker.ready;notificationRegistration=registration;for(const item of unread){if(!knownNotificationIds.has(item.id))await registration.showNotification("ORVANA",{body:item.title+" · "+item.body,tag:"orvana-"+item.id,data:{url:"/admin/"}});}}knownNotificationIds=current;}catch{}}
 async function loadDashboard(){try{const d=await api("admin/dashboard");const total=x=>x.reduce((a,v)=>a+Number(v.count),0);const vals=[total(d.submissions),d.properties.filter(x=>x.public_status==="published").reduce((a,v)=>a+Number(v.count),0),total(d.leads),total(d.viewings)];document.querySelectorAll(".admin-stats strong").forEach((el,i)=>el.textContent=vals[i]);}catch(e){console.warn("تعذر تحميل ملخص الإدارة:",e.message)}}
