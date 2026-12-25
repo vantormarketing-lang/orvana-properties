@@ -1036,3 +1036,32 @@ body.form-page-open{overflow:hidden}
 .featured-property-spotlight>b{font-size:14px;color:#ffd0a5}
 .featured-property-spotlight button{align-self:flex-start;border:1px solid rgba(255,173,114,.25);border-radius:9px;background:rgba(255,121,0,.1);color:#ffbf91;padding:8px 13px;font:700 10px/1.4 'Cairo',sans-serif;cursor:pointer}
 @media(max-width:700px){.service-choice-grid>.featured-property-spotlight{min-height:156px;padding:16px}}
+
+/* Restore standalone discovery pages and the single header search UI. */
+.experience-section:not(.is-standalone-page){display:none!important}
+.experience-section.is-standalone-page{position:fixed;inset:0;z-index:150;display:block!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 clamp(14px,5vw,64px) 42px;background:#0d0a08;color:#f4eee5;scrollbar-width:none}
+.experience-section.is-standalone-page::-webkit-scrollbar{display:none}
+.experience-page-topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1120px;margin:0 auto;padding:15px 0;background:rgba(13,10,8,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(232,166,111,.14)}
+.experience-page-topbar>span{color:#bcae9f;font:600 9px Lato,sans-serif;letter-spacing:.14em}
+.experience-page-heading{max-width:1120px;margin:28px auto 22px}
+.experience-page-heading h2{margin:8px 0;color:#f4eee5;font:600 clamp(25px,3vw,36px)/1.35 'Playfair Display','Cairo',serif}
+.experience-section.is-standalone-page>.experience-heading{display:none}
+.experience-section.is-standalone-page>.collections-grid,.experience-section.is-standalone-page>.discover-stage,.experience-section.is-standalone-page>.area-explorer-layout,.experience-section.is-standalone-page>.assistant-panel,.experience-section.is-standalone-page>.saved-properties-grid,.experience-section.is-standalone-page>.saved-empty{max-width:1120px;margin-left:auto;margin-right:auto}
+.experience-section.is-standalone-page>.experience-page-heading{display:block}
+.service-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.advanced-filters,.listing-tools{display:none!important}
+@media(max-width:700px){.experience-section.is-standalone-page{padding-inline:14px}.experience-page-topbar{padding:12px 0}.experience-page-heading{margin-top:22px}.experience-section.is-standalone-page .experience-heading{display:none}}
+
+/* Header search icon and panel: keep the ORVANA orange treatment. */
+.site-header.admin-header .header-actions{gap:8px}
+.site-header.admin-header .header-search-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:42px;height:36px;padding:0;border:1px solid rgba(255,173,50,.38);border-radius:9px;background:rgba(255,121,0,.13);color:#ffad32;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.site-header.admin-header .header-search-toggle:hover,.site-header.admin-header .header-search-toggle[aria-expanded="true"]{background:rgba(255,121,0,.23);border-color:rgba(255,173,50,.65);color:#ffd08b}
+.site-header.admin-header .header-search-toggle svg{width:20px;height:20px;display:block}
+.site-header.admin-header .header-search-panel{position:absolute;z-index:120;top:calc(100% + 13px);left:0;width:min(520px,calc(100vw - 32px));height:58px;padding:7px 10px 7px 16px;display:flex;align-items:center;gap:10px;border:1px solid rgba(255,173,50,.38);border-radius:13px;background:rgba(20,15,12,.97);box-shadow:0 18px 48px rgba(0,0,0,.38);backdrop-filter:blur(18px);direction:rtl}
+.site-header.admin-header .header-search-panel[hidden]{display:none!important}
+.header-search-panel input{flex:1;min-width:0;height:100%;padding:0 8px;border:0;outline:0;background:transparent;color:#f4eee5;font:500 14px Cairo,sans-serif;text-align:right}
+.header-search-panel input::placeholder{color:#c9b9a8;opacity:.9}
+.header-search-panel button{flex:none;width:34px;height:34px;border:0;border-radius:8px;background:rgba(255,121,0,.15);color:#ffbd82;font:400 25px/1 Arial;cursor:pointer}
+.site-header.admin-header .header-search-panel .header-search-submit{width:auto;min-width:66px;height:36px;padding:0 14px;border:1px solid rgba(255,173,50,.5);border-radius:9px;background:linear-gradient(135deg,#f4a044,#d97825);color:#21150d;font:700 13px Cairo,sans-serif;white-space:nowrap;cursor:pointer}
+.site-header.admin-header .header-search-panel .header-search-submit:hover{filter:brightness(1.08)}
+@media(max-width:600px){.site-header.admin-header .header-actions{gap:7px}.site-header.admin-header .header-search-toggle{width:36px;height:32px;border-radius:7px}.site-header.admin-header .header-search-toggle svg{width:18px;height:18px}.site-header.admin-header .header-search-panel{left:0;width:calc(100vw - 32px);height:54px;top:calc(100% + 11px)}.site-header.admin-header .header-search-panel .header-search-submit{min-width:56px;padding:0 10px;height:34px}}
