@@ -15,7 +15,7 @@ export async function onRequestGet({ params, env }) {
               WHERE pm.property_id=p.id AND pm.is_cover=true ORDER BY pm.sort_order LIMIT 1) AS cover_url,
              COALESCE((SELECT json_agg('/api/media/' || pm.storage_key ORDER BY pm.is_cover DESC,pm.sort_order)
               FROM property_media pm WHERE pm.property_id=p.id AND pm.media_type='image'),'[]'::json) AS images
-      FROM properties p WHERE p.slug=${slug} AND p.public_status='published' AND p.slug NOT LIKE 'orvana-test-%' LIMIT 1
+      FROM properties p WHERE p.slug=${slug} AND p.public_status='published' LIMIT 1
     `;
     if (!rows.length) return new Response("Property not found", { status: 404, headers: { "X-Robots-Tag": "noindex" } });
     const p = rows[0];
@@ -44,7 +44,8 @@ export async function onRequestGet({ params, env }) {
       <section><h2>تفاصيل العقار</h2><p>${escapeHtml(description)}</p><p class="muted">${escapeHtml(details.join(" · "))}</p></section>
       ${gallery ? `<section><h2>صور العقار</h2><div class="grid">${gallery}</div></section>` : ""}
       <section><h2>تواصل مع ORVANA PROPERTIES</h2><p class="muted">للاستفسار عن السعر والتفاصيل أو تنسيق موعد المعاينة، أرسل طلبك إلى فريقنا.</p><a class="btn" href="/#inquiry">إرسال استفسار</a></section>`;
-    return htmlResponse(htmlPage({ title, description, canonical, image, schema, body }));
+    const robots = String(p.slug || "").startsWith("orvana-test-") ? "noindex,nofollow" : "index,follow,max-image-preview:large";
+    return htmlResponse(htmlPage({ title, description, canonical, image, schema, body, robots }));
   } catch (error) {
     console.error("seo_property_page_failed", error?.message);
     return new Response("Temporarily unavailable", { status: 503, headers: { "Cache-Control": "no-store" } });
