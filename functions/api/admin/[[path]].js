@@ -117,9 +117,12 @@ export async function onRequest({request,env}){
  }
  if(resource==="properties"&&request.method==="PATCH"&&id){
   const title=asText(b.title,160),location=asText(b.location_text,180),description=asText(b.description,3000),price=parseNumeric(b.price,MAX_MONEY),area=parseNumeric(b.area_sqm,MAX_AREA_SQM,{minExclusive:true}),bedrooms=parseNumeric(b.bedrooms,MAX_SMALLINT,{integer:true}),bathrooms=parseNumeric(b.bathrooms,MAX_SMALLINT,{integer:true});
+  const regionProvided=Object.prototype.hasOwnProperty.call(b,"governorate")||Object.prototype.hasOwnProperty.call(b,"city");
+  const governorate=Object.prototype.hasOwnProperty.call(b,"governorate")?asText(b.governorate,20):null;
+  const city=Object.prototype.hasOwnProperty.call(b,"city")?asText(b.city,100):null;
   const type=b.property_type===undefined?null:(["apartment","villa","commercial","land","office","other"].includes(b.property_type)?b.property_type:null);
   const deal=b.deal_type===undefined?null:(["sale","rent"].includes(b.deal_type)?b.deal_type:null);
-  if([price,area,bedrooms,bathrooms].some(Number.isNaN)||type===null&&b.property_type!==undefined||deal===null&&b.deal_type!==undefined)return fail("invalid_property_update");
+  if([price,area,bedrooms,bathrooms].some(Number.isNaN)||type===null&&b.property_type!==undefined||deal===null&&b.deal_type!==undefined||governorate!==null&&governorate!==""&&!["Menoufia","Qalyubia"].includes(governorate)||city!==null&&city.length>100||regionProvided&&!!city&&!governorate)return fail("invalid_property_update");
   const floorPlanProvided=Object.prototype.hasOwnProperty.call(b,"floor_plan");
   const patchFloorPlan=b.floor_plan&&typeof b.floor_plan==="object"&&Array.isArray(b.floor_plan.rooms)?b.floor_plan:null;
   if(floorPlanProvided&&b.floor_plan!==null&&(!patchFloorPlan||patchFloorPlan.rooms.length>20))return fail("invalid_floor_plan",400);
@@ -127,7 +130,7 @@ export async function onRequest({request,env}){
   if(patchRooms.some(room=>!room.name||Number.isNaN(room.area_sqm)||![room.x,room.y,room.width,room.height].every(Number.isFinite)||room.x<0||room.y<0||room.x>88||room.y>88||room.width<12||room.width>100||room.height<12||room.height>100))return fail("invalid_floor_plan_room",400);
   const patchFloorPlanJson=patchFloorPlan?JSON.stringify({rooms:patchRooms}):null;
   const featured=typeof b.is_featured==="boolean"?b.is_featured:null;
-  const rows=await sql`UPDATE properties SET title=COALESCE(${title||null},title),location_text=COALESCE(${location||null},location_text),description=COALESCE(${description||null},description),price=COALESCE(${price},price),area_sqm=COALESCE(${area},area_sqm),bedrooms=COALESCE(${bedrooms},bedrooms),bathrooms=COALESCE(${bathrooms},bathrooms),property_type=COALESCE(${type},property_type),deal_type=COALESCE(${deal},deal_type),is_featured=COALESCE(${featured},is_featured),floor_plan=CASE WHEN ${floorPlanProvided} THEN ${patchFloorPlanJson}::jsonb ELSE floor_plan END,updated_at=now() WHERE id=${id} RETURNING *`;
+  const rows=await sql`UPDATE properties SET title=COALESCE(${title||null},title),location_text=COALESCE(${location||null},location_text),governorate=CASE WHEN ${regionProvided} THEN NULLIF(${governorate||""},'') ELSE governorate END,city=CASE WHEN ${regionProvided} THEN NULLIF(${city||""},'') ELSE city END,description=COALESCE(${description||null},description),price=COALESCE(${price},price),area_sqm=COALESCE(${area},area_sqm),bedrooms=COALESCE(${bedrooms},bedrooms),bathrooms=COALESCE(${bathrooms},bathrooms),property_type=COALESCE(${type},property_type),deal_type=COALESCE(${deal},deal_type),is_featured=COALESCE(${featured},is_featured),floor_plan=CASE WHEN ${floorPlanProvided} THEN ${patchFloorPlanJson}::jsonb ELSE floor_plan END,updated_at=now() WHERE id=${id} RETURNING *`;
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"property_updated","property",id);return json({property:rows[0]});
  }
  if(resource==="team"&&request.method==="POST"){
