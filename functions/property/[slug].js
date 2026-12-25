@@ -44,7 +44,9 @@ export async function onRequestGet({ params, env }) {
       <section><h2>تفاصيل العقار</h2><p>${escapeHtml(description)}</p><p class="muted">${escapeHtml(details.join(" · "))}</p></section>
       ${gallery ? `<section><h2>صور العقار</h2><div class="grid">${gallery}</div></section>` : ""}
       <section><h2>تواصل مع ORVANA PROPERTIES</h2><p class="muted">للاستفسار عن السعر والتفاصيل أو تنسيق موعد المعاينة، أرسل طلبك إلى فريقنا.</p><a class="btn" href="/#inquiry">إرسال استفسار</a></section>`;
-    const robots = String(p.slug || "").startsWith("orvana-test-") ? "noindex,nofollow" : "index,follow,max-image-preview:large";
+    const inTargetRegion = ["Menoufia", "Qalyubia"].includes(p.governorate);
+    const isTestListing = String(p.slug || "").startsWith("orvana-test-");
+    const robots = isTestListing || !inTargetRegion ? "noindex,nofollow" : "index,follow,max-image-preview:large";
     return htmlResponse(htmlPage({ title, description, canonical, image, schema, body, robots }));
   } catch (error) {
     console.error("seo_property_page_failed", error?.message);
