@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Lato:wght@300;400;700;900&family=Oswald:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261226-property-night-mode-1">
+  <link rel="stylesheet" href="/styles.css?v=20261226-property-radar-1">
 </head>
 <body>
   <header class="site-header admin-header">
@@ -134,6 +134,32 @@
       </div><p id="assistantStatus" class="assistant-status" aria-live="polite">اختار تفضيلاتك لعرض العقارات الأقرب لها.</p><div id="assistantResults" class="assistant-results"></div></div>
     </section>
 
+    <section class="experience-section property-radar-section" id="propertyRadar">
+      <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · PROPERTY RADAR</span></div>
+      <div class="experience-page-heading"><p class="eyebrow">ORVANA PROPERTY RADAR</p><h2 id="propertyRadarPageTitle">رادار العقارات</h2></div>
+      <div class="experience-heading"><div><p class="eyebrow">FIND YOUR NEXT ADDRESS</p><h2>العقار المناسب على بُعد اختيار</h2></div><p>حدد المنطقة والميزانية ونوع العقار. الرادار هيعرض لك العقارات المنشورة الأقرب لاختياراتك، مباشرة من قاعدة بيانات ORVANA.</p></div>
+      <div class="radar-controls" aria-label="فلاتر رادار العقارات">
+        <label><span id="radarLocationLabel">المنطقة</span><select id="radarLocation"><option value="">كل المناطق</option></select></label>
+        <label><span id="radarTypeLabel">نوع العقار</span><select id="radarType"><option value="">كل الأنواع</option><option value="apartment">شقة</option><option value="villa">فيلا</option><option value="commercial">محل تجاري</option><option value="land">أرض</option><option value="office">مكتب</option></select></label>
+        <label><span id="radarDealLabel">الغرض</span><select id="radarDeal"><option value="">بيع أو إيجار</option><option value="sale">بيع</option><option value="rent">إيجار</option></select></label>
+        <label><span id="radarBudgetLabel">أقصى ميزانية</span><input id="radarBudget" type="number" min="0" inputmode="numeric" placeholder="بدون حد أقصى"></label>
+        <button id="radarReset" class="tool-chip" type="button">إعادة ضبط</button>
+      </div>
+      <div class="radar-summary"><span class="radar-live-indicator"></span><p id="radarStatus" role="status" aria-live="polite">جارٍ تجهيز الرادار من العقارات المتاحة...</p></div>
+      <div class="radar-layout">
+        <div class="radar-screen" id="radarScreen" aria-label="عرض رادار العقارات">
+          <div class="radar-grid-lines"></div><div class="radar-sweep"></div>
+          <div class="radar-ring radar-ring-outer"></div><div class="radar-ring radar-ring-middle"></div><div class="radar-ring radar-ring-inner"></div>
+          <div class="radar-crosshair radar-crosshair-x"></div><div class="radar-crosshair radar-crosshair-y"></div>
+          <div class="radar-center"><span>ORVANA</span><small>PROPERTY RADAR</small></div>
+          <div id="radarBlips" class="radar-blips"></div>
+          <div class="radar-axis-label radar-axis-top">MATCH</div><div class="radar-axis-label radar-axis-bottom">DISCOVER</div>
+        </div>
+        <aside class="radar-side-panel"><p class="eyebrow">RADAR SIGNALS</p><h3 id="radarSideTitle">العقارات الأقرب لاختياراتك</h3><p id="radarSideIntro">كل نقطة تمثل عقارًا حقيقيًا منشورًا. كلما اقتربت النقطة من المركز زادت مطابقة العقار لفلاترك.</p><div id="radarResults" class="radar-results"></div></aside>
+      </div>
+      <p class="radar-disclaimer" id="radarDisclaimer">مؤشر المطابقة تقديري بناءً على الفلاتر التي اخترتها، ولا يمثل تقييمًا للعقار أو ضمانًا لتوفره.</p>
+    </section>
+
     <section class="experience-section saved-section" id="saved">
       <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · YOUR SHORTLIST</span></div><div class="experience-page-heading"><p class="eyebrow">YOUR SHORTLIST</p><h2 id="savedPageTitle">عقاراتك المحفوظة</h2></div>
       <div class="experience-heading"><div><p class="eyebrow">YOUR SHORTLIST</p><h2>عقاراتك المحفوظة</h2></div><p>كل العقارات التي حفظتها من زر القلب، مجمعة هنا للرجوع إليها بسهولة على هذا الجهاز.</p></div>
@@ -159,6 +185,7 @@
 
 <article class="service-choice-card"><div><p class="eyebrow">AREA EXPLORER</p><h2 id="areaExplorerTileTitle">خريطة المناطق</h2><p id="areaExplorerTileIntro">استكشف المناطق والعقارات المتاحة على الخريطة.</p></div><button class="service-open-button" type="button" data-open-experience="areaExplorer">OPEN <span aria-hidden="true">↙</span></button></article>
 <article class="service-choice-card"><div><p class="eyebrow">SMART MATCH</p><h2 id="smartAssistantTileTitle">مساعد ORVANA الذكي</h2><p id="smartAssistantTileIntro">حدد تفضيلاتك واعثر على العقارات الأقرب لطلبك.</p></div><button class="service-open-button" type="button" data-open-experience="smartAssistant">OPEN <span aria-hidden="true">↙</span></button></article>
+<article class="service-choice-card radar-service-card"><div><p class="eyebrow">ORVANA PROPERTY RADAR</p><h2 id="propertyRadarTileTitle">رادار العقارات</h2><p id="propertyRadarTileIntro">اكتشف العقارات المطابقة لطلبك على رادار تفاعلي.</p></div><button class="service-open-button" type="button" data-open-experience="propertyRadar">OPEN <span aria-hidden="true">↙</span></button></article>
 <article class="service-choice-card"><div><p class="eyebrow">ORVANA COLLECTIONS</p><h2 id="collectionsTileTitle">مجموعات العقارات</h2><p id="collectionsTileIntro">تصفح العقارات حسب البيع والإيجار والنوع.</p></div><button class="service-open-button" type="button" data-open-experience="collections">OPEN <span aria-hidden="true">↙</span></button></article>
 <article class="service-choice-card"><div><p class="eyebrow">YOUR SHORTLIST</p><h2 id="savedTileTitle">عقاراتك المحفوظة</h2><p id="savedTileIntro">ارجع لكل العقارات التي حفظتها.</p></div><button class="service-open-button" type="button" data-open-experience="saved">OPEN <span aria-hidden="true">↙</span></button></article>
 
@@ -280,6 +307,6 @@
    <defs><linearGradient id="orvanaMarkGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffad32"/><stop offset=".55" stop-color="#ff7900"/><stop offset="1" stop-color="#b94b0c"/></linearGradient></defs>
    <path d="M5 78 43 10 55 10 68 33 56 49 47 33 24 78Z" fill="url(#orvanaMarkGradient)"/><path d="M53 10 96 78H58L47 60H68L54 37 64 21Z" fill="url(#orvanaMarkGradient)"/><path d="M29 68H49L56 78H22Z" fill="#d95e0d"/>
   </svg><span class="wordmark-name">ORVANA</span></a><span>© <span id="year"></span> ORVANA</span><a class="privacy-footer-link" href="/privacy.html">سياسة الخصوصية</a><a class="privacy-footer-link" href="#contact">تواصل معنا</a></footer>
-  <script src="/app.js?v=20261226-property-night-mode-1"></script>
+  <script src="/app.js?v=20261226-property-radar-1"></script>
 </body>
 </html>
