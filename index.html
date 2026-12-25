@@ -45,6 +45,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Lato:wght@300;400;700;900&family=Oswald:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css?v=20261226-property-radar-1">
+<style>
+.local-area-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}.local-area-links a{display:flex;flex-direction:column;gap:6px;padding:20px;border:1px solid rgba(255,255,255,.13);border-radius:18px;background:rgba(255,255,255,.035);text-decoration:none;transition:transform .2s,border-color .2s}.local-area-links a:hover{transform:translateY(-3px);border-color:#ff922b}.local-area-links strong{color:#ffad55;font-size:18px}.local-area-links span{color:var(--muted,#b8a99b);font-size:13px}@media(max-width:640px){.local-area-links{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
   <header class="site-header admin-header">
@@ -101,6 +104,18 @@
       <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience id="experiencePageBack">← رجوع</button><span>ORVANA · ORVANA COLLECTIONS</span></div><div class="experience-page-heading"><p class="eyebrow">ORVANA COLLECTIONS</p><h2 id="collectionsPageTitle">اكتشف حسب اختيارك</h2></div>
       <div class="experience-heading"><div><p class="eyebrow">ORVANA COLLECTIONS</p><h2>اكتشف حسب اختيارك</h2></div><p>مجموعات مبنية على العقارات المنشورة فعليًا، وتتحدث تلقائيًا مع كل إضافة جديدة.</p></div>
       <div id="orvanaCollections" class="collections-grid"></div>
+    </section>
+
+    <section class="section local-areas-section" id="service-areas">
+      <div class="section-heading">
+        <p class="eyebrow">WHERE WE WORK</p>
+        <h2>نطاق عمل ORVANA PROPERTIES</h2>
+        <p>نركز حاليًا على العقارات والاستفسارات في محافظتي المنوفية والقليوبية.</p>
+      </div>
+      <div class="local-area-links">
+        <a href="/menoufia/"><strong>عقارات المنوفية</strong><span>استكشف صفحة العقارات والخدمات في محافظة المنوفية ←</span></a>
+        <a href="/qalyubia/"><strong>عقارات القليوبية</strong><span>استكشف صفحة العقارات والخدمات في محافظة القليوبية ←</span></a>
+      </div>
     </section>
 
     <section class="section" id="listings">
