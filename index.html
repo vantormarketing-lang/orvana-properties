@@ -168,21 +168,21 @@
     <section class="experience-section architecture-3d-section" id="architecture3d">
       <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · 3D ARCHITECTURE</span></div>
       <div class="experience-page-heading"><p class="eyebrow">INSIDE THE ARCHITECTURE</p><h2 id="architecturePageTitle">استكشف العقار من منظور مختلف</h2></div>
-      <div class="experience-heading"><div><p class="eyebrow">INTERACTIVE 3D</p><h2>ادخل إلى التصميم</h2></div><p>حرّك النموذج بإصبعك أو بالماوس، وقرّب وشاهد توزيع المساحات من زوايا مختلفة.</p></div>
+      <div class="experience-heading"><div><p class="eyebrow">INTERACTIVE 3D</p><h2>استكشف معرض صور العقار</h2></div><p>لفّ معرض الصور ثلاثي الأبعاد وقرّب لاستكشاف صور العقار المنشورة من زوايا مختلفة.</p></div>
       <div class="architecture-3d-content">
         <p class="architecture-property-context" id="architecturePropertyContext"></p>
         <div class="architecture-model-toolbar">
           <label class="experience-select-label" for="architecturePropertySelect"><span id="architectureSelectLabel">العقار المرتبط بالتجربة</span><select id="architecturePropertySelect"><option value="">جارٍ تحميل العقارات...</option></select></label>
-          <div class="architecture-model-actions"><button id="architectureRoofToggle" class="midnight-toggle-button" type="button" disabled>اكشف التصميم الداخلي</button><button id="architectureReset" class="architecture-secondary-button" type="button" disabled>إعادة ضبط المشهد</button></div>
+          <div class="architecture-model-actions"><button id="architectureRoofToggle" class="midnight-toggle-button" type="button" disabled>عرض الصور أمامك</button><button id="architectureReset" class="architecture-secondary-button" type="button" disabled>إعادة ضبط المشهد</button></div>
         </div>
         <div class="architecture-viewer" id="architectureViewer">
-          <canvas id="orvanaArchitectureCanvas" aria-label="نموذج معماري ثلاثي الأبعاد قابل للدوران"></canvas>
+          <canvas id="orvanaArchitectureCanvas" aria-label="معرض صور العقار ثلاثي الأبعاد قابل للدوران"></canvas>
           <div class="architecture-viewer-loading" id="architectureViewerStatus" role="status">جارٍ تجهيز النموذج ثلاثي الأبعاد...</div>
           <div class="architecture-viewer-mark">ORVANA <span>3D STUDIO</span></div>
           <div class="architecture-viewer-hint" id="architectureViewerHint">اسحب للدوران · قرّب بإصبعين أو بعجلة الماوس</div>
         </div>
-        <div class="architecture-room-legend"><span><i></i> معيشة</span><span><i></i> نوم</span><span><i></i> خدمات</span></div>
-        <p class="experience-disclaimer" id="architectureDisclaimer">هذا نموذج معماري استرشادي تفاعلي للتجربة، وليس مخططًا هندسيًا أو تمثيلًا دقيقًا للعقار المختار. لعرض العقار الحقيقي نحتاج ملفه المعماري ثلاثي الأبعاد.</p>
+        <p class="architecture-image-count" id="architectureImageCount">معرض صور العقار</p>
+        <p class="experience-disclaimer" id="architectureDisclaimer">هذا عرض تفاعلي ثلاثي الأبعاد لصور العقار المنشورة، وليس إعادة بناء للمبنى أو نموذجًا هندسيًا دقيقًا.</p>
       </div>
     </section>
 
@@ -327,6 +327,6 @@
    <path d="M5 78 43 10 55 10 68 33 56 49 47 33 24 78Z" fill="url(#orvanaMarkGradient)"/><path d="M53 10 96 78H58L47 60H68L54 37 64 21Z" fill="url(#orvanaMarkGradient)"/><path d="M29 68H49L56 78H22Z" fill="#d95e0d"/>
   </svg><span class="wordmark-name">ORVANA</span></a><span>© <span id="year"></span> ORVANA</span><a class="privacy-footer-link" href="/privacy.html">سياسة الخصوصية</a><a class="privacy-footer-link" href="#contact">تواصل معنا</a></footer>
   <script src="/app.js?v=20261226-dual-experiences-1"></script>
-  <script src="/property-experiences.js?v=20261226-dual-experiences-2"></script>
+  <script src="/property-experiences.js?v=20261226-photo-gallery-3d-1"></script>
 </body>
 </html>
