@@ -1124,3 +1124,10 @@ body.form-page-open{overflow:hidden}
 .floor-plan-admin-field textarea{width:100%;min-height:130px;padding:12px;border:1px solid rgba(232,166,111,.24);border-radius:12px;background:#17120f;color:#f4eee5;font:12px/1.7 ui-monospace,monospace;direction:ltr;text-align:left}
 .floor-plan-admin-field small{color:#b9ad9d;line-height:1.7}
 @media(max-width:640px){.interactive-floor-plan{padding:14px}.floor-plan-layout{grid-template-columns:1fr}.floor-plan-map{min-height:280px}.floor-plan-room-info img{height:190px}}
+
+
+/* Floating WhatsApp: match the refined orange glass header controls. */
+.floating-whatsapp{position:fixed;z-index:90;left:22px;bottom:22px;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,173,50,.48);border-radius:17px;background:rgba(255,121,0,.13);color:#ffad32;box-shadow:0 10px 30px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .22s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease}
+.floating-whatsapp svg{width:27px;height:27px;display:block}
+.floating-whatsapp:hover{transform:translateY(-3px);background:rgba(255,121,0,.23);border-color:rgba(255,173,50,.72);color:#ffd08b;box-shadow:0 14px 34px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12)}
+@media(max-width:600px){.floating-whatsapp{left:16px;bottom:16px;width:50px;height:50px;border-radius:15px}.floating-whatsapp svg{width:24px;height:24px}}
