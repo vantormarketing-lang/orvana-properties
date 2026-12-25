@@ -3,7 +3,7 @@ import { escapeHtml, htmlPage, htmlResponse } from "../_lib/seo-pages.js";
 
 export async function onRequestGet({ params, env }) {
   if (!env.DATABASE_URL) return new Response("Not configured", { status: 503 });
-  let city; try { city = decodeURIComponent(params.city || "").replace(/\\/+$/, "").trim(); } catch { return new Response("Not found", { status: 404 }); }
+  let city; try { city = decodeURIComponent(params.city || "").replace(/\/+$/, "").trim(); } catch { return new Response("Not found", { status: 404 }); }
   if (!city || city.length > 100) return new Response("Not found", { status: 404 });
   try {
     const sql = neon(env.DATABASE_URL);
