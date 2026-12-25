@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Lato:wght@300;400;700;900&family=Oswald:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261226-magic-ui-removed-1">
+  <link rel="stylesheet" href="/styles.css?v=20261226-property-night-mode-1">
 </head>
 <body>
   <header class="site-header admin-header">
@@ -141,25 +141,6 @@
       <p id="savedEmpty" class="saved-empty">لسه ما حفظتش عقارات. اضغط على القلب في أي عقار عجبك وهيظهر هنا.</p>
     </section>
 
-    <section class="experience-section midnight-reveal-section" id="midnightReveal">
-      <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · MIDNIGHT REVEAL</span></div>
-      <div class="experience-page-heading"><p class="eyebrow">MIDNIGHT REVEAL</p><h2 id="midnightPageTitle">العقار بعد منتصف الليل</h2></div>
-      <div class="experience-heading"><div><p class="eyebrow">LIGHTS ON</p><h2>شاهد العقار في مشهدين</h2></div><p>ابدأ من هدوء الليل، ثم شغّل الإضاءة لتظهر تفاصيل العقار تدريجيًا.</p></div>
-      <div class="midnight-experience-content">
-        <div class="midnight-stage is-dark" id="midnightStage">
-          <img id="midnightPropertyImage" alt="صورة العقار المختار" loading="lazy">
-          <div class="midnight-stage-vignette"></div><div class="midnight-light-wash"></div>
-          <div class="midnight-stage-caption"><span>ORVANA PRO</span><strong id="midnightPropertyName">اختر عقارًا من القائمة</strong></div>
-          <span class="midnight-stage-status" id="midnightStageStatus">NIGHT MODE</span>
-        </div>
-        <div class="midnight-controls">
-          <label class="experience-select-label" for="midnightPropertySelect"><span id="midnightSelectLabel">العقار</span><select id="midnightPropertySelect"><option value="">جارٍ تحميل العقارات...</option></select></label>
-          <button class="midnight-toggle-button" id="midnightRevealToggle" type="button">شغّل الإضاءة <span aria-hidden="true">✦</span></button>
-        </div>
-        <p class="experience-disclaimer" id="midnightDisclaimer">يعتمد العرض على صورة العقار المنشورة؛ تأثير الإضاءة سينمائي بصري ولا يغيّر الصورة الأصلية.</p>
-      </div>
-    </section>
-
     <section class="experience-section architecture-3d-section" id="architecture3d">
       <div class="experience-page-topbar"><button type="button" class="service-back-button" data-close-experience>← رجوع</button><span>ORVANA · 3D ARCHITECTURE</span></div>
       <div class="experience-page-heading"><p class="eyebrow">INSIDE THE ARCHITECTURE</p><h2 id="architecturePageTitle">استكشف العقار من منظور مختلف</h2></div>
@@ -201,7 +182,7 @@
 <article class="service-choice-card"><div><p class="eyebrow">SMART MATCH</p><h2 id="smartAssistantTileTitle">مساعد ORVANA الذكي</h2><p id="smartAssistantTileIntro">حدد تفضيلاتك واعثر على العقارات الأقرب لطلبك.</p></div><button class="service-open-button" type="button" data-open-experience="smartAssistant">OPEN <span aria-hidden="true">↙</span></button></article>
 <article class="service-choice-card"><div><p class="eyebrow">ORVANA COLLECTIONS</p><h2 id="collectionsTileTitle">مجموعات العقارات</h2><p id="collectionsTileIntro">تصفح العقارات حسب البيع والإيجار والنوع.</p></div><button class="service-open-button" type="button" data-open-experience="collections">OPEN <span aria-hidden="true">↙</span></button></article>
 <article class="service-choice-card"><div><p class="eyebrow">YOUR SHORTLIST</p><h2 id="savedTileTitle">عقاراتك المحفوظة</h2><p id="savedTileIntro">ارجع لكل العقارات التي حفظتها.</p></div><button class="service-open-button" type="button" data-open-experience="saved">OPEN <span aria-hidden="true">↙</span></button></article>
-        <article class="service-choice-card experience-feature-card midnight-feature-card"><div><p class="eyebrow">MIDNIGHT REVEAL</p><h2 id="midnightTileTitle">العقار بعد منتصف الليل</h2><p id="midnightTileIntro">شاهد الواجهة وهي تنتقل من هدوء الليل إلى إضاءة المشهد بالكامل.</p></div><button class="service-open-button" type="button" data-open-experience="midnightReveal">OPEN <span aria-hidden="true">↙</span></button></article>
+
         <article class="service-choice-card experience-feature-card architecture-feature-card"><div><p class="eyebrow">3D ARCHITECTURE</p><h2 id="architectureTileTitle">استكشف العقار ثلاثي الأبعاد</h2><p id="architectureTileIntro">ادخل إلى نموذج معماري تفاعلي، ولفّه وشاهد توزيع المساحات من أعلى.</p></div><button class="service-open-button" type="button" data-open-experience="architecture3d">OPEN <span aria-hidden="true">↙</span></button></article>
         <article id="featuredPropertySpotlight" class="service-choice-card featured-property-spotlight" hidden></article>
       </div>
@@ -321,7 +302,7 @@
    <defs><linearGradient id="orvanaMarkGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffad32"/><stop offset=".55" stop-color="#ff7900"/><stop offset="1" stop-color="#b94b0c"/></linearGradient></defs>
    <path d="M5 78 43 10 55 10 68 33 56 49 47 33 24 78Z" fill="url(#orvanaMarkGradient)"/><path d="M53 10 96 78H58L47 60H68L54 37 64 21Z" fill="url(#orvanaMarkGradient)"/><path d="M29 68H49L56 78H22Z" fill="#d95e0d"/>
   </svg><span class="wordmark-name">ORVANA</span></a><span>© <span id="year"></span> ORVANA</span><a class="privacy-footer-link" href="/privacy.html">سياسة الخصوصية</a><a class="privacy-footer-link" href="#contact">تواصل معنا</a></footer>
-  <script src="/app.js?v=20261226-dual-experiences-1"></script>
+  <script src="/app.js?v=20261226-property-night-mode-1"></script>
   <script src="/property-experiences.js?v=20261226-photo-gallery-3d-1"></script>
 </body>
 </html>
