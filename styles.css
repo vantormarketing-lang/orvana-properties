@@ -1134,3 +1134,23 @@ html[dir="ltr"] .hero-property-search #searchInput{direction:ltr;text-align:left
 @keyframes search-tile-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes search-tile-glow{0%,100%{box-shadow:0 8px 22px rgba(0,0,0,.18),0 0 0 0 rgba(237,135,63,0)}50%{box-shadow:0 12px 28px rgba(0,0,0,.2),0 0 0 5px rgba(237,135,63,.09)}}
 @media(prefers-reduced-motion:reduce){#listings .listings-orvana span,.hero-property-search{animation:none!important}}
+
+
+/* Restore the Arabic hero heading to the right; keep search tile on the left */
+.hero-heading-row{direction:ltr;flex-direction:row-reverse;justify-content:flex-start}
+.hero-heading-row h1{direction:rtl;text-align:right;margin-inline-start:auto}
+.hero-property-search{flex-basis:58px;width:58px;height:58px;min-height:58px}
+.hero-search-icon{flex-basis:28px;width:28px;height:28px}
+.hero-property-search #searchInput{font-size:14px}
+.hero-property-search:focus-within{width:min(320px,40vw)}
+@media(max-width:800px){
+ .hero-heading-row{direction:ltr;flex-direction:row-reverse;justify-content:space-between}
+ .hero-heading-row h1{direction:rtl;text-align:right;margin-inline-start:0}
+ .hero-property-search{flex-basis:52px;width:52px;height:52px;min-height:52px}
+ .hero-search-icon{flex-basis:26px;width:26px;height:26px}
+ .hero-property-search:focus-within{flex-basis:min(230px,50vw);width:min(230px,50vw)}
+}
+@media(max-width:380px){
+ .hero-property-search{flex-basis:48px;width:48px;height:48px;min-height:48px}
+ .hero-search-icon{flex-basis:25px;width:25px;height:25px}
+}
