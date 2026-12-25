@@ -446,12 +446,34 @@ function renderExperienceSections(){
  renderFeaturedSpotlight();renderCollections();renderDiscover();renderAreaExplorer();renderSavedProperties();
 }
 
+function renderVisualDiscovery(rows=properties){
+ const target=document.querySelector("#visualDiscoveryGrid");if(!target)return;
+ const items=rows.slice(0,6);
+ if(!items.length){target.innerHTML='<p class="visual-discovery-empty">'+(language==="ar"?"العقارات الجديدة هتظهر هنا بمجرد نشرها.":"Newly published properties will appear here.")+'</p>';return;}
+ target.innerHTML=items.map((p,index)=>{
+  const media=getPropertyMedia(p),image=media.find(item=>item.media_type!=="video")?.url||p.cover_key||"";
+  return '<button class="visual-discovery-card visual-discovery-card-'+(index+1)+'" type="button" data-property-details="'+escapeHtml(p.id)+'" aria-label="'+escapeHtml((language==="ar"?"اكتشف قصة ":"Discover the story of ")+(p.title||"property"))+'">'+(image?'<img loading="lazy" src="'+escapeHtml(image)+'" alt="'+escapeHtml(p.title||"ORVANA property")+'">':'<span class="visual-discovery-no-image">ORVANA</span>')+'<span class="visual-discovery-shade"></span><span class="visual-discovery-index">0'+(index+1)+'</span><span class="visual-discovery-copy"><small>'+(language==="ar"?(p.deal_type==="rent"?"للإيجار":"للبيع"):(p.deal_type==="rent"?"FOR RENT":"FOR SALE"))+' · '+escapeHtml(p.location_text||"")+'</small><strong>'+escapeHtml(p.title||"")+'</strong><b>'+formatPrice(p.price,p.currency,p.deal_type)+'</b><i>'+(language==="ar"?"اكتشف القصة ←":"DISCOVER STORY →")+'</i></span></button>';
+ }).join("");
+}
+function renderPropertyStory(p){
+ const target=document.querySelector("#dialogStory");if(!target)return;
+ const media=getPropertyMedia(p),photos=media.filter(item=>item.media_type!=="video"),first=photos[0]?.url||p.cover_key||"";
+ const en=language==="en";
+ const chapters=[
+  {eyebrow:en?"THE FIRST IMPRESSION":"الانطباع الأول",title:p.title||(en?"A place to call yours":"مكانك الجديد"),body:p.description||(en?"Explore the details of this property with ORVANA.":"اكتشف تفاصيل العقار ومميزاته مع ORVANA."),image:first},
+  {eyebrow:en?"THE DETAILS":"تفاصيل المكان",title:en?"Made of the details":"التفاصيل تصنع الفرق",body:[p.area_sqm?(en?"Area: "+p.area_sqm+" sqm":"المساحة: "+p.area_sqm+" م²"):"",p.bedrooms!==null&&p.bedrooms!==undefined?(en?"Bedrooms: "+p.bedrooms:"الغرف: "+p.bedrooms):"",p.bathrooms!==null&&p.bathrooms!==undefined?(en?"Bathrooms: "+p.bathrooms:"الحمامات: "+p.bathrooms):""].filter(Boolean).join(" · ")||(en?"Contact our team for more details.":"تواصل مع فريقنا لمعرفة المزيد من التفاصيل."),image:photos[1]?.url||""},
+  {eyebrow:en?"THE NEIGHBOURHOOD":"الموقع والمنطقة",title:p.location_text||(en?"The location":"الموقع"),body:en?"Discover the area and ask our team about nearby services and access.":"اكتشف المنطقة واسأل فريقنا عن الخدمات القريبة وطرق الوصول.",image:photos[2]?.url||""}
+ ];
+ target.innerHTML='<div class="property-story-intro"><span class="eyebrow">ORVANA · PROPERTY STORY</span><h3>'+(en?"Every property has a story.":"كل عقار وراه حكاية.")+'</h3><p>'+(en?"Scroll through the chapters and explore the details that make this place unique.":"اتنقل بين فصول القصة واكتشف التفاصيل اللي بتميز المكان.")+'</p></div>'+chapters.map((chapter,index)=>'<article class="property-story-chapter '+(index%2?"is-reversed":"")+'"><div class="property-story-chapter-copy"><small>'+chapter.eyebrow+'</small><h4>'+escapeHtml(chapter.title)+'</h4><p>'+escapeHtml(chapter.body)+'</p></div>'+(chapter.image?'<div class="property-story-chapter-image"><img loading="lazy" src="'+escapeHtml(chapter.image)+'" alt="'+escapeHtml(p.title||"Property")+" · "+chapter.eyebrow+'"></div>':'<div class="property-story-chapter-image property-story-chapter-placeholder"><span>ORVANA</span></div>')+'</article>').join("")+'<div class="property-story-end"><span>ORVANA PRO</span><strong>'+(en?"Your next chapter starts here.":"حكايتك الجديدة ممكن تبدأ من هنا.")+'</strong></div>';
+}
+
 function renderListings(){
  if(!grid)return;
  const d=dictionaries[language],q=(search?.value||"").trim().toLowerCase();
  const minPrice=Number(minPriceFilter?.value||0),maxPrice=Number(maxPriceFilter?.value||0),minArea=Number(minAreaFilter?.value||0),maxArea=Number(maxAreaFilter?.value||0),minBeds=Number(bedroomsFilter?.value||0);
  const rows=properties.filter(p=>(!q||(p.title+" "+p.location_text).toLowerCase().includes(q))&&(!typeFilter?.value||p.property_type===typeFilter.value)&&(!dealFilter?.value||p.deal_type===dealFilter.value)&&(!minPrice||Number(p.price||0)>=minPrice)&&(!maxPrice||Number(p.price||0)<=maxPrice)&&(!minArea||Number(p.area_sqm||0)>=minArea)&&(!maxArea||Number(p.area_sqm||0)<=maxArea)&&(!minBeds||Number(p.bedrooms||0)>=minBeds)&&(!favoritesOnly||favorites.has(p.id)));
  visibleProperties=rows;
+ renderVisualDiscovery(rows);
  const shown=rows.slice(0,listingLimit);
  grid.innerHTML=shown.map(p=>'<article class="property-card"><div class="property-card-tools"><button type="button" data-favorite="'+escapeHtml(p.id)+'" class="'+(favorites.has(p.id)?'is-active':'')+'" aria-label="المفضلة" aria-pressed="'+favorites.has(p.id)+'">'+(favorites.has(p.id)?'♥':'♡')+'</button></div><button class="property-card-open" type="button" data-property-details="'+escapeHtml(p.id)+'" aria-label="'+(language==="ar"?"فتح تفاصيل ":"Open property ")+escapeHtml(p.title)+'"><div class="property-art">'+(p.cover_key?'<img loading="lazy" src="'+escapeHtml(p.cover_key)+'" alt="'+escapeHtml(p.title)+'">':'')+'<div class="property-card-deal-badge">'+(language==="ar"?(p.deal_type==="rent"?"إيجار":"بيع"):(p.deal_type==="rent"?"RENT":"SALE"))+'</div><div class="property-card-overlay"><strong class="property-price">'+formatPrice(p.price,p.currency,p.deal_type)+'</strong><div class="property-card-highlights"><span><small>'+(language==="ar"?"الموقع":"Location")+'</small><b>'+escapeHtml(p.location_text||"—")+'</b></span><span><small>'+(language==="ar"?"المساحة":"Area")+'</small><b>'+(p.area_sqm?Number(p.area_sqm)+" "+d.sqm:"—")+'</b></span></div></div></div></button>'+(p.id===shown[0]?.id&&!(()=>{try{return localStorage.getItem("orvanaListingSwipeHintDismissed")==="1"}catch(_){return false}})()?'<div class="listing-swipe-hint" role="status"><span class="listing-hint-arrows" aria-hidden="true">←</span><span>'+(language==="ar"?"اسحب للشمال لاستكشاف العقارات":"Swipe left to explore properties")+'</span><button type="button" data-listing-hint-dismiss>OK</button></div>':'')+'</article>').join("");
  const empty=document.querySelector("#emptyState");if(empty)empty.hidden=rows.length>0;
@@ -542,6 +564,7 @@ function openPropertyDialog(id){
  document.querySelector("#dialogLocation").textContent=p.location_text||"";
  document.querySelector("#dialogDeal").textContent=d[p.deal_type]||"";
  document.querySelector("#dialogDescription").textContent=p.description||(language==="ar"?"تواصل مع فريق ORVANA لمعرفة المزيد من التفاصيل.":"Contact ORVANA for more details.");
+ renderPropertyStory(p);
  const metaRows=[["المساحة",p.area_sqm?Number(p.area_sqm)+" "+d.sqm:null],["عدد الغرف",p.bedrooms!==null&&p.bedrooms!==undefined?Number(p.bedrooms)+" "+d.rooms:null],["عدد الحمامات",p.bathrooms!==null&&p.bathrooms!==undefined?Number(p.bathrooms)+(language==="ar"?" حمام":" baths"):null],["نوع العقار",d[p.property_type]||p.property_type],["السعر",formatPrice(p.price,p.currency,p.deal_type)]].filter(x=>x[1]!==null&&x[1]!==undefined);
  document.querySelector("#dialogMeta").innerHTML=metaRows.map(([label,value])=>'<div class="property-meta-tile"><span>'+escapeHtml(label)+'</span><strong>'+escapeHtml(value)+'</strong></div>').join("");
  const floorSection=document.querySelector("#interactiveFloorPlan"),floorMap=document.querySelector("#floorPlanMap"),floorInfo=document.querySelector("#floorPlanRoomInfo"),floorPlan=p.floor_plan&&Array.isArray(p.floor_plan.rooms)?p.floor_plan:null;
