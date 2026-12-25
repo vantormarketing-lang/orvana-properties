@@ -32,7 +32,7 @@ export function htmlResponse(html, status = 200, extraHeaders = {}) {
 }
 
 export function xmlResponse(xml) {
-  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=600" } });
+  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=0, s-maxage=0, must-revalidate" } });
 }
 
 export function xmlEscape(value) {
