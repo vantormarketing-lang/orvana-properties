@@ -1025,3 +1025,14 @@ body.form-page-open{overflow:hidden}
 @media(max-width:850px){.living-simulator-layout{grid-template-columns:1fr}.living-simulator-layout .service-form-heading{padding:0}.living-simulator-scene{min-height:320px}}
 @media(max-width:600px){.living-simulator-layout{margin-top:18px;gap:18px}.living-simulator-scene{min-height:260px;aspect-ratio:1.05;border-radius:16px}.simulator-controls{padding:12px}.sim-control-group button{min-height:36px;padding:6px 9px;font-size:10px}.offer-review-card{display:grid}.offer-review-card .card-actions{display:flex}.offer-review-card .card-actions button{flex:1}}
 @media(prefers-reduced-motion:reduce){.living-simulator-scene,.sim-sofa,.sim-control-group button{transition:none}}
+
+
+/* Featured property card within the service choices */
+.featured-property-spotlight{position:relative;z-index:4;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:12px;width:auto;min-width:0;min-height:145px;padding:19px;border:1px solid rgba(232,166,111,.2);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.018));color:#f4eee5;box-shadow:none;text-align:start;backdrop-filter:blur(18px)}
+.featured-property-spotlight[hidden]{display:none!important}
+.featured-property-spotlight .featured-spotlight-label{font-size:9px;color:#ffad72;letter-spacing:.15em}
+.featured-property-spotlight strong{font:600 clamp(20px,2.4vw,27px)/1.4 'Playfair Display','Cairo',serif;color:#f4eee5}
+.featured-property-spotlight>span:not(.featured-spotlight-label){font-size:12px;line-height:1.9;color:#ad9d8d}
+.featured-property-spotlight>b{font-size:14px;color:#ffd0a5}
+.featured-property-spotlight button{align-self:flex-start;border:1px solid rgba(255,173,114,.25);border-radius:9px;background:rgba(255,121,0,.1);color:#ffbf91;padding:8px 13px;font:700 10px/1.4 'Cairo',sans-serif;cursor:pointer}
+@media(max-width:700px){.service-choice-grid>.featured-property-spotlight{min-height:156px;padding:16px}}
