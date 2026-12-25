@@ -446,6 +446,24 @@ function renderPropertyRadar(){
  const locationSelect=document.querySelector("#radarLocation"),typeSelect=document.querySelector("#radarType"),dealSelect=document.querySelector("#radarDeal"),budgetInput=document.querySelector("#radarBudget");
  const blips=document.querySelector("#radarBlips"),results=document.querySelector("#radarResults"),status=document.querySelector("#radarStatus");
  if(!blips||!results||!status)return;
+ const en=language==="en";
+ const putRadar=(selector,value)=>{const node=document.querySelector(selector);if(node)node.textContent=value;};
+ putRadar("#propertyRadarTileTitle",en?"Property Radar":"رادار العقارات");
+ putRadar("#propertyRadarTileIntro",en?"Explore live property matches on an interactive radar.":"اكتشف العقارات المطابقة لطلبك على رادار تفاعلي.");
+ putRadar("#propertyRadarPageTitle",en?"Property Radar":"رادار العقارات");
+ putRadar("#propertyRadar .experience-heading h2",en?"Your next address is within reach":"العقار المناسب على بُعد اختيار");
+ putRadar("#propertyRadar .experience-heading>p",en?"Choose an area, budget and property type. The radar will surface the closest matches from ORVANA's live listings.":"حدد المنطقة والميزانية ونوع العقار. الرادار هيعرض لك العقارات المنشورة الأقرب لاختياراتك، مباشرة من قاعدة بيانات ORVANA.");
+ putRadar("#radarLocationLabel",en?"Area":"المنطقة");
+ putRadar("#radarTypeLabel",en?"Property type":"نوع العقار");
+ putRadar("#radarDealLabel",en?"Purpose":"الغرض");
+ putRadar("#radarBudgetLabel",en?"Maximum budget":"أقصى ميزانية");
+ putRadar("#radarReset",en?"Reset filters":"إعادة ضبط");
+ putRadar("#radarSideTitle",en?"Closest matches":"العقارات الأقرب لاختياراتك");
+ putRadar("#propertyRadar .radar-side-panel>p:not(.eyebrow)",en?"Each signal represents a real published property. Signals closer to the center indicate a stronger match to your filters.":"كل نقطة تمثل عقارًا حقيقيًا منشورًا. كلما اقتربت النقطة من المركز زادت مطابقة العقار لفلاترك.");
+ putRadar("#radarDisclaimer",en?"Match score is an estimate based on your selected filters. It is not a property valuation or a guarantee of availability.":"مؤشر المطابقة تقديري بناءً على الفلاتر التي اخترتها، ولا يمثل تقييمًا للعقار أو ضمانًا لتوفره.");
+ if(budgetInput)budgetInput.placeholder=en?"No maximum":"بدون حد أقصى";
+ if(typeSelect){const value=typeSelect.value;typeSelect.innerHTML='<option value="">'+(en?"All types":"كل الأنواع")+'</option>'+[['apartment',en?"Apartment":"شقة"],['villa',en?"Villa":"فيلا"],['commercial',en?"Commercial":"محل تجاري"],['land',en?"Land":"أرض"],['office',en?"Office":"مكتب"]].map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join("");typeSelect.value=value;}
+ if(dealSelect){const value=dealSelect.value;dealSelect.innerHTML='<option value="">'+(en?"Sale or rent":"بيع أو إيجار")+'</option><option value="sale">'+(en?"Sale":"بيع")+'</option><option value="rent">'+(en?"Rent":"إيجار")+'</option>';dealSelect.value=value;}
  const locations=[...new Set(properties.map(p=>(p.location_text||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,language==="ar"?"ar":"en"));
  if(locationSelect){const current=locationSelect.value;locationSelect.innerHTML='<option value="">'+(language==="ar"?"كل المناطق":"All areas")+'</option>'+locations.map(value=>'<option value="'+escapeHtml(value)+'">'+escapeHtml(value)+'</option>').join("");locationSelect.value=locations.includes(current)?current:"";}
  const selectedLocation=locationSelect?.value||"",selectedType=typeSelect?.value||"",selectedDeal=dealSelect?.value||"",budget=Number(budgetInput?.value||0);
