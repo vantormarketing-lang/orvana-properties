@@ -442,8 +442,36 @@ function renderAssistantResults(){
  target.innerHTML=matches.slice(0,4).map(p=>experiencePropertyCard(p,true)).join("");
  if(status)status.textContent=matches.length?(language==="ar"?"لقينا "+matches.length+" عقار مطابق لتفضيلاتك.":"Found "+matches.length+" matching properties."):(language==="ar"?"مفيش تطابق كامل حاليًا. جرّب توسيع اختياراتك.":"No exact matches yet. Try broadening your preferences.");
 }
+function renderPropertyRadar(){
+ const locationSelect=document.querySelector("#radarLocation"),typeSelect=document.querySelector("#radarType"),dealSelect=document.querySelector("#radarDeal"),budgetInput=document.querySelector("#radarBudget");
+ const blips=document.querySelector("#radarBlips"),results=document.querySelector("#radarResults"),status=document.querySelector("#radarStatus");
+ if(!blips||!results||!status)return;
+ const locations=[...new Set(properties.map(p=>(p.location_text||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,language==="ar"?"ar":"en"));
+ if(locationSelect){const current=locationSelect.value;locationSelect.innerHTML='<option value="">'+(language==="ar"?"كل المناطق":"All areas")+'</option>'+locations.map(value=>'<option value="'+escapeHtml(value)+'">'+escapeHtml(value)+'</option>').join("");locationSelect.value=locations.includes(current)?current:"";}
+ const selectedLocation=locationSelect?.value||"",selectedType=typeSelect?.value||"",selectedDeal=dealSelect?.value||"",budget=Number(budgetInput?.value||0);
+ const ranked=properties.map(p=>{
+  let score=58;
+  if(selectedLocation)score+=(p.location_text||"").trim()===selectedLocation?24:-22;
+  if(selectedType)score+=p.property_type===selectedType?13:-18;
+  if(selectedDeal)score+=p.deal_type===selectedDeal?10:-14;
+  if(budget)score+=Number(p.price||0)<=budget?12:-20;
+  return {property:p,score:Math.max(8,Math.min(99,score))};
+ }).filter(item=>(!selectedLocation||(item.property.location_text||"").trim()===selectedLocation)&&(!selectedType||item.property.property_type===selectedType)&&(!selectedDeal||item.property.deal_type===selectedDeal)&&(!budget||Number(item.property.price||0)<=budget))
+ .sort((a,b)=>b.score-a.score);
+ const shown=ranked.slice(0,10);
+ status.textContent=language==="ar"?(shown.length?"تم رصد "+shown.length+" عقار مطابق من العقارات المنشورة.":"لا توجد إشارات مطابقة حاليًا. جرّب توسيع الفلاتر."):(shown.length?shown.length+" matching properties detected from live listings.":"No matching signals. Try broadening your filters.");
+ blips.innerHTML=shown.map((item,index)=>{
+  const angle=(-90+index*137.5)*Math.PI/180,radius=17+(100-item.score)*.32,x=50+Math.cos(angle)*radius,y=50+Math.sin(angle)*radius;
+  return '<button type="button" class="radar-blip '+(index===0?"radar-blip-primary":"")+'" style="--blip-x:'+x.toFixed(2)+'%;--blip-y:'+y.toFixed(2)+'%" data-property-details="'+escapeHtml(item.property.id)+'" aria-label="'+escapeHtml(item.property.title)+' · '+item.score+'%"><span></span><small>'+item.score+'%</small></button>';
+ }).join("");
+ results.innerHTML=shown.map((item,index)=>{
+  const p=item.property;
+  return '<button type="button" class="radar-result" data-property-details="'+escapeHtml(p.id)+'"><span class="radar-result-index">'+String(index+1).padStart(2,"0")+'</span><span class="radar-result-copy"><strong>'+escapeHtml(p.title|| (language==="ar"?"عقار بدون عنوان":"Untitled property"))+'</strong><small>'+escapeHtml(p.location_text||"—")+' · '+(p.area_sqm?Number(p.area_sqm)+" "+(language==="ar"?"م²":"sqm"):"—")+'</small></span><span class="radar-result-score">'+item.score+'%</span></button>';
+ }).join("");
+ if(!shown.length)results.innerHTML='<p class="radar-empty">'+(language==="ar"?"العقارات المطابقة هتظهر هنا بمجرد توسيع الفلاتر.":"Matching properties will appear here when you broaden the filters.")+'</p>';
+}
 function renderExperienceSections(){
- renderFeaturedSpotlight();renderCollections();renderDiscover();renderAreaExplorer();renderSavedProperties();
+ renderFeaturedSpotlight();renderCollections();renderDiscover();renderAreaExplorer();renderSavedProperties();renderPropertyRadar();
 }
 
 function renderListings(){
@@ -464,6 +492,9 @@ function renderListings(){
 }
 async function loadProperties(){try{const response=await fetch("/api/properties",{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("properties_unavailable");const data=await response.json();properties=Array.isArray(data.properties)?data.properties:[];}catch(error){properties=[];console.warn("Property listings could not be loaded.",error);}renderListings();}
 [search,typeFilter,dealFilter,minPriceFilter,maxPriceFilter,minAreaFilter,maxAreaFilter,bedroomsFilter].forEach(el=>el?.addEventListener("input",()=>{listingLimit=6;renderListings();}));
+[document.querySelector("#radarLocation"),document.querySelector("#radarType"),document.querySelector("#radarDeal"),document.querySelector("#radarBudget")].forEach(el=>el?.addEventListener("input",renderPropertyRadar));
+document.querySelector("#radarReset")?.addEventListener("click",()=>{["#radarLocation","#radarType","#radarDeal","#radarBudget"].forEach(selector=>{const field=document.querySelector(selector);if(field)field.value="";});renderPropertyRadar();});
+
 favoritesToggle?.addEventListener("click",()=>{favoritesOnly=!favoritesOnly;listingLimit=6;updateClientTools();renderListings();});
 document.querySelector("#clearFilters")?.addEventListener("click",()=>{[search,typeFilter,dealFilter,minPriceFilter,maxPriceFilter,minAreaFilter,maxAreaFilter,bedroomsFilter].forEach(el=>{if(el)el.value=""});favoritesOnly=false;listingLimit=6;updateClientTools();renderListings();});
 document.querySelector("#closeMapPanel")?.addEventListener("click",()=>{const p=document.querySelector("#mapPanel");p.hidden=true;document.querySelector("#propertyMapFrame").src="about:blank";});
@@ -699,11 +730,12 @@ function openExperiencePage(pageId){
  history.pushState({orvanaExperience:pageId},"","#"+pageId);
  window.scrollTo({top:0,behavior:"auto"});
  if(pageId==="areaExplorer"){renderAreaExplorer();}
+ if(pageId==="propertyRadar"){renderPropertyRadar();}
 }
 function closeExperiencePage(){
  document.querySelectorAll(".experience-section").forEach(item=>item.classList.remove("is-standalone-page"));
  document.body.classList.remove("form-page-open");
- if(["#discover","#areaExplorer","#smartAssistant","#collections","#saved"].includes(location.hash))history.replaceState(null,"",location.pathname+location.search);
+ if(["#discover","#areaExplorer","#smartAssistant","#propertyRadar","#collections","#saved"].includes(location.hash))history.replaceState(null,"",location.pathname+location.search);
  document.querySelector("#inquiry")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function openServicePage(pageId){
@@ -736,5 +768,5 @@ window.addEventListener("popstate",()=>{
  if(["leadPage","ownerPage","comparisonPage","livingSimulatorPage","smartOfferPage"].includes(pageId)){const page=document.getElementById(pageId);document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=item!==page);document.body.classList.add("form-page-open");}
  else{document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=true);if(!document.querySelector(".experience-section.is-standalone-page"))document.body.classList.remove("form-page-open");}
 });
-if(["#discover","#areaExplorer","#smartAssistant","#collections","#saved"].includes(location.hash)){const page=document.getElementById(location.hash.slice(1));page?.classList.add("is-standalone-page");document.body.classList.add("form-page-open");}
+if(["#discover","#areaExplorer","#smartAssistant","#propertyRadar","#collections","#saved"].includes(location.hash)){const page=document.getElementById(location.hash.slice(1));page?.classList.add("is-standalone-page");document.body.classList.add("form-page-open");}
 if(["#leadPage","#ownerPage","#comparisonPage"].includes(location.hash)){const page=document.getElementById(location.hash.slice(1));document.querySelectorAll(".service-form-page").forEach(item=>item.hidden=item!==page);document.body.classList.add("form-page-open");}
