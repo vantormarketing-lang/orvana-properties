@@ -1154,3 +1154,13 @@ html[dir="ltr"] .hero-property-search #searchInput{direction:ltr;text-align:left
  .hero-property-search{flex-basis:48px;width:48px;height:48px;min-height:48px}
  .hero-search-icon{flex-basis:25px;width:25px;height:25px}
 }
+
+
+/* Final RTL hero order: Arabic heading on the right, search control on the left */
+.hero-heading-row{direction:rtl!important;flex-direction:row!important;justify-content:flex-start!important}
+.hero-heading-row h1{direction:rtl!important;text-align:right!important;margin-inline-start:0!important;margin-inline-end:auto!important}
+.hero-heading-row .hero-property-search{direction:ltr!important}
+@media(max-width:800px){
+ .hero-heading-row{direction:rtl!important;flex-direction:row!important;justify-content:space-between!important}
+ .hero-heading-row h1{direction:rtl!important;text-align:right!important;margin-inline:0!important}
+}
