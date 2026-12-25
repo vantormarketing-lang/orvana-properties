@@ -594,6 +594,3 @@
 .property-preview-description{margin:0;color:#c1ad9a;font-size:12px;line-height:1.9;white-space:pre-wrap}
 .property-preview-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.property-preview-media img,.property-preview-media video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#100d0a}
 .property-preview-actions{display:flex;justify-content:flex-start}@media(max-width:600px){.property-preview-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.property-preview-media{grid-template-columns:1fr}}
-
-/* ORVANA operations workspace */
-.ops-form{margin:14px 0 18px}.ops-form textarea{min-height:72px}.ops-item{display:grid;gap:8px}.ops-item .ops-meta{display:flex;gap:7px;flex-wrap:wrap;color:#c7b29e;font-size:11px}.ops-item .ops-meta span{padding:4px 8px;border:1px solid rgba(232,166,111,.18);border-radius:8px}.ops-item textarea,.ops-item select{min-width:0;padding:8px 10px;border:1px solid rgba(232,166,111,.22);border-radius:9px;background:#17120f;color:#f5dfca;font:12px Cairo,sans-serif}.ops-item .card-actions{display:flex;gap:7px;flex-wrap:wrap}.ops-item .card-actions button{border:1px solid rgba(232,166,111,.25);border-radius:8px;background:rgba(255,140,50,.12);color:#ffd0a9;padding:7px 10px;cursor:pointer;font:600 11px Cairo,sans-serif}

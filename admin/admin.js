@@ -39,7 +39,7 @@ function showView(name){
  $("#languageToggle").hidden=!isHome;
  $("#logoutButton").hidden=!isHome;
  $("#adminLayout").classList.toggle("admin-section-open",!isHome);
- if(!isHome&&!["partners","tasks","reports","content"].includes(name))loadResource(name);
+ if(!isHome)loadResource(name);
 }
 async function refreshNotificationCount(){try{const d=await api("admin/notifications");const badge=$("#notificationCount");badge.textContent=String(d.unread_count||0);badge.hidden=!(d.unread_count>0);const unread=(d.notifications||[]).filter(x=>!x.read_at);const current=new Set(unread.map(x=>x.id));if(knownNotificationIds!==null&&typeof Notification!=="undefined"&&Notification.permission==="granted"&&navigator.serviceWorker){const registration=notificationRegistration||await navigator.serviceWorker.ready;notificationRegistration=registration;for(const item of unread){if(!knownNotificationIds.has(item.id))await registration.showNotification("ORVANA",{body:item.title+" · "+item.body,tag:"orvana-"+item.id,data:{url:"/admin/"}});}}knownNotificationIds=current;}catch{}}
 async function loadDashboard(){try{const d=await api("admin/dashboard");const total=x=>x.reduce((a,v)=>a+Number(v.count),0);const vals=[total(d.submissions),d.properties.filter(x=>x.public_status==="published").reduce((a,v)=>a+Number(v.count),0),total(d.leads),total(d.viewings)];document.querySelectorAll(".admin-stats strong").forEach((el,i)=>el.textContent=vals[i]);}catch(e){console.warn("تعذر تحميل ملخص الإدارة:",e.message)}}
