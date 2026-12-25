@@ -1027,3 +1027,57 @@ body.form-page-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.living-simulator-scene,.sim-sofa,.sim-control-group button{transition:none}}
 
 
+
+
+/* ORVANA founder signature beneath the property showcase */
+.compare-dock[hidden]{display:none!important}
+.founder-signature{
+  display:grid;justify-items:center;gap:10px;
+  width:100%;padding:22px 18px 34px;margin:0 auto;
+  text-align:center;background:transparent;overflow:hidden;
+}
+.founder-signature-kicker{
+  margin:0;color:rgba(232,166,111,.78);
+  font:700 9px/1.5 'Cairo',sans-serif;letter-spacing:.28em;
+}
+.founder-signature-name{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:clamp(13px,3vw,28px);margin:0;direction:ltr;unicode-bidi:isolate;
+  font:800 clamp(22px,4.2vw,36px)/1.2 'Manrope','Cairo',sans-serif;
+  letter-spacing:.18em;
+}
+.founder-signature-name .founder-word,.founder-signature-name .founder-name{
+  display:inline-flex;justify-content:center;gap:.035em;direction:ltr;
+}
+.founder-signature-name i{
+  display:inline-block;font-style:normal;
+  animation:founder-letter-fall 3.8s ease-in-out infinite;
+  text-shadow:0 5px 22px rgba(255,132,54,.14);
+}
+.founder-signature-name i:nth-child(5n+1){color:#ff9a50}
+.founder-signature-name i:nth-child(5n+2){color:#b86b4c}
+.founder-signature-name i:nth-child(5n+3){color:#d6b17e}
+.founder-signature-name i:nth-child(5n+4){color:#8e9b78}
+.founder-signature-name i:nth-child(5n){color:#f1dfc5}
+.founder-signature-name i:nth-child(1){animation-delay:0s}
+.founder-signature-name i:nth-child(2){animation-delay:.12s}
+.founder-signature-name i:nth-child(3){animation-delay:.24s}
+.founder-signature-name i:nth-child(4){animation-delay:.36s}
+.founder-signature-name i:nth-child(5){animation-delay:.48s}
+.founder-signature-name i:nth-child(6){animation-delay:.60s}
+.founder-signature-name i:nth-child(7){animation-delay:.72s}
+.founder-signature-name .founder-name i:nth-child(1){animation-delay:.84s}
+.founder-signature-name .founder-name i:nth-child(2){animation-delay:.96s}
+.founder-signature-name .founder-name i:nth-child(3){animation-delay:1.08s}
+.founder-signature-name .founder-name i:nth-child(4){animation-delay:1.20s}
+.founder-signature-name .founder-name i:nth-child(5){animation-delay:1.32s}
+@keyframes founder-letter-fall{
+  0%,72%,100%{transform:translateY(0);filter:brightness(1)}
+  12%{transform:translateY(7px);filter:brightness(1.28)}
+  24%{transform:translateY(-2px);filter:brightness(1.08)}
+}
+@media(max-width:520px){
+  .founder-signature{padding:16px 12px 27px;gap:9px}
+  .founder-signature-name{font-size:clamp(20px,6vw,27px);gap:12px;letter-spacing:.13em}
+}
+@media(prefers-reduced-motion:reduce){.founder-signature-name i{animation:none!important}}
