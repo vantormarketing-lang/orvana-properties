@@ -73,7 +73,7 @@
   // Service / kitchen counters.
   box(T,root,[2.5,.9,.58],[2.55,.48,1.75],bath);box(T,root,[.8,.92,.7],[4.25,.5,-1.4],wood);
   // Roof group is animated upward to reveal the cutaway.
-  const roof=new T.Group();scene.add(roof);
+  const roof=new T.Group();root.add(roof);
   const roofMat=makeMaterial(T,0x4b2c1c,.62,.08,true,1),roofEdge=makeMaterial(T,0xb67b4e,.55,.12,true,1);
   box(T,roof,[10.35,.2,7.35],[0,3.02,0],roofMat);
   box(T,roof,[10.5,.1,.12],[0,3.13,-3.65],roofEdge);box(T,roof,[10.5,.1,.12],[0,3.13,3.65],roofEdge);
@@ -124,6 +124,10 @@
   set("#architectureTileIntro",en?"Enter an interactive architectural model and explore its layout from above.":"ادخل إلى نموذج معماري تفاعلي، ولفّه وشاهد توزيع المساحات من أعلى.");
   set("#midnightPageTitle",en?"Midnight property reveal":"العقار بعد منتصف الليل");
   set("#architecturePageTitle",en?"Explore the property from a new perspective":"استكشف العقار من منظور مختلف");
+  set("#midnightReveal .experience-heading h2",en?"See the property in two scenes":"شاهد العقار في مشهدين");
+  set("#midnightReveal .experience-heading>p",en?"Start in the quiet of night, then turn on the lights to reveal the property gradually.":"ابدأ من هدوء الليل، ثم شغّل الإضاءة لتظهر تفاصيل العقار تدريجيًا.");
+  set("#architecture3d .experience-heading h2",en?"Step inside the design":"ادخل إلى التصميم");
+  set("#architecture3d .experience-heading>p",en?"Drag the model, zoom in, and explore the layout from different angles.":"حرّك النموذج بإصبعك أو بالماوس، وقرّب وشاهد توزيع المساحات من زوايا مختلفة.");
   set("#midnightSelectLabel",en?"Property":"العقار");
   set("#architectureSelectLabel",en?"Property linked to this experience":"العقار المرتبط بالتجربة");
   set("#architectureViewerHint",en?"Drag to rotate · Pinch or scroll to zoom":"اسحب للدوران · قرّب بإصبعين أو بعجلة الماوس");
@@ -135,7 +139,7 @@
  const languageObserver=new MutationObserver(applyLanguage);languageObserver.observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
  document.addEventListener("click",event=>{
   const open=event.target.closest("[data-open-experience]");
-  if(open){const id=open.dataset.openExperience;if(id==="architecture3d")setTimeout(initArchitecture3D,80);if(id==="midnightReveal")setTimeout(updateMidnight,30);}
+  if(open){const id=open.dataset.openExperience;if(id==="architecture3d")setTimeout(initArchitecture3D,80);else stopRender();if(id==="midnightReveal")setTimeout(updateMidnight,30);}
   if(event.target.closest("[data-close-experience]"))setTimeout(stopRender,0);
  });
  window.addEventListener("popstate",()=>{if(location.hash!=="#architecture3d")stopRender();else setTimeout(initArchitecture3D,80);});
