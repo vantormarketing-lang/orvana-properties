@@ -1107,3 +1107,20 @@ html[dir="ltr"] .hero-property-search #searchInput{direction:ltr;text-align:left
  .hero-property-search{width:100%;height:52px;min-height:52px;margin:14px 0 4px;padding:0 14px;justify-content:flex-start;gap:10px}
  .hero-property-search #searchInput{flex:1;width:100%;height:48px;opacity:1}
 }
+
+/* Centered ORVANA identity above the property cards */
+#listings .listings-brand-heading{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;margin:0 auto 28px;width:100%}
+#listings .listings-orvana{display:flex;justify-content:center;gap:.035em;margin:0;color:#ee8b45;font-family:Arial,sans-serif;font-size:clamp(34px,4vw,52px);font-weight:800;letter-spacing:.075em;line-height:1.1}
+#listings .listings-orvana span{display:inline-block;animation:orvana-letter-rain 2.8s cubic-bezier(.2,.75,.25,1) infinite;animation-delay:calc(var(--letter-index,0)*.17s);transform-origin:50% 0}
+#listings .listings-orvana span:nth-child(1){--letter-index:0}
+#listings .listings-orvana span:nth-child(2){--letter-index:1}
+#listings .listings-orvana span:nth-child(3){--letter-index:2}
+#listings .listings-orvana span:nth-child(4){--letter-index:3}
+#listings .listings-orvana span:nth-child(5){--letter-index:4}
+#listings .listings-orvana span:nth-child(6){--letter-index:5}
+@keyframes orvana-letter-rain{0%,12%{opacity:0;transform:translateY(-24px) rotate(-7deg)}25%,78%{opacity:1;transform:translateY(0) rotate(0)}90%,100%{opacity:1;transform:translateY(2px) rotate(0)}}
+#listings .listings-brand-description{margin:0 auto;max-width:680px;text-align:center;line-height:1.9}
+.hero-property-search{animation:search-tile-float 3.4s ease-in-out infinite,search-tile-glow 2.8s ease-in-out infinite}
+@keyframes search-tile-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes search-tile-glow{0%,100%{box-shadow:0 8px 22px rgba(0,0,0,.18),0 0 0 0 rgba(237,135,63,0)}50%{box-shadow:0 12px 28px rgba(0,0,0,.2),0 0 0 6px rgba(237,135,63,.12)}}
+@media(prefers-reduced-motion:reduce){#listings .listings-orvana span,.hero-property-search{animation:none!important}}
