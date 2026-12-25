@@ -150,7 +150,7 @@
   set("#architectureSelectLabel",en?"Property linked to this experience":"العقار المرتبط بالتجربة");
   set("#architectureViewerHint",en?"Drag to rotate · Pinch or scroll to zoom":"اسحب للدوران · قرّب بإصبعين أو بعجلة الماوس");
   set("#architectureImageCount",en?"Property photo gallery":"معرض صور العقار");
-  set("#architectureDisclaimer",en?"This is an illustrative interactive architectural model, not an engineering plan or an exact representation of the selected property. The property's actual 3D model is needed for an accurate walkthrough.":"هذا نموذج معماري استرشادي تفاعلي للتجربة، وليس مخططًا هندسيًا أو تمثيلًا دقيقًا للعقار المختار. لعرض العقار الحقيقي نحتاج ملفه المعماري ثلاثي الأبعاد.");
+  set("#architectureDisclaimer",en?"This is an interactive 3D presentation of the published property photos, not a reconstructed building or an engineering model.":"هذا عرض تفاعلي ثلاثي الأبعاد لصور العقار المنشورة، وليس إعادة بناء للمبنى أو نموذجًا هندسيًا دقيقًا.");
   set("#midnightDisclaimer",en?"The experience uses the published property image; the lighting effect is cinematic and does not alter the original photo.":"يعتمد العرض على صورة العقار المنشورة؛ تأثير الإضاءة سينمائي بصري ولا يغيّر الصورة الأصلية.");
   set("#midnightStageStatus",midnightStage?.classList.contains("is-lit")?"LIGHTS ON":"NIGHT MODE");
   updateMidnight();updateRoofButton();
