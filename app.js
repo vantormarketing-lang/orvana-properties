@@ -1,5 +1,5 @@
 const grid=document.querySelector("#listingGrid");
-const search=document.querySelector("#searchInput");
+const search=document.querySelector("#headerSearchInput");
 const typeFilter=document.querySelector("#typeFilter");
 const dealFilter=document.querySelector("#dealFilter");
 const minPriceFilter=document.querySelector("#minPriceFilter"),maxPriceFilter=document.querySelector("#maxPriceFilter");
@@ -592,11 +592,7 @@ function setHeaderSearchOpen(open){
 }
 headerSearchToggle?.addEventListener("click",()=>setHeaderSearchOpen(headerSearchPanel?.hidden??true));
 document.querySelector("#headerSearchClose")?.addEventListener("click",()=>setHeaderSearchOpen(false));
-headerSearchInput?.addEventListener("input",()=>{
- if(!search)return;
- search.value=headerSearchInput.value;
- search.dispatchEvent(new Event("input",{bubbles:true}));
-});
+
 document.addEventListener("click",event=>{
  if(!headerSearchPanel||headerSearchPanel.hidden)return;
  if(event.target.closest("#headerSearchPanel")||event.target.closest("#headerSearchToggle"))return;
