@@ -1203,6 +1203,7 @@ body.form-page-open{overflow:hidden}
 
 
 /* ORVANA PRO — per-property day/night photo lighting toggle */
+.property-gallery-stage{grid-column:1/-1;}
 .property-gallery-stage img,.property-gallery-stage video{transition:filter 1.1s ease,transform 1.4s ease}
 .property-gallery-stage.is-night img,.property-gallery-stage.is-night video{filter:brightness(.24) saturate(.72) contrast(1.1)}
 .property-gallery-night-vignette,.property-gallery-night-glow{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1s ease}
