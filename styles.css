@@ -1080,3 +1080,14 @@ body.form-page-open{overflow:hidden}
 .service-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .listing-hint-arrows{font-size:25px;line-height:1;color:#ffd0a1;letter-spacing:0;animation:listingHintNudge 1s ease-in-out infinite}
 @media(max-width:700px){.experience-section.is-standalone-page{padding-inline:14px}.experience-page-topbar{padding:12px 0}.experience-page-heading{margin-top:22px}.experience-section.is-standalone-page .experience-heading{display:none}}
+
+/* Simplified property discovery: one prominent search field in the hero */
+.hero-property-search{display:flex;align-items:center;gap:13px;width:min(100%,470px);min-height:58px;margin:24px 0 8px;padding:0 18px;border:1px solid rgba(232,166,111,.3);border-radius:15px;background:rgba(255,255,255,.075);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 32px rgba(0,0,0,.12);direction:ltr;backdrop-filter:blur(14px)}
+.hero-search-icon{flex:0 0 23px;width:23px;height:23px;color:#e7ad7d}
+.hero-property-search #searchInput{flex:1;min-width:0;width:100%;height:56px;padding:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#f4eee5;font:500 14px Cairo;text-align:start;direction:inherit}
+html[dir="rtl"] .hero-property-search #searchInput{direction:rtl;text-align:right}
+html[dir="ltr"] .hero-property-search #searchInput{direction:ltr;text-align:left}
+.hero-property-search #searchInput::placeholder{color:#c9b9a8;opacity:.9}
+.hero-property-search:focus-within{border-color:rgba(255,173,114,.72);box-shadow:0 0 0 3px rgba(231,173,125,.12),0 14px 34px rgba(0,0,0,.16)}
+.advanced-filters,.listing-tools{display:none!important}
+@media(max-width:800px){.hero-property-search{width:100%;min-height:52px;margin:18px 0 4px;padding:0 14px}.hero-property-search #searchInput{height:50px;font-size:13px}}
