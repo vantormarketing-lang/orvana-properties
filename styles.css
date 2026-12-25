@@ -1206,3 +1206,15 @@ html[dir="ltr"] .hero-property-search #searchInput{direction:ltr;text-align:left
   left:0;width:calc(100vw - 32px);height:54px;top:calc(100% + 11px);
  }
 }
+
+
+/* Search action button */
+.site-header.admin-header .header-search-panel .header-search-submit{
+ width:auto;min-width:66px;height:36px;padding:0 14px;border:1px solid rgba(255,173,50,.5);
+ border-radius:9px;background:linear-gradient(135deg,#f4a044,#d97825);
+ color:#21150d;font:700 13px Cairo,sans-serif;white-space:nowrap;cursor:pointer;
+}
+.site-header.admin-header .header-search-panel .header-search-submit:hover{filter:brightness(1.08)}
+@media(max-width:600px){
+ .site-header.admin-header .header-search-panel .header-search-submit{min-width:56px;padding:0 10px;height:34px}
+}
