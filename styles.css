@@ -1080,6 +1080,11 @@ body.form-page-open{overflow:hidden}
 @keyframes orvana-letter-rain{
  0%,12%{opacity:0;transform:translateY(-24px) rotate(-7deg);color:#ff7900}
  25%,30%{opacity:1;transform:translateY(0) rotate(0);color:#ff7900}
+ 33%,75%{color:#c45100}
+ 78%,90%{opacity:1;transform:translateY(0) rotate(0);color:#c45100}
+ 96%,100%{opacity:1;transform:translateY(2px) rotate(0);color:#ff7900}
+}
+ 25%,30%{opacity:1;transform:translateY(0) rotate(0);color:#ff7900}
  33%,42%{color:#76243f}
  46%,63%{opacity:1;transform:translateY(0) rotate(0);color:#76243f}
  66%,75%{color:#79685e}
