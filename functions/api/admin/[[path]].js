@@ -100,8 +100,13 @@ export async function onRequest({request,env}){
  if(resource==="properties"&&request.method==="POST"){
   const title=asText(b.title,160),location=asText(b.location_text,180),type=asText(b.property_type,30),deal=asText(b.deal_type,10),price=parseNumeric(b.price,MAX_MONEY),area=parseNumeric(b.area_sqm,MAX_AREA_SQM,{minExclusive:true}),bedrooms=parseNumeric(b.bedrooms,MAX_SMALLINT,{integer:true}),bathrooms=parseNumeric(b.bathrooms,MAX_SMALLINT,{integer:true});
   if(!title||!location||!["apartment","villa","commercial","land","office","other"].includes(type)||!["sale","rent"].includes(deal)||[price,area,bedrooms,bathrooms].some(Number.isNaN))return fail("invalid_property");
+  const floorPlanInput=b.floor_plan&&typeof b.floor_plan==="object"&&Array.isArray(b.floor_plan.rooms)?b.floor_plan:null;
+  if(b.floor_plan&&(!floorPlanInput||floorPlanInput.rooms.length>20))return fail("invalid_floor_plan",400);
+  const floorPlanRooms=(floorPlanInput?.rooms||[]).map(room=>({name:asText(room.name,80),area_sqm:parseNumeric(room.area_sqm,MAX_AREA_SQM,{minExclusive:true}),details:asText(room.details,500),image_url:asText(room.image_url,500),x:Number(room.x??0),y:Number(room.y??0),width:Number(room.width??48),height:Number(room.height??42)}));
+  if(floorPlanRooms.some(room=>!room.name||Number.isNaN(room.area_sqm)||![room.x,room.y,room.width,room.height].every(Number.isFinite)||room.x<0||room.y<0||room.x>88||room.y>88||room.width<12||room.width>100||room.height<12||room.height>100))return fail("invalid_floor_plan_room",400);
+  const floorPlanJson=floorPlanInput?JSON.stringify({rooms:floorPlanRooms}):null;
   const slug=asText(b.slug,180).toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"")||("property-"+crypto.randomUUID().slice(0,8));
-  const rows=await sql`INSERT INTO properties(title,slug,description,location_text,property_type,deal_type,price,currency,area_sqm,bedrooms,bathrooms,public_status,is_featured,created_by,published_at) VALUES(${title},${slug},${asText(b.description,3000)||null},${location},${type},${deal},${price},'EGP',${area},${bedrooms},${bathrooms},'draft',${b.is_featured===true},${user.id},null) RETURNING *`;
+  const rows=await sql`INSERT INTO properties(title,slug,description,location_text,property_type,deal_type,price,currency,area_sqm,bedrooms,bathrooms,floor_plan,public_status,is_featured,created_by,published_at) VALUES(${title},${slug},${asText(b.description,3000)||null},${location},${type},${deal},${price},'EGP',${area},${bedrooms},${bathrooms},${floorPlanJson}::jsonb,'draft',${b.is_featured===true},${user.id},null) RETURNING *`;
   await audit(sql,user,"property_created","property",rows[0].id);return json({property:rows[0]},201);
  }
  if(resource==="properties"&&request.method==="PATCH"&&id&&b.public_status){
@@ -115,8 +120,14 @@ export async function onRequest({request,env}){
   const type=b.property_type===undefined?null:(["apartment","villa","commercial","land","office","other"].includes(b.property_type)?b.property_type:null);
   const deal=b.deal_type===undefined?null:(["sale","rent"].includes(b.deal_type)?b.deal_type:null);
   if([price,area,bedrooms,bathrooms].some(Number.isNaN)||type===null&&b.property_type!==undefined||deal===null&&b.deal_type!==undefined)return fail("invalid_property_update");
+  const floorPlanProvided=Object.prototype.hasOwnProperty.call(b,"floor_plan");
+  const patchFloorPlan=b.floor_plan&&typeof b.floor_plan==="object"&&Array.isArray(b.floor_plan.rooms)?b.floor_plan:null;
+  if(floorPlanProvided&&b.floor_plan!==null&&(!patchFloorPlan||patchFloorPlan.rooms.length>20))return fail("invalid_floor_plan",400);
+  const patchRooms=(patchFloorPlan?.rooms||[]).map(room=>({name:asText(room.name,80),area_sqm:parseNumeric(room.area_sqm,MAX_AREA_SQM,{minExclusive:true}),details:asText(room.details,500),image_url:asText(room.image_url,500),x:Number(room.x??0),y:Number(room.y??0),width:Number(room.width??48),height:Number(room.height??42)}));
+  if(patchRooms.some(room=>!room.name||Number.isNaN(room.area_sqm)||![room.x,room.y,room.width,room.height].every(Number.isFinite)||room.x<0||room.y<0||room.x>88||room.y>88||room.width<12||room.width>100||room.height<12||room.height>100))return fail("invalid_floor_plan_room",400);
+  const patchFloorPlanJson=patchFloorPlan?JSON.stringify({rooms:patchRooms}):null;
   const featured=typeof b.is_featured==="boolean"?b.is_featured:null;
-  const rows=await sql`UPDATE properties SET title=COALESCE(${title||null},title),location_text=COALESCE(${location||null},location_text),description=COALESCE(${description||null},description),price=COALESCE(${price},price),area_sqm=COALESCE(${area},area_sqm),bedrooms=COALESCE(${bedrooms},bedrooms),bathrooms=COALESCE(${bathrooms},bathrooms),property_type=COALESCE(${type},property_type),deal_type=COALESCE(${deal},deal_type),is_featured=COALESCE(${featured},is_featured),updated_at=now() WHERE id=${id} RETURNING *`;
+  const rows=await sql`UPDATE properties SET title=COALESCE(${title||null},title),location_text=COALESCE(${location||null},location_text),description=COALESCE(${description||null},description),price=COALESCE(${price},price),area_sqm=COALESCE(${area},area_sqm),bedrooms=COALESCE(${bedrooms},bedrooms),bathrooms=COALESCE(${bathrooms},bathrooms),property_type=COALESCE(${type},property_type),deal_type=COALESCE(${deal},deal_type),is_featured=COALESCE(${featured},is_featured),floor_plan=CASE WHEN ${floorPlanProvided} THEN ${patchFloorPlanJson}::jsonb ELSE floor_plan END,updated_at=now() WHERE id=${id} RETURNING *`;
   if(!rows.length)return fail("not_found",404);await audit(sql,user,"property_updated","property",id);return json({property:rows[0]});
  }
  if(resource==="team"&&request.method==="POST"){
