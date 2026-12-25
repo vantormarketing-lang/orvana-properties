@@ -1277,3 +1277,5 @@ body.form-page-open{overflow:hidden}
 @media(max-width:850px){.radar-results{grid-template-columns:repeat(2,minmax(0,1fr))}.radar-result-photo{height:clamp(118px,24vw,190px)}}
 @media(max-width:520px){.radar-results{grid-template-columns:1fr}.radar-result-photo{height:190px}.radar-result-card-copy{padding:11px}}
 @media(prefers-reduced-motion:reduce){.radar-result-card,.radar-result-photo img{transition:none}}
+
+.property-seo-link{display:block;padding:9px 12px;text-align:center;color:#ffad72;text-decoration:none;font-size:12px;font-weight:700;border-top:1px solid rgba(232,166,111,.18)}.property-seo-link:hover,.property-seo-link:focus-visible{color:#fff;background:rgba(255,146,43,.08)}
