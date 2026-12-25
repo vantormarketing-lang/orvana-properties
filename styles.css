@@ -1102,3 +1102,25 @@ body.form-page-open{overflow:hidden}
 #contact .contact-orvana span:nth-child(4){--letter-index:3}
 #contact .contact-orvana span:nth-child(5){--letter-index:4}
 #contact .contact-orvana span:nth-child(6){--letter-index:5}
+
+
+/* Interactive floor plan */
+.interactive-floor-plan{margin:28px 0;padding:22px;border:1px solid rgba(232,166,111,.24);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018))}
+.floor-plan-heading h3{margin:4px 0 6px;color:#f4eee5;font-size:22px}
+.floor-plan-heading>p:last-child{color:#b9ad9d;font-size:12px;line-height:1.8}
+.floor-plan-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);gap:16px;align-items:stretch;margin-top:18px}
+.floor-plan-map{position:relative;min-height:320px;border:8px solid #b9a18a;border-radius:8px;background-color:#e9dfd0;background-image:linear-gradient(rgba(83,62,43,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(83,62,43,.12) 1px,transparent 1px);background-size:20px 20px;overflow:hidden}
+.floor-plan-room{position:absolute;left:var(--room-x);top:var(--room-y);width:var(--room-w);height:var(--room-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;border:3px solid #806c58;border-radius:4px;background:rgba(247,239,226,.94);color:#38291f;cursor:pointer;transition:.2s}
+.floor-plan-room:hover,.floor-plan-room.active{background:#f3c18e;border-color:#5a1622;transform:scale(.98);z-index:2}
+.floor-plan-room span{font-weight:800;font-size:12px;text-align:center}
+.floor-plan-room small{font-size:10px}
+.floor-plan-room-info{min-width:0;padding:14px;border:1px solid rgba(232,166,111,.2);border-radius:14px;background:rgba(0,0,0,.16)}
+.floor-plan-room-info img{display:block;width:100%;height:170px;object-fit:cover;border-radius:10px;margin-bottom:12px}
+.floor-room-no-image{height:120px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#39271d,#17100d);color:#ffad72;font:700 24px Lato,sans-serif;letter-spacing:.15em;margin-bottom:12px}
+.floor-plan-room-info h4{margin:6px 0;color:#f4eee5;font-size:17px}
+.floor-plan-room-info strong{color:#ffad72}
+.floor-plan-room-info p{color:#c9b9a8;font-size:12px;line-height:1.8}
+.floor-plan-admin-field{grid-column:1/-1;display:grid;gap:8px;color:#ead7c4;font-size:12px}
+.floor-plan-admin-field textarea{width:100%;min-height:130px;padding:12px;border:1px solid rgba(232,166,111,.24);border-radius:12px;background:#17120f;color:#f4eee5;font:12px/1.7 ui-monospace,monospace;direction:ltr;text-align:left}
+.floor-plan-admin-field small{color:#b9ad9d;line-height:1.7}
+@media(max-width:640px){.interactive-floor-plan{padding:14px}.floor-plan-layout{grid-template-columns:1fr}.floor-plan-map{min-height:280px}.floor-plan-room-info img{height:190px}}
