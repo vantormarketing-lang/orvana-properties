@@ -328,13 +328,6 @@ function experiencePropertyCard(p,compact=false){
  const d=dictionaries[language];
  return '<article class="experience-property-card'+(compact?' compact':'')+'"><button class="experience-property-open" type="button" data-property-details="'+escapeHtml(p.id)+'"><span class="experience-property-image">'+(p.cover_key?'<img loading="lazy" src="'+escapeHtml(p.cover_key)+'" alt="'+escapeHtml(p.title)+'">':'')+'</span><span class="experience-property-copy"><strong>'+escapeHtml(p.title||"")+'</strong><b>'+formatPrice(p.price,p.currency,p.deal_type)+'</b><small>'+escapeHtml(p.location_text||"—")+' · '+(p.area_sqm?Number(p.area_sqm)+" "+d.sqm:"—")+'</small></span></button><button class="experience-save-button '+(favorites.has(p.id)?'is-active':'')+'" type="button" data-favorite="'+escapeHtml(p.id)+'" aria-label="'+(language==="ar"?"حفظ العقار":"Save property")+'">'+(favorites.has(p.id)?"♥":"♡")+'</button></article>';
 }
-function renderFeaturedSpotlight(){
- const target=document.querySelector("#featuredPropertySpotlight");if(!target)return;
- const p=properties.find(item=>item.is_featured)||properties[0];
- if(!p){target.hidden=true;return;}
- target.hidden=false;
- target.innerHTML='<span class="featured-spotlight-label">'+(language==="ar"?"اختيار ORVANA المميز":"ORVANA FEATURED")+'</span><strong>'+escapeHtml(p.title||"")+'</strong><span>'+escapeHtml(p.location_text||"")+'</span><b>'+formatPrice(p.price,p.currency,p.deal_type)+'</b><button type="button" data-property-details="'+escapeHtml(p.id)+'">'+(language==="ar"?"استكشف العقار ←":"Explore property →")+'</button>';
-}
 function renderCollections(){
  const target=document.querySelector("#orvanaCollections");if(!target)return;
  const d=language==="ar"?{sale:"عقارات للبيع",rent:"عقارات للإيجار",apartment:"الشقق",villa:"الفيلات"}:{sale:"For sale",rent:"For rent",apartment:"Apartments",villa:"Villas"};
@@ -442,7 +435,7 @@ function renderAssistantResults(){
  if(status)status.textContent=matches.length?(language==="ar"?"لقينا "+matches.length+" عقار مطابق لتفضيلاتك.":"Found "+matches.length+" matching properties."):(language==="ar"?"مفيش تطابق كامل حاليًا. جرّب توسيع اختياراتك.":"No exact matches yet. Try broadening your preferences.");
 }
 function renderExperienceSections(){
- renderFeaturedSpotlight();renderCollections();renderDiscover();renderAreaExplorer();renderSavedProperties();
+renderCollections();renderDiscover();renderAreaExplorer();renderSavedProperties();
 }
 
 function renderListings(){
