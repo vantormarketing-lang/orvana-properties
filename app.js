@@ -169,7 +169,17 @@ function applyLanguage(next){
  put("#compareCardTitle",language==="ar"?"قارن العقارات":"Compare properties");
  put("#compareCardIntro",language==="ar"?"قارن السعر والمساحة والتفاصيل في مكان واحد.":"Compare prices, sizes and key details side by side.");
  document.querySelectorAll(".service-open-button").forEach(button=>{button.innerHTML='OPEN <span aria-hidden="true">↙</span>';});
- const inquiryTitle=document.querySelector("#leadPage h2");if(inquiryTitle)inquiryTitle.textContent=d.leadTitle;
+ put("#propertyRadarTileTitle",language==="ar"?"رادار العقارات":"Property Radar");
+  put("#propertyRadarTileIntro",language==="ar"?"امسح السوق بصريًا واكتشف العقارات المطابقة لطلبك.":"Scan published listings and discover properties matching your criteria.");
+  put("#propertyRadarPageTitle",language==="ar"?"رادار العقارات":"Property Radar");
+  put("#propertyRadarPageIntro",language==="ar"?"وجّه الرادار حسب المنطقة واحتياجاتك، وشاهد العقارات المنشورة المطابقة.":"Tune the radar by area and needs to see matching published properties.");
+  put("#radarLocationLabel",language==="ar"?"المنطقة":"Area");put("#radarTypeLabel",language==="ar"?"نوع العقار":"Property type");put("#radarDealLabel",language==="ar"?"الغرض":"Purpose");
+  put("#radarBudgetLabel",language==="ar"?"أقصى ميزانية (اختياري)":"Maximum budget (optional)");put("#radarAreaLabel",language==="ar"?"أقل مساحة م² (اختياري)":"Minimum area sqm (optional)");put("#radarResultsTitle",language==="ar"?"العقارات التي التقطها الرادار":"Properties detected by radar");
+  const radarType=document.querySelector("#radarType"),radarDeal=document.querySelector("#radarDeal");
+  if(radarType){const value=radarType.value;radarType.innerHTML='<option value="">'+(language==="ar"?"كل الأنواع":"All types")+'</option>'+[['apartment','شقة','Apartment'],['villa','فيلا','Villa'],['commercial','محل تجاري','Commercial'],['land','أرض','Land'],['office','مكتب','Office'],['other','أخرى','Other']].map(x=>'<option value="'+x[0]+'">'+(language==="ar"?x[1]:x[2])+'</option>').join("");radarType.value=value;}
+  if(radarDeal){const value=radarDeal.value;radarDeal.innerHTML='<option value="">'+(language==="ar"?"بيع وإيجار":"Sale & rent")+'</option><option value="sale">'+(language==="ar"?"بيع":"For sale")+'</option><option value="rent">'+(language==="ar"?"إيجار":"For rent")+'</option>';radarDeal.value=value;}
+  const radarReset=document.querySelector("#radarReset");if(radarReset)radarReset.textContent=language==="ar"?"إعادة ضبط":"Reset filters";
+  const inquiryTitle=document.querySelector("#leadPage h2");if(inquiryTitle)inquiryTitle.textContent=d.leadTitle;
  const inquiryForm=document.querySelector("#leadForm");if(inquiryForm){
   const labels=inquiryForm.querySelectorAll("[data-lead-label]");
   const keys=["leadName","leadPhone","leadEmail","leadMessage"];
