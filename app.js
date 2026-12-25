@@ -445,37 +445,6 @@ function renderExperienceSections(){
  renderFeaturedSpotlight();renderCollections();renderDiscover();renderAreaExplorer();renderSavedProperties();
 }
 
-
-let magicMotionObserver=null;
-let magicMotionEventsReady=false;
-function animateStatNumber(node,target){
- const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
- if(reduced){node.textContent=String(target);return;}
- const duration=850,start=performance.now();
- const tick=now=>{const progress=Math.min(1,(now-start)/duration);const eased=1-Math.pow(1-progress,3);node.textContent=String(Math.round(target*eased));if(progress<1)requestAnimationFrame(tick);};
- requestAnimationFrame(tick);
-}
-function renderLiveStats(){
- const root=document.querySelector("#orvanaLiveStats");if(!root)return;
- const values={total:properties.length,sale:properties.filter(p=>p.deal_type==="sale").length,rent:properties.filter(p=>p.deal_type==="rent").length};
- Object.entries(values).forEach(([key,value])=>{const node=root.querySelector('[data-stat="'+key+'"]');if(node){node.dataset.count=String(value);animateStatNumber(node,value);}});
- const labels=language==="ar"?{total:"عقار منشور",sale:"عقار للبيع",rent:"عقار للإيجار"}:{total:"Published properties",sale:"For sale",rent:"For rent"};
- Object.entries(labels).forEach(([key,value])=>{const node=root.querySelector('[data-stat-label="'+key+'"]');if(node)node.textContent=value;});
-}
-function setupMagicMotion(){
- if(!magicMotionObserver&&"IntersectionObserver" in window){
-  magicMotionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("is-visible");magicMotionObserver.unobserve(entry.target);}}),{threshold:.12,rootMargin:"0px 0px -35px 0px"});
-  document.documentElement.classList.add("magic-motion-ready");
- }
- if(magicMotionObserver){
-  document.querySelectorAll(".property-card,.experience-section,.service-choice-card,.steps article,.orvana-live-stats").forEach(node=>{if(!node.classList.contains("magic-reveal")&&!node.classList.contains("is-visible")){node.classList.add("magic-reveal");magicMotionObserver.observe(node);}});
- }
- if(!magicMotionEventsReady){
-  magicMotionEventsReady=true;
-  grid?.addEventListener("pointermove",event=>{const card=event.target.closest(".property-card");if(!card)return;const rect=card.getBoundingClientRect();card.style.setProperty("--magic-x",(event.clientX-rect.left)+"px");card.style.setProperty("--magic-y",(event.clientY-rect.top)+"px");});
-  grid?.addEventListener("pointerleave",event=>{const card=event.target.closest(".property-card");if(card){card.style.removeProperty("--magic-x");card.style.removeProperty("--magic-y");}},true);
- }
-}
 function renderListings(){
  if(!grid)return;
  const d=dictionaries[language],q=(search?.value||"").trim().toLowerCase();
@@ -491,8 +460,6 @@ function renderListings(){
  if(count)count.textContent=d.showing+" "+Math.min(listingLimit,rows.length)+" "+d.of+" "+rows.length;
  const propertySelect=document.querySelector("#leadProperty");if(propertySelect){const selected=propertySelect.value;propertySelect.innerHTML='<option value="">'+(language==="ar"?"اختر العقار":"Choose a property")+'</option>'+properties.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.title)+'</option>').join("");propertySelect.value=selected;}
  renderExperienceSections();
- renderLiveStats();
- setupMagicMotion();
 }
 async function loadProperties(){try{const response=await fetch("/api/properties",{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("properties_unavailable");const data=await response.json();properties=Array.isArray(data.properties)?data.properties:[];}catch(error){properties=[];console.warn("Property listings could not be loaded.",error);}renderListings();}
 [search,typeFilter,dealFilter,minPriceFilter,maxPriceFilter,minAreaFilter,maxAreaFilter,bedroomsFilter].forEach(el=>el?.addEventListener("input",()=>{listingLimit=6;renderListings();}));
