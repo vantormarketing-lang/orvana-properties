@@ -15,7 +15,7 @@ export async function onRequestGet({ params, env }) {
               WHERE pm.property_id=p.id AND pm.is_cover=true ORDER BY pm.sort_order LIMIT 1) AS cover_url,
              COALESCE((SELECT json_agg('/api/media/' || pm.storage_key ORDER BY pm.is_cover DESC,pm.sort_order)
               FROM property_media pm WHERE pm.property_id=p.id AND pm.media_type='image'),'[]'::json) AS images
-      FROM properties p WHERE p.slug=${slug} AND p.public_status='published' LIMIT 1
+      FROM properties p WHERE p.slug=${slug} AND p.public_status='published' AND p.slug NOT LIKE 'orvana-test-%' LIMIT 1
     `;
     if (!rows.length) return new Response("Property not found", { status: 404, headers: { "X-Robots-Tag": "noindex" } });
     const p = rows[0];
