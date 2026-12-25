@@ -86,7 +86,7 @@ function applyLanguage(next){
  put("#dialogSimulator",language==="ar"?"جرّب تصميم المساحة":"Try the room simulator");put("#dialogSmartOffer",language==="ar"?"قدّم عرضك":"Make an offer");
  const art=document.querySelector(".hero-art");if(art)art.setAttribute("aria-label",d.artLabel);
  const foot=document.querySelectorAll(".hero-foot span");if(foot[0])foot[0].textContent=d.curated;if(foot[1])foot[1].textContent=d.services;
- put("#listings .section-heading .eyebrow",d.collection);put("#listings .section-heading h2",d.listTitle);put("#listings .section-heading>p",d.listIntro);
+ put("#listings .listings-brand-description",language==="ar"?"تصفح العقارات المتاحة، أو تواصل مع فريقنا لمساعدتك في الاختيار.":"Browse available properties, or contact our team for help choosing.");
  put("#collections .experience-heading h2",language==="ar"?"اكتشف حسب اختيارك":"Explore by collection");
  put("#collections .experience-heading>p",language==="ar"?"مجموعات مبنية على العقارات المنشورة فعليًا، وتتحدث تلقائيًا مع كل إضافة جديدة.":"Collections built from live published listings and updated whenever new properties are added.");
  put("#discover .experience-heading h2",language==="ar"?"اكتشف عقارك بالسحب":"Discover properties");
