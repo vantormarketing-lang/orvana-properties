@@ -1131,3 +1131,7 @@ body.form-page-open{overflow:hidden}
 .floating-whatsapp svg{width:27px;height:27px;display:block}
 .floating-whatsapp:hover{transform:translateY(-3px);background:rgba(255,121,0,.23);border-color:rgba(255,173,50,.72);color:#ffd08b;box-shadow:0 14px 34px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12)}
 @media(max-width:600px){.floating-whatsapp{left:16px;bottom:16px;width:50px;height:50px;border-radius:15px}.floating-whatsapp svg{width:24px;height:24px}}
+
+
+/* Elegant burgundy founder signature in the hero eyebrow. */
+.hero .eyebrow{color:#76243f!important;font-family:'Playfair Display','Cairo',serif!important;font-size:12px!important;font-weight:700!important;letter-spacing:.17em!important;line-height:1.6!important;text-transform:uppercase;text-shadow:0 1px 12px rgba(118,36,63,.16)}
