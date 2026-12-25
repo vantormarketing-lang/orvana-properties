@@ -1094,7 +1094,7 @@ body.form-page-open{overflow:hidden}
 #listings .listings-brand-description{margin:0 auto;max-width:680px;text-align:center;line-height:1.9}
 @media(prefers-reduced-motion:reduce){#listings .listings-orvana span,.contact-orvana span{animation:none!important}}
 /* Matching falling ORVANA wordmark in the contact section */
-#contact .contact-orvana{display:flex;flex-direction:row;direction:ltr;unicode-bidi:isolate;justify-content:center;align-items:center;gap:.035em;margin:8px auto 14px;font-family:Arial,sans-serif;font-size:clamp(32px,4vw,48px);font-weight:800;letter-spacing:.075em;line-height:1.1}
+#contact .contact-orvana{display:flex;flex-direction:row;direction:ltr;unicode-bidi:isolate;justify-content:center;align-items:center;gap:.035em;margin:8px auto 14px;font-family:Arial,sans-serif;font-size:clamp(16px,2vw,24px);font-weight:800;letter-spacing:.075em;line-height:1.1}
 #contact .contact-orvana span{display:inline-block;animation:orvana-letter-rain 2.8s cubic-bezier(.2,.75,.25,1) infinite;animation-delay:calc(var(--letter-index,0)*.17s);transform-origin:50% 0}
 #contact .contact-orvana span:nth-child(1){--letter-index:0}
 #contact .contact-orvana span:nth-child(2){--letter-index:1}
