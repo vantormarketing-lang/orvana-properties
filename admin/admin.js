@@ -30,6 +30,8 @@ function setLanguage(next){
 function showAuth(mode){$("#authShell").hidden=false;$("#adminLayout").hidden=true;$("#logoutButton").hidden=true;$("#notificationsBell").hidden=true;$("#loginForm").hidden=mode==="setup";$("#setupForm").hidden=mode!=="setup";$("#authTitle").textContent=mode==="setup"?"إنشاء حساب المالك":"تسجيل دخول الإدارة";$("#authDescription").textContent=mode==="setup"?"أدخل رمز الإعداد الذي تم حفظه كمتغير سري في Cloudflare.":"الدخول مخصص لأعضاء فريق ORVANA المصرح لهم."}
 function showApp(user){currentUser=user;$("#teamForm").hidden=user.role!=="owner_admin";document.querySelectorAll("[data-owner-only]").forEach(el=>el.hidden=user.role!=="owner_admin");document.querySelectorAll("[data-not-sales]").forEach(el=>el.hidden=user.role==="sales_agent");document.querySelectorAll("[data-reviewer-hide]").forEach(el=>el.hidden=user.role==="reviewer");$("#authShell").hidden=true;$("#adminLayout").hidden=false;$("#logoutButton").hidden=false;$("#notificationsBell").hidden=false;setLanguage(language);showView("overview");loadDashboard();refreshNotificationCount();if(!window.__orvanaNotificationPolling)window.__orvanaNotificationPolling=setInterval(refreshNotificationCount,60000)}
 function showView(name){
+ // Dashboard navigation always opens the selected section itself, never an editor overlay.
+ document.querySelectorAll(".admin-modal").forEach(dialog=>{dialog.hidden=true;});
  const isHome=name==="overview";
  document.querySelectorAll(".admin-view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
  document.querySelectorAll("[data-home-only]").forEach(el=>el.hidden=!isHome);
