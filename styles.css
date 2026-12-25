@@ -1095,17 +1095,26 @@ html[dir="ltr"] .hero-property-search #searchInput{direction:ltr;text-align:left
 /* Compact square search tile beside the hero heading */
 .hero-heading-row{display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-start;gap:clamp(14px,2.2vw,28px);width:100%;direction:ltr}
 .hero-heading-row h1{flex:0 1 auto;min-width:0}
-.hero-property-search{flex:0 0 54px;display:flex;align-items:center;justify-content:center;gap:0;width:54px;height:54px;min-height:54px;margin:0;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:#ed873f;box-shadow:0 8px 22px rgba(0,0,0,.18);direction:ltr;overflow:hidden;transition:width .22s ease,box-shadow .22s ease}
+.hero-property-search{flex:0 0 54px;display:flex;align-items:center;justify-content:center;gap:0;width:54px;height:54px;min-height:54px;margin:0;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(237,135,63,.58);box-shadow:0 8px 22px rgba(0,0,0,.16);direction:ltr;overflow:hidden;transition:width .22s ease,background .22s ease,box-shadow .22s ease}
 .hero-search-icon{flex:0 0 23px;width:23px;height:23px;color:#fff}
 .hero-property-search #searchInput{flex:0 0 0;width:0;min-width:0;height:50px;padding:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#fff;font:500 13px Cairo;text-align:start;opacity:0}
 .hero-property-search #searchInput::placeholder{color:#fff;opacity:.95}
 .hero-property-search:focus-within{justify-content:flex-start;width:min(300px,38vw);padding:0 14px;gap:10px;box-shadow:0 0 0 3px rgba(237,135,63,.2),0 10px 26px rgba(0,0,0,.2)}
 .hero-property-search:focus-within #searchInput{flex:1;width:100%;opacity:1}
 @media(max-width:800px){
- .hero-heading-row{display:block;direction:rtl}
- .hero-heading-row h1{margin:12px 0}
- .hero-property-search{width:100%;height:52px;min-height:52px;margin:14px 0 4px;padding:0 14px;justify-content:flex-start;gap:10px}
- .hero-property-search #searchInput{flex:1;width:100%;height:48px;opacity:1}
+ .hero-heading-row{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:10px;width:100%;direction:ltr}
+ .hero-heading-row h1{flex:1 1 auto;min-width:0;margin:12px 0;font-size:clamp(25px,6vw,38px);line-height:1.45}
+ .hero-property-search{flex:0 0 48px;width:48px;height:48px;min-height:48px;margin:0;padding:0;justify-content:center;gap:0;background:rgba(237,135,63,.58)}
+ .hero-search-icon{flex-basis:21px;width:21px;height:21px}
+ .hero-property-search #searchInput{flex:0 0 0;width:0;height:44px;opacity:0}
+ .hero-property-search:focus-within{flex:0 0 min(220px,48vw);width:min(220px,48vw);height:48px;min-height:48px;padding:0 10px;justify-content:flex-start;gap:8px;background:rgba(237,135,63,.78)}
+ .hero-property-search:focus-within #searchInput{flex:1;width:100%;opacity:1}
+}
+@media(max-width:380px){
+ .hero-heading-row{gap:7px}
+ .hero-heading-row h1{font-size:24px}
+ .hero-property-search{flex-basis:44px;width:44px;height:44px;min-height:44px}
+ .hero-property-search:focus-within{flex-basis:min(205px,48vw);width:min(205px,48vw)}
 }
 
 /* Centered ORVANA identity above the property cards */
@@ -1122,5 +1131,5 @@ html[dir="ltr"] .hero-property-search #searchInput{direction:ltr;text-align:left
 #listings .listings-brand-description{margin:0 auto;max-width:680px;text-align:center;line-height:1.9}
 .hero-property-search{animation:search-tile-float 3.4s ease-in-out infinite,search-tile-glow 2.8s ease-in-out infinite}
 @keyframes search-tile-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes search-tile-glow{0%,100%{box-shadow:0 8px 22px rgba(0,0,0,.18),0 0 0 0 rgba(237,135,63,0)}50%{box-shadow:0 12px 28px rgba(0,0,0,.2),0 0 0 6px rgba(237,135,63,.12)}}
+@keyframes search-tile-glow{0%,100%{box-shadow:0 8px 22px rgba(0,0,0,.18),0 0 0 0 rgba(237,135,63,0)}50%{box-shadow:0 12px 28px rgba(0,0,0,.2),0 0 0 5px rgba(237,135,63,.09)}}
 @media(prefers-reduced-motion:reduce){#listings .listings-orvana span,.hero-property-search{animation:none!important}}
