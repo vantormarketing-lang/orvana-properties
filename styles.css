@@ -1252,31 +1252,3 @@ body.form-page-open{overflow:hidden}
 @media(max-width:850px){.radar-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.radar-layout{grid-template-columns:1fr}.radar-screen{min-height:420px;aspect-ratio:1.05}}
 @media(max-width:600px){.radar-controls{gap:8px}.radar-controls label{font-size:10px}.radar-controls select,.radar-controls input{height:40px;font-size:11px}.radar-controls .tool-chip{min-height:40px}.radar-screen{min-height:350px;border-radius:17px}.radar-center{width:68px;height:68px}.radar-center span{font-size:10px}.radar-side-panel{padding:15px}.radar-results{gap:6px}}
 @media(prefers-reduced-motion:reduce){.radar-sweep,.radar-live-indicator{animation:none!important}}
-
-
-/* ORVANA PROPERTY RADAR */
-.property-radar-section{background:radial-gradient(ellipse at 50% 12%,rgba(255,121,0,.09),transparent 42%),#0c0a09}
-.radar-console{display:grid;grid-template-columns:minmax(220px,.72fr) minmax(0,1.28fr);gap:clamp(18px,4vw,42px);align-items:center;padding:clamp(16px,3vw,28px);border:1px solid rgba(232,166,111,.22);border-radius:22px;background:linear-gradient(145deg,rgba(232,166,111,.09),rgba(255,255,255,.018));overflow:hidden}
-.radar-visual{position:relative;display:grid;place-items:center;min-height:280px;overflow:hidden;border:1px solid rgba(255,173,50,.16);border-radius:18px;background:radial-gradient(circle at center,rgba(255,121,0,.13),rgba(12,10,9,.1) 58%,rgba(0,0,0,.18))}
-.radar-rings{position:relative;width:min(68vw,230px);aspect-ratio:1;border:1px solid rgba(255,173,50,.36);border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 24%,rgba(255,173,50,.13) 24.4% 24.8%),linear-gradient(90deg,transparent 49.7%,rgba(255,173,50,.2) 50%,transparent 50.3%),linear-gradient(transparent 49.7%,rgba(255,173,50,.2) 50%,transparent 50.3%)}
-.radar-rings:before,.radar-rings:after{content:"";position:absolute;inset:12.5%;border:1px solid rgba(255,173,50,.18);border-radius:50%}.radar-rings:after{inset:25%}
-.radar-rings>i{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffad32;box-shadow:0 0 12px 3px rgba(255,121,0,.6)}
-.radar-rings>i:nth-child(1){top:24%;left:65%}.radar-rings>i:nth-child(2){top:58%;left:24%}.radar-rings>i:nth-child(3){top:72%;left:70%}.radar-rings>i:nth-child(4){top:40%;left:43%;width:4px;height:4px}
-.radar-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 76%,rgba(255,173,50,.03) 80%,rgba(255,173,50,.36) 99%,transparent);animation:radar-rotate 5s linear infinite}
-.radar-center{position:absolute;top:50%;left:50%;width:8px;height:8px;border-radius:50%;background:#ffad32;box-shadow:0 0 18px 6px rgba(255,121,0,.42);transform:translate(-50%,-50%)}
-.radar-label{position:absolute;color:#c58c59;font:700 8px Lato,sans-serif;letter-spacing:.2em}.radar-label-top{top:14px;left:15px}.radar-label-bottom{bottom:14px;right:15px}
-@keyframes radar-rotate{to{transform:rotate(360deg)}}
-.radar-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:center}
-.radar-controls label{display:grid;gap:7px;min-width:0;color:#ddcbb9;font-size:11px}
-.radar-controls select,.radar-controls input{width:100%;min-width:0;min-height:44px;padding:9px 11px;border:1px solid rgba(232,166,111,.24);border-radius:10px;background:#17110d;color:#f4eee5;font:12px Cairo}
-.radar-reset-button{min-height:44px;padding:9px 14px;border:1px solid rgba(255,173,50,.32);border-radius:10px;background:rgba(255,121,0,.12);color:#ffbd82;font:700 12px Cairo;cursor:pointer}
-.radar-results-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:32px 0 8px}
-.radar-results-head h3{margin:4px 0;color:#f4eee5;font:600 clamp(18px,2.5vw,25px) Cairo}
-.radar-results-head>strong{display:grid;place-items:center;min-width:56px;height:48px;padding:0 10px;border:1px solid rgba(255,173,50,.3);border-radius:13px;background:rgba(255,121,0,.12);color:#ffbd82;font:700 20px Lato}
-.radar-status{margin:0 0 14px;color:#c9a17d;font-size:11px;line-height:1.8}
-.radar-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.radar-empty{grid-column:1/-1;display:grid;justify-items:center;gap:8px;padding:30px 16px;border:1px dashed rgba(232,166,111,.25);border-radius:16px;text-align:center;color:#cdb9a6}
-.radar-empty>span{font-size:28px;color:#ffad32}.radar-empty strong{color:#f4eee5}.radar-empty p{margin:0;font-size:11px}
-.radar-service-card{border-color:rgba(255,173,50,.3);background:linear-gradient(145deg,rgba(255,121,0,.13),rgba(90,22,34,.12))}
-@media(max-width:700px){.radar-console{grid-template-columns:1fr;gap:14px;padding:13px}.radar-visual{min-height:220px}.radar-rings{width:180px}.radar-controls{grid-template-columns:1fr 1fr;gap:9px}.radar-results{grid-template-columns:1fr}.radar-results-head{margin-top:24px}}
-@media(prefers-reduced-motion:reduce){.radar-sweep{animation:none}}
