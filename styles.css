@@ -1134,7 +1134,8 @@ body.form-page-open{overflow:hidden}
 
 
 /* Elegant burgundy founder signature in the hero eyebrow. */
-.hero .eyebrow{color:#76243f!important;font-family:'Playfair Display','Cairo',serif!important;font-size:12px!important;font-weight:700!important;letter-spacing:.17em!important;line-height:1.6!important;text-transform:uppercase;text-shadow:0 1px 12px rgba(118,36,63,.16)}
+.hero .eyebrow{position:relative;display:inline-block;transform:translateY(-4px);color:#ffbd88!important;font-family:'Playfair Display','Cairo',serif!important;font-size:11px!important;font-weight:700!important;letter-spacing:.15em!important;line-height:1.5!important;text-transform:uppercase;text-shadow:0 1px 10px rgba(255,173,114,.18)}
+.hero .eyebrow .founder-separator{display:inline-block;margin:0 .08em;color:#ffd4a8;font-size:.82em;text-shadow:0 0 4px rgba(255,190,136,.55),0 0 9px rgba(255,173,114,.35);vertical-align:.04em}
 
 
 /* Compact orange inquiry action to match the neighboring property-dialog chips. */
