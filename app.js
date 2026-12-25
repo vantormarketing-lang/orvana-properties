@@ -541,6 +541,17 @@ function openPropertyDialog(id){
  document.querySelector("#dialogDescription").textContent=p.description||(language==="ar"?"تواصل مع فريق ORVANA لمعرفة المزيد من التفاصيل.":"Contact ORVANA for more details.");
  const metaRows=[["المساحة",p.area_sqm?Number(p.area_sqm)+" "+d.sqm:null],["عدد الغرف",p.bedrooms!==null&&p.bedrooms!==undefined?Number(p.bedrooms)+" "+d.rooms:null],["عدد الحمامات",p.bathrooms!==null&&p.bathrooms!==undefined?Number(p.bathrooms)+(language==="ar"?" حمام":" baths"):null],["نوع العقار",d[p.property_type]||p.property_type],["السعر",formatPrice(p.price,p.currency,p.deal_type)]].filter(x=>x[1]!==null&&x[1]!==undefined);
  document.querySelector("#dialogMeta").innerHTML=metaRows.map(([label,value])=>'<div class="property-meta-tile"><span>'+escapeHtml(label)+'</span><strong>'+escapeHtml(value)+'</strong></div>').join("");
+ const floorSection=document.querySelector("#interactiveFloorPlan"),floorMap=document.querySelector("#floorPlanMap"),floorInfo=document.querySelector("#floorPlanRoomInfo"),floorPlan=p.floor_plan&&Array.isArray(p.floor_plan.rooms)?p.floor_plan:null;
+ if(floorSection&&floorMap&&floorInfo){
+  floorSection.hidden=!(floorPlan&&floorPlan.rooms.length);
+  if(floorPlan&&floorPlan.rooms.length){
+   const rooms=floorPlan.rooms.filter(room=>room&&room.name);
+   floorMap.innerHTML=rooms.map((room,index)=>{const x=Math.max(0,Math.min(88,Number(room.x??(index%2)*50))),y=Math.max(0,Math.min(88,Number(room.y??Math.floor(index/2)*45))),w=Math.max(12,Math.min(100-x,Number(room.width??48))),h=Math.max(12,Math.min(100-y,Number(room.height??42)));return '<button type="button" class="floor-plan-room" data-floor-room="'+index+'" style="--room-x:'+x+'%;--room-y:'+y+'%;--room-w:'+w+'%;--room-h:'+h+'%"><span>'+escapeHtml(room.name)+'</span>'+(room.area_sqm?'<small>'+escapeHtml(String(room.area_sqm))+' م²</small>':'')+'</button>';}).join("");
+   const showRoom=index=>{const room=rooms[index];if(!room)return;floorMap.querySelectorAll(".floor-plan-room").forEach((button,i)=>button.classList.toggle("active",i===index));floorInfo.innerHTML=(room.image_url?'<img src="'+escapeHtml(room.image_url)+'" alt="'+escapeHtml(room.name)+'" loading="lazy">':'<div class="floor-room-no-image">ORVANA</div>')+'<h4>'+escapeHtml(room.name)+'</h4>'+(room.area_sqm?'<strong>'+escapeHtml(String(room.area_sqm))+' م²</strong>':'')+(room.details?'<p>'+escapeHtml(room.details)+'</p>':'');};
+   floorMap.querySelectorAll("[data-floor-room]").forEach(button=>button.addEventListener("click",()=>showRoom(Number(button.dataset.floorRoom))));
+   showRoom(0);
+  }else{floorMap.innerHTML="";floorInfo.innerHTML="<p>اختر غرفة من المخطط لعرض تفاصيلها.</p>";}
+ }
  const mapAction=document.querySelector("#dialogMapAction");mapAction.innerHTML='<button type="button" class="tool-chip" data-dialog-map="'+escapeHtml(p.id)+'">عرض موقع العقار على الخريطة</button>';
  const tour=document.querySelector("#dialogTour"),videoMedia=getPropertyMedia(p).find(item=>item.media_type==="video");tour.hidden=!videoMedia;tour.innerHTML=videoMedia?'<h3>جولة بالفيديو داخل العقار</h3><video controls playsinline preload="metadata" src="'+escapeHtml(videoMedia.url)+'"></video>':"";
  const favButton=document.querySelector("#dialogFavorite");favButton.textContent=favorites.has(p.id)?"إزالة من المفضلة":"أضف للمفضلة";
