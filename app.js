@@ -81,7 +81,7 @@ function applyLanguage(next){
    : '<span data-fall-text>The right place</span><br><em data-fall-text>starts with the right choice.</em>';
   animateIntro();
  }
- put(".header-actions .button",d.navOwner);put(".hero .eyebrow",d.eyebrowHero);put(".hero-text",d.heroText);
+ put(".header-actions .button",d.navOwner);const founderEyebrow=document.querySelector(".hero .eyebrow");if(founderEyebrow){const [founderLabel,founderName]=d.eyebrowHero.split(" · ");founderEyebrow.innerHTML=`${founderLabel}<span class="founder-separator" aria-hidden="true">·</span>${founderName}`;}put(".hero-text",d.heroText);
  put(".hero-actions .button",d.discover);put(".hero-actions .text-link",d.ownerCta);put(".art-caption b",d.caption);
  put("#dialogSimulator",language==="ar"?"جرّب تصميم المساحة":"Try the room simulator");put("#dialogSmartOffer",language==="ar"?"قدّم عرضك":"Make an offer");
  const art=document.querySelector(".hero-art");if(art)art.setAttribute("aria-label",d.artLabel);
