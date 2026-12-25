@@ -135,6 +135,12 @@ function applyLanguage(next){
  const toggle=document.querySelector("#languageToggle");if(toggle){toggle.textContent=language==="ar"?"EN":"AR";toggle.setAttribute("aria-label",d.switchLanguage);toggle.setAttribute("title",d.switchLanguage);}
  put("#headerLabel",d.brandDescriptor);
  if(search){search.placeholder=d.searchPlaceholder;search.setAttribute("aria-label",d.searchAria);}
+ const headerSearch=document.querySelector("#headerSearchInput");
+ if(headerSearch){headerSearch.placeholder=d.searchPlaceholder;headerSearch.setAttribute("aria-label",d.searchAria);}
+ const headerSearchToggle=document.querySelector("#headerSearchToggle");
+ if(headerSearchToggle)headerSearchToggle.setAttribute("aria-label",d.searchAria);
+ const headerSearchClose=document.querySelector("#headerSearchClose");
+ if(headerSearchClose)headerSearchClose.setAttribute("aria-label",language==="ar"?"إغلاق البحث":"Close search");
  if(typeFilter){typeFilter.setAttribute("aria-label",d.typeAria);typeFilter.innerHTML='<option value="">'+d.allTypes+'</option>'+propertyTypes.map(t=>'<option value="'+t+'">'+d[t]+'</option>').join("");}
  if(dealFilter){dealFilter.setAttribute("aria-label",d.dealAria);dealFilter.innerHTML='<option value="">'+d.allDeals+'</option><option value="sale">'+d.sale+'</option><option value="rent">'+d.rent+'</option>';}
  const empty=document.querySelector("#emptyState");if(empty)empty.textContent=d.empty;
@@ -575,6 +581,28 @@ document.addEventListener("keydown",e=>{
  if(e.key==="ArrowLeft")stepGallery(-1);
 });
 document.querySelector("#languageToggle")?.addEventListener("click",()=>applyLanguage(language==="ar"?"en":"ar"));
+const headerSearchPanel=document.querySelector("#headerSearchPanel");
+const headerSearchToggle=document.querySelector("#headerSearchToggle");
+const headerSearchInput=document.querySelector("#headerSearchInput");
+function setHeaderSearchOpen(open){
+ if(!headerSearchPanel||!headerSearchToggle)return;
+ headerSearchPanel.hidden=!open;
+ headerSearchToggle.setAttribute("aria-expanded",String(open));
+ if(open){if(search&&headerSearchInput)headerSearchInput.value=search.value;setTimeout(()=>headerSearchInput?.focus(),0);}
+}
+headerSearchToggle?.addEventListener("click",()=>setHeaderSearchOpen(headerSearchPanel?.hidden??true));
+document.querySelector("#headerSearchClose")?.addEventListener("click",()=>setHeaderSearchOpen(false));
+headerSearchInput?.addEventListener("input",()=>{
+ if(!search)return;
+ search.value=headerSearchInput.value;
+ search.dispatchEvent(new Event("input",{bubbles:true}));
+});
+document.addEventListener("click",event=>{
+ if(!headerSearchPanel||headerSearchPanel.hidden)return;
+ if(event.target.closest("#headerSearchPanel")||event.target.closest("#headerSearchToggle"))return;
+ setHeaderSearchOpen(false);
+});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&headerSearchPanel&&!headerSearchPanel.hidden)setHeaderSearchOpen(false);});
 document.querySelector("#viewingBookingForm")?.addEventListener("submit",async event=>{
  event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]'),message=form.querySelector(".booking-message"),data=Object.fromEntries(new FormData(form).entries());
  data.property_id=form.dataset.propertyId;data.consent=form.elements.consent.checked;data.scheduled_at=new Date(data.scheduled_at).toISOString();button.disabled=true;button.textContent=language==="ar"?"جارٍ إرسال طلب المعاينة...":"Sending viewing request...";
