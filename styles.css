@@ -1119,7 +1119,7 @@ html[dir="ltr"] .hero-property-search #searchInput{direction:ltr;text-align:left
 
 /* Centered ORVANA identity above the property cards */
 #listings .listings-brand-heading{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;margin:0 auto 28px;width:100%}
-#listings .listings-orvana{display:flex;justify-content:center;gap:.035em;margin:0;color:#ee8b45;font-family:Arial,sans-serif;font-size:clamp(34px,4vw,52px);font-weight:800;letter-spacing:.075em;line-height:1.1}
+#listings .listings-orvana{display:flex;justify-content:center;gap:.035em;margin:0;color:#ee8b45;font-family:Arial,sans-serif;font-size:clamp(34px,4vw,52px);font-weight:800;letter-spacing:.075em;line-height:1.1;animation:orvana-brand-color-cycle 14s ease-in-out infinite}
 #listings .listings-orvana span{display:inline-block;animation:orvana-letter-rain 2.8s cubic-bezier(.2,.75,.25,1) infinite;animation-delay:calc(var(--letter-index,0)*.17s);transform-origin:50% 0}
 #listings .listings-orvana span:nth-child(1){--letter-index:0}
 #listings .listings-orvana span:nth-child(2){--letter-index:1}
@@ -1127,6 +1127,7 @@ html[dir="ltr"] .hero-property-search #searchInput{direction:ltr;text-align:left
 #listings .listings-orvana span:nth-child(4){--letter-index:3}
 #listings .listings-orvana span:nth-child(5){--letter-index:4}
 #listings .listings-orvana span:nth-child(6){--letter-index:5}
+@keyframes orvana-brand-color-cycle{0%,18%{color:#ff7900}20%,38%{color:#651d35}40%,58%{color:#d6a85f}60%,78%{color:#315f59}80%,98%{color:#e8d9c5}100%{color:#ff7900}}
 @keyframes orvana-letter-rain{0%,12%{opacity:0;transform:translateY(-24px) rotate(-7deg)}25%,78%{opacity:1;transform:translateY(0) rotate(0)}90%,100%{opacity:1;transform:translateY(2px) rotate(0)}}
 #listings .listings-brand-description{margin:0 auto;max-width:680px;text-align:center;line-height:1.9}
 .hero-property-search{animation:search-tile-float 3.4s ease-in-out infinite,search-tile-glow 2.8s ease-in-out infinite}
