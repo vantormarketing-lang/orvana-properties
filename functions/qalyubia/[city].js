@@ -9,7 +9,7 @@ export async function onRequestGet({ params, env }) {
     const sql = neon(env.DATABASE_URL);
     const rows = await sql`SELECT p.id,p.title,p.slug,p.description,p.location_text,p.price,p.currency,p.deal_type,p.area_sqm,p.bedrooms,
       (SELECT '/api/media/' || pm.storage_key FROM property_media pm WHERE pm.property_id=p.id AND pm.is_cover=true ORDER BY pm.sort_order LIMIT 1) AS cover_url
-      FROM properties p WHERE p.public_status='published' AND p.governorate='Qalyubia' AND p.city=${city}
+      FROM properties p WHERE p.public_status='published' AND p.slug NOT LIKE 'orvana-test-%' AND p.governorate='Qalyubia' AND p.city=${city}
       ORDER BY p.is_featured DESC,p.published_at DESC NULLS LAST LIMIT 60`;
     const canonical = "https://orvana-pro.pages.dev/qalyubia/" + encodeURIComponent(city);
     const title = "عقارات للبيع والإيجار في " + city + "، القليوبية | ORVANA PROPERTIES";
