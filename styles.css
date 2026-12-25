@@ -1227,3 +1227,7 @@ body.form-page-open{overflow:hidden}
  .architecture-viewer-hint{right:9px;bottom:9px;font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.midnight-stage,.midnight-stage>img,.midnight-light-wash{transition:none!important}}
+
+
+/* 3D property photo gallery metadata */
+.architecture-image-count{margin:14px 0 0;color:#d6b391;font-size:11px;line-height:1.8;letter-spacing:.03em}
