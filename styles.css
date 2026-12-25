@@ -1200,3 +1200,17 @@ body.form-page-open{overflow:hidden}
 
 /* 3D property photo gallery metadata */
 .architecture-image-count{margin:14px 0 0;color:#d6b391;font-size:11px;line-height:1.8;letter-spacing:.03em}
+
+
+/* ORVANA PRO — per-property day/night photo lighting toggle */
+.property-gallery-stage img,.property-gallery-stage video{transition:filter 1.1s ease,transform 1.4s ease}
+.property-gallery-stage.is-night img,.property-gallery-stage.is-night video{filter:brightness(.24) saturate(.72) contrast(1.1)}
+.property-gallery-night-vignette,.property-gallery-night-glow{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1s ease}
+.property-gallery-night-vignette{background:linear-gradient(180deg,rgba(5,4,4,.12),rgba(5,4,4,.04) 42%,rgba(5,4,4,.78)),linear-gradient(90deg,rgba(5,4,4,.28),transparent 70%)}
+.property-gallery-night-glow{inset:-18%;background:radial-gradient(ellipse at 50% 62%,rgba(255,163,82,.34),transparent 48%);mix-blend-mode:screen}
+.property-gallery-stage.is-night .property-gallery-night-vignette,.property-gallery-stage.is-night .property-gallery-night-glow{opacity:1}
+.property-gallery-night-status{position:absolute;z-index:3;top:14px;inset-inline-start:14px;padding:7px 10px;border:1px solid rgba(255,190,131,.3);border-radius:30px;background:rgba(9,7,6,.66);color:#f5c99e;font:700 9px Lato,sans-serif;letter-spacing:.16em;opacity:0;transition:opacity .35s ease}
+.property-gallery-stage.is-night .property-gallery-night-status{opacity:1}
+.property-gallery-night-toggle{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:10px 16px;border:1px solid rgba(255,173,114,.3);border-radius:12px;background:linear-gradient(135deg,#ffad32,#ff7900);color:#21140b;font:800 12px Cairo,sans-serif;cursor:pointer;transition:transform .2s ease,filter .2s ease}
+.property-gallery-night-toggle:hover{transform:translateY(-2px);filter:brightness(1.06)}
+@media(max-width:700px){.property-gallery-night-toggle{width:100%;min-height:40px}}
