@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Lato:wght@300;400;700;900&family=Oswald:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=20261225-hero-rtl-heading-right-8">
+  <link rel="stylesheet" href="/styles.css?v=20261225-header-search-control-1">
 </head>
 <body>
   <header class="site-header admin-header">
@@ -42,7 +42,14 @@
     <nav class="public-nav" aria-label="التنقل الرئيسي"><a href="#listings">العقارات</a><a href="#how">كيف نعمل</a><a href="#inquiry">اعرض عقارك</a></nav>
     <div class="admin-header-center"><span class="admin-live-dot"></span><span id="headerLabel">REAL ESTATE · REFINED</span></div>
     <div class="header-actions">
+      <button class="header-search-toggle" id="headerSearchToggle" type="button" aria-label="البحث عن عقار" aria-expanded="false" aria-controls="headerSearchPanel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
       <button class="language-toggle" id="languageToggle" type="button" aria-label="Switch language">EN</button>
+      <div class="header-search-panel" id="headerSearchPanel" hidden>
+        <input id="headerSearchInput" type="search" placeholder="ابحث عن اسم العقار" aria-label="ابحث عن اسم العقار" autocomplete="off">
+        <button id="headerSearchClose" type="button" aria-label="إغلاق البحث">×</button>
+      </div>
     </div>
   </header>
   <main>
