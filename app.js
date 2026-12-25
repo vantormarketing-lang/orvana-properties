@@ -15,6 +15,7 @@ let visibleProperties=[];
 let listingLimit=6;
 let activePropertyId=null;
 let activeMediaIndex=0;
+let activePropertyNightMode=false;
 let discoverIndex=0;
 let discoverSwipeStart=null;
 let discoverSwipeMoved=false;
@@ -520,9 +521,11 @@ function renderPropertyGallery(p){
  const visual=item.media_type==="video"
   ?'<video controls playsinline preload="metadata" src="'+escapeHtml(item.url)+'"></video>'
   :'<img src="'+escapeHtml(item.url)+'" alt="'+escapeHtml(item.alt_text||p.title)+'">';
- gallery.innerHTML='<div class="property-gallery-stage">'+visual+
+ gallery.innerHTML='<div class="property-gallery-stage'+(activePropertyNightMode?' is-night':'')+'">'+visual+
+  '<span class="property-gallery-night-status" aria-live="polite">'+(activePropertyNightMode?'NIGHT MODE':'DAY MODE')+'</span>'+
+  '<div class="property-gallery-night-vignette" aria-hidden="true"></div><div class="property-gallery-night-glow" aria-hidden="true"></div>'+
   (media.length>1?'<button class="gallery-arrow gallery-prev" type="button" data-gallery-step="-1" aria-label="'+d.previous+'">‹</button><button class="gallery-arrow gallery-next" type="button" data-gallery-step="1" aria-label="'+d.next+'">›</button><span class="gallery-counter">'+(activeMediaIndex+1)+' / '+media.length+'</span>':'')+
-  '</div>';
+  '</div><button class="property-gallery-night-toggle" type="button" data-property-night-toggle aria-pressed="'+activePropertyNightMode+'">'+(activePropertyNightMode?(language==="ar"?"وضع النهار":"Day mode"):(language==="ar"?"شغّل الإضاءة · وضع الليل":"Turn lights on · Night mode"))+'</button>';
 }
 function renderDialogPropertyNav(){
  const nav=document.querySelector("#dialogPropertyNav"),d=dictionaries[language];
@@ -533,7 +536,7 @@ function renderDialogPropertyNav(){
 }
 function openPropertyDialog(id){
  const p=properties.find(item=>item.id===id);if(!p)return;
- activePropertyId=p.id;activeMediaIndex=0;
+ activePropertyId=p.id;activeMediaIndex=0;activePropertyNightMode=false;
  const dialog=document.querySelector("#propertyDialog"),d=dictionaries[language];
  document.querySelector("#dialogTitle").textContent=p.title||"";
  document.querySelector("#dialogLocation").textContent=p.location_text||"";
@@ -578,6 +581,7 @@ function closePropertyDialog(){const dialog=document.querySelector("#propertyDia
 document.addEventListener("click",e=>{
  const open=e.target.closest("[data-property-details]");if(open){openPropertyDialog(open.dataset.propertyDetails);return;}
  const listingHintDismiss=e.target.closest("[data-listing-hint-dismiss]");if(listingHintDismiss){try{localStorage.setItem("orvanaListingSwipeHintDismissed","1");}catch(_){}listingHintDismiss.closest(".listing-swipe-hint")?.remove();return;}
+ const nightToggle=e.target.closest("[data-property-night-toggle]");if(nightToggle){activePropertyNightMode=!activePropertyNightMode;const stage=document.querySelector("#dialogGallery .property-gallery-stage");if(stage){stage.classList.toggle("is-night",activePropertyNightMode);const status=stage.querySelector(".property-gallery-night-status");if(status)status.textContent=activePropertyNightMode?"NIGHT MODE":"DAY MODE";}nightToggle.setAttribute("aria-pressed",String(activePropertyNightMode));nightToggle.textContent=activePropertyNightMode?(language==="ar"?"وضع النهار":"Day mode"):(language==="ar"?"شغّل الإضاءة · وضع الليل":"Turn lights on · Night mode");return;}
  const galleryStep=e.target.closest("[data-gallery-step]");if(galleryStep){stepGallery(Number(galleryStep.dataset.galleryStep));return;}
  const propertyStep=e.target.closest("[data-property-step]");if(propertyStep&&!propertyStep.disabled){stepProperty(Number(propertyStep.dataset.propertyStep));return;}
  if(e.target.closest("[data-close-property]"))closePropertyDialog();
