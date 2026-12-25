@@ -1178,3 +1178,52 @@ body.form-page-open{overflow:hidden}
 @media(max-width:800px){.orvana-live-stats{gap:8px;margin-bottom:22px}.orvana-stat{min-height:76px;padding:10px 5px}.orvana-stat span{font-size:10px}.steps:before{left:0;right:0}}
 @media(max-width:520px){.orvana-live-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.orvana-stat{border-radius:13px;min-height:70px}.orvana-stat strong{font-size:23px}.hero:after{background-size:32px 32px;opacity:.13}}
 @media(prefers-reduced-motion:reduce){.hero:after,.steps:before{animation:none!important}.magic-motion-ready .magic-reveal{opacity:1!important;transform:none!important;transition:none!important}.button:after,.service-open-button:after,.header-search-submit:after{display:none!important}}
+
+
+/* ORVANA PRO — Midnight Reveal + interactive 3D architecture experiences */
+.experience-feature-card{overflow:hidden}
+.midnight-feature-card:before,.architecture-feature-card:before{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,transparent,#ffad32,#ff7900,transparent);opacity:.8}
+.midnight-experience-content,.architecture-3d-content{width:min(1120px,100%);margin:0 auto}
+.midnight-stage{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(300px,48vw,570px);border:1px solid rgba(255,173,114,.24);border-radius:24px;background:radial-gradient(ellipse at 50% 45%,#4b2b1b 0%,#17100d 42%,#080706 100%);box-shadow:0 25px 80px rgba(0,0,0,.38);transition:background .8s ease}
+.midnight-stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.78;filter:brightness(.2) saturate(.72) contrast(1.08);transform:scale(1.025);transition:filter 1.35s ease,transform 2s ease,opacity .8s ease}
+.midnight-stage.is-lit>img{filter:brightness(1.04) saturate(1.08) contrast(1.02);transform:scale(1.075);opacity:1}
+.midnight-stage-vignette{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(4,3,3,.1),rgba(4,3,3,.08) 45%,rgba(4,3,3,.76)),linear-gradient(90deg,rgba(4,3,3,.28),transparent 65%);pointer-events:none}
+.midnight-light-wash{position:absolute;z-index:2;inset:-20%;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,rgba(255,177,91,.36),transparent 48%);mix-blend-mode:screen;transition:opacity 1.2s ease}
+.midnight-stage.is-lit .midnight-light-wash{opacity:1}
+.midnight-stage-caption{position:absolute;z-index:3;inset:auto 26px 25px;display:grid;gap:7px;direction:rtl;text-align:right}
+.midnight-stage-caption>span{font:700 9px Lato,sans-serif;letter-spacing:.25em;color:#ffbd83}
+.midnight-stage-caption strong{font:600 clamp(19px,3vw,30px) 'Cairo',sans-serif;color:#fff4e8;text-shadow:0 3px 22px #000}
+.midnight-stage-status{position:absolute;z-index:3;top:22px;left:22px;padding:8px 11px;border:1px solid rgba(255,190,131,.3);border-radius:30px;background:rgba(9,7,6,.58);color:#f5c99e;font:700 9px Lato,sans-serif;letter-spacing:.18em;backdrop-filter:blur(10px)}
+.midnight-controls,.architecture-model-toolbar{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-top:18px}
+.experience-select-label{display:grid;gap:8px;min-width:min(100%,320px);color:#cdb9a6;font:700 11px 'Cairo',sans-serif}
+.experience-select-label select{width:100%;min-height:44px;padding:9px 13px;border:1px solid rgba(232,166,111,.25);border-radius:12px;background:#19120e;color:#f5eee6;font:13px 'Cairo',sans-serif;outline:none}
+.midnight-toggle-button,.architecture-secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:10px 18px;border:1px solid rgba(255,173,114,.28);border-radius:12px;background:linear-gradient(135deg,#ffad32,#ff7900);color:#fff;font:800 12px 'Cairo',sans-serif;cursor:pointer;transition:transform .2s,filter .2s}
+.midnight-toggle-button:hover,.architecture-secondary-button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.midnight-toggle-button:disabled,.architecture-secondary-button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.experience-disclaimer{margin:14px 0 0;color:#9f9184;font-size:11px;line-height:1.9}
+.architecture-model-actions{display:flex;gap:9px;flex-wrap:wrap}
+.architecture-secondary-button{background:rgba(255,255,255,.045);color:#f0d7c1}
+.architecture-viewer{position:relative;overflow:hidden;height:clamp(340px,54vw,620px);margin-top:16px;border:1px solid rgba(255,173,114,.23);border-radius:23px;background:radial-gradient(ellipse at 50% 28%,#342116,#120d0a 68%,#080706);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 25px 80px rgba(0,0,0,.3);touch-action:pan-y}
+.architecture-viewer canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.architecture-viewer canvas:active{cursor:grabbing}
+.architecture-viewer-loading{position:absolute;inset:0;display:grid;place-items:center;padding:24px;color:#e8c29f;background:rgba(8,6,5,.72);font:600 13px 'Cairo',sans-serif;text-align:center;pointer-events:none;transition:opacity .3s}
+.architecture-viewer-loading.is-hidden{opacity:0;visibility:hidden}
+.architecture-viewer-mark{position:absolute;top:18px;left:20px;display:grid;gap:4px;color:#f3c59b;font:700 11px Lato,sans-serif;letter-spacing:.2em;pointer-events:none}
+.architecture-viewer-mark span{font-size:8px;color:#a99583;letter-spacing:.16em}
+.architecture-viewer-hint{position:absolute;right:16px;bottom:15px;padding:8px 11px;border:1px solid rgba(255,190,131,.2);border-radius:30px;background:rgba(8,6,5,.66);color:#dfc1a4;font-size:10px;pointer-events:none;backdrop-filter:blur(8px)}
+.architecture-room-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;color:#bcae9f;font-size:11px}
+.architecture-room-legend span{display:inline-flex;align-items:center;gap:7px}
+.architecture-room-legend i{width:8px;height:8px;border-radius:50%;background:#d58c53;box-shadow:0 0 10px rgba(213,140,83,.4)}
+.architecture-room-legend span:nth-child(2) i{background:#a58eaa}.architecture-room-legend span:nth-child(3) i{background:#8aa89d}
+@media(max-width:700px){
+ .midnight-stage{min-height:330px;border-radius:18px}
+ .midnight-stage-caption{inset:auto 16px 18px}
+ .midnight-stage-status{top:14px;left:14px}
+ .midnight-controls,.architecture-model-toolbar{align-items:stretch;flex-direction:column}
+ .experience-select-label{min-width:0}
+ .midnight-toggle-button,.architecture-model-actions{width:100%}
+ .architecture-model-actions>*{flex:1}
+ .architecture-viewer{height:430px;border-radius:18px}
+ .architecture-viewer-hint{right:9px;bottom:9px;font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.midnight-stage,.midnight-stage>img,.midnight-light-wash{transition:none!important}}
