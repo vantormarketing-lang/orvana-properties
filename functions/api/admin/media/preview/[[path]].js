@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
   const raw = new URL(request.url).pathname.slice(prefix.length);
   let key;
   try { key = decodeURIComponent(raw); } catch { return new Response("Not found", { status: 404 }); }
-  if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|mp4)$/i.test(key)) return new Response("Not found", { status: 404 });
+  if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|mp4|webm)$/i.test(key)) return new Response("Not found", { status: 404 });
   try {
     const sql = neon(env.DATABASE_URL);
     const rows = auth.user.role === "sales_agent" ? await sql`SELECT pm.media_type FROM property_media pm JOIN properties p ON p.id=pm.property_id WHERE pm.storage_key=${key} AND p.public_status='published' LIMIT 1` : await sql`SELECT pm.media_type FROM property_media pm WHERE pm.storage_key=${key} LIMIT 1`;
@@ -18,7 +18,7 @@ export async function onRequestGet({ request, env }) {
     const storage = storageClient(env);
     const object = await storage.getObject(key);
     const extension = key.split(".").pop().toLowerCase();
-    const fallback = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", mp4: "video/mp4" }[extension];
+    const fallback = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", mp4: "video/mp4", webm: "video/webm" }[extension];
     const headers = new Headers({
       "Content-Type": object.headers.get("Content-Type") || fallback,
       "Cache-Control": "private, no-store",
